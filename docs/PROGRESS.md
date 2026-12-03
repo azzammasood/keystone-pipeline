@@ -9,8 +9,13 @@ Resume point for any new session. Updated at every gate and before long runs.
 - Backtest: chance comparison in the report; OSV from the `score-inputs` release (publish).
 - Exports: envelope 1.2 `limitations`. Data cache: `KEYSTONE_ACTOR_DATA_KEY` plus an HMAC tag;
   pre-ADR-091 entries read once with the salt (remove that branch after two packs).
-- Next: rerun the backtest on Actions after a publish has uploaded `score-inputs`, and replace
-  `docs/backtest.md` with that run's report.
+- Verified on Actions: publish run 47049474575 read the old cache once with the salt, packed
+  the new format (277,763,456 bytes) and uploaded `score-inputs` (14,012 mappings, 308,772
+  advisories, 9,449,472 bytes). Backtest run 47050494322 with OSV: event-stream a miss (9.6th
+  percentile), xz a miss (4.0th, no mapped package), colors.js not scored (45% of the weight);
+  `docs/backtest.md` rendered from that run's JSON.
+- Next: remove the legacy salt branch of `data-cache.sh` once both cache entries are in the
+  new format (after one more pack).
 
 **2026-11-17: silver retention and a bounded data cache (ADR-089, PRs 12-14).**
 - Ingest runs `keystone rollup retire --older-than-days 7` before packing the cache. Retired hours stay
