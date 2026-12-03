@@ -3,6 +3,15 @@
 Resume point for any new session. Updated at every gate and before long runs.
 
 ## Now
+**2026-12-03: staff review and follow-ups (ADR-090, ADR-091;
+`docs/reviews/staff-review-2026-12.md`).**
+- robots.txt redirects followed; stranded lineage files collected; virtualenv advisory bumped.
+- Backtest: chance comparison in the report; OSV from the `score-inputs` release (publish).
+- Exports: envelope 1.2 `limitations`. Data cache: `KEYSTONE_ACTOR_DATA_KEY` plus an HMAC tag;
+  pre-ADR-091 entries read once with the salt (remove that branch after two packs).
+- Next: rerun the backtest on Actions after a publish has uploaded `score-inputs`, and replace
+  `docs/backtest.md` with that run's report.
+
 **2026-11-17: silver retention and a bounded data cache (ADR-089, PRs 12-14).**
 - Ingest runs `keystone rollup retire --older-than-days 7` before packing the cache. Retired hours stay
   in `rollup_files` (`retired_at`), so their aggregates are kept.

@@ -73,7 +73,8 @@ jobs:
       - if: steps.data.outputs.cache-matched-key != ''
         run: bash .github/scripts/data-cache.sh unpack
         env:
-          KEYSTONE_ACTOR_SALT: ${{ secrets.KEYSTONE_ACTOR_SALT }}  # decrypts the data cache
+          KEYSTONE_ACTOR_DATA_KEY: ${{ secrets.KEYSTONE_ACTOR_DATA_KEY }}  # data cache key (ADR-091)
+          KEYSTONE_ACTOR_SALT: ${{ secrets.KEYSTONE_ACTOR_SALT }}  # reads a pre-ADR-091 cache once
       - name: Ingested data exists
         if: steps.data.outputs.cache-matched-key == ''
         run: |
@@ -92,6 +93,18 @@ jobs:
         run: uv run keystone resolve fetch --max-minutes 35  # resumes next run (ADR-076)
       - run: uv run keystone warehouse build
       - run: uv run keystone quality contracts --require-all --allow-empty-quarantine  # ADR-078
+      - name: Score inputs for the backtest (ADR-091)
+        # The package mapping and OSV advisories only (repository and package level): the
+        # manual backtest downloads this file to score the vulnerabilities component.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          uv run keystone score inputs --out "$RUNNER_TEMP/score-inputs.duckdb"
+          gh release view score-inputs >/dev/null 2>&1 || gh release create score-inputs \
+            --prerelease --title "Score inputs (daily)" \
+            --notes "Package-to-repository mapping and OSV advisories for the backtest (ADR-091). No people."
+          gh release upload score-inputs "$RUNNER_TEMP/score-inputs.duckdb" --clobber
       - name: Match-rate report on the backfilled warehouse (ADR-085)
         run: |
           uv run keystone resolve report --require-registry --out "$RUNNER_TEMP/match-rate.md"
@@ -188,7 +201,7 @@ jobs:
       - if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
         run: bash .github/scripts/data-cache.sh pack
         env:
-          KEYSTONE_ACTOR_SALT: ${{ secrets.KEYSTONE_ACTOR_SALT }}  # encrypts the data cache
+          KEYSTONE_ACTOR_DATA_KEY: ${{ secrets.KEYSTONE_ACTOR_DATA_KEY }}  # encrypts the data cache (ADR-091)
       - if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
         id: save
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

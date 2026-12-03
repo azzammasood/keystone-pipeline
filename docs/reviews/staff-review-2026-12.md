@@ -20,9 +20,22 @@ Phase reviews (`phase-0.md` to `phase-10.md`) are not repeated here.
    guard): a backslash-newline had been collapsed into a run of spaces. Harmless to bash, but
    unreadable in review and one edit away from a real break. Restored.
 
-## Open: where reviewers will push back (not changed here)
+## Follow-up (same day, ADR-091)
 
-These need an owner decision or a new score version; none is a silent defect.
+The owner asked for all five open points below to be fixed:
+
+- Validity: the backtest now reports its outcomes against chance and says what it cannot show;
+  README states the score is not validated. More incidents need new backfills (not done: the
+  owner's minimum-data decision).
+- OSV in backtests: publish uploads `score-inputs` (mapping and OSV only); the backtest reads it.
+- Survivor bias: every score export carries `limitations` (envelope 1.2).
+- Secret reuse: the data cache uses `KEYSTONE_ACTOR_DATA_KEY` with an HMAC tag; one-time
+  legacy read with the salt.
+- Visibility: `CLAUDE.md` now says the repository is public since 2026-10-21.
+
+## Open at the time of the review
+
+These needed an owner decision or a new score version; none was a silent defect.
 
 - **The score has no demonstrated predictive validity.** The backtest flags none of the three
   incidents (event-stream at the 18th percentile, xz at the 4th, colors-faker not scored), and

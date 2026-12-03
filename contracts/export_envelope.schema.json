@@ -187,6 +187,14 @@
           "type": "string"
         }
       }
+    },
+    "limitations": {
+      "description": "Optional since 1.2: what the rows cannot tell a reader (snapshot inputs, selection, sample size). A reader shows them next to the data.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }

@@ -5,8 +5,9 @@ name: backtest
 # `data-<window>` releases, decrypts the latter on the runner (actor-data.sh), runs
 # `keystone score backtest`, and uploads only the report and its JSON (no actor keys). A window
 # without assets is reported as pending data; without `repo_actor_month`, concentration and
-# churn are reported as unavailable for that window. No warehouse here: OSV advisories and the
-# name history (faker.js) are unavailable in this run and the report says so.
+# churn are reported as unavailable for that window. OSV advisories and the package mapping come
+# from the score-inputs release that publish refreshes daily (ADR-091); without it the report says
+# OSV no. The name history (faker.js) is not available here.
 on:
   workflow_dispatch:
 
@@ -48,6 +49,8 @@ jobs:
               -D data/backtest/enc --skip-existing \
               || echo "::warning::no repo_actor_month assets for $w (unavailable)"
           done
+          gh release download score-inputs -R "$REPO" -p score-inputs.duckdb -D data/backtest-inputs \
+            || echo "::warning::no score-inputs asset: OSV unavailable in this backtest"
       - name: Decrypt repo_actor_month on the runner
         run: |
           if compgen -G 'data/backtest/enc/*.parquet.enc' > /dev/null; then
@@ -67,7 +70,7 @@ jobs:
             echo "::error::no repo_hour assets in any window: backtest is pending data"
             exit 1
           fi
-          uv run keystone score backtest --rollup data/backtest --warehouse /nonexistent \
+          uv run keystone score backtest --rollup data/backtest --warehouse data/backtest-inputs/score-inputs.duckdb \
             --out data/score/backtest.json --report data/score/backtest.md
           cat data/score/backtest.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
