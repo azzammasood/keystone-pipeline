@@ -264,13 +264,17 @@ def evaluation_md(ev: dict[str, Any]) -> list[str]:
     lines = ["", "## What this backtest can and cannot show", ""]
     if not n:
         return [*lines, "No incident is scored yet, so nothing can be compared with chance."]
+    tail = (
+        f"{ev['flagged']} or more flags would occur by chance with probability "
+        f"{ev['p_at_least_as_many_flags_by_chance']:.2f}, and no flag at all with probability "
+        if ev["flagged"]
+        else "no flag at all would occur by chance with probability "
+    )
     return [
         *lines,
         f"Scored incidents: {n}; flagged: {ev['flagged']}. If fragility were unrelated to these "
         f"incidents, each would be flagged with probability {ev['chance_flag_rate']:.0%}: "
-        f"{ev['flagged']} or more flags would occur by chance with probability "
-        f"{ev['p_at_least_as_many_flags_by_chance']:.2f}, and no flag at all with probability "
-        f"{ev['p_no_flag_by_chance']:.2f}. The incident repositories sat at the "
+        f"{tail}{ev['p_no_flag_by_chance']:.2f}. The incident repositories sat at the "
         f"{ev['mean_percentile']:.1f}th percentile on average (50 expected by chance; "
         f"each: {', '.join(f'{p:.1f}' for p in ev['percentiles'])}).",
         "",
