@@ -37,7 +37,9 @@ If a stop affects one rung only, skip it, log it in PROGRESS.md and continue.
   prints `azzammasood`**; the keyring also holds azzamverse, so check before each session's first use
   and stop if it differs. Never `gh repo create`, never change repo visibility or settings without asking.
 - Commit identity set per repo (azzammasood, ahmaduzzammasood@gmail.com). Never touch global git config.
-- Never force-push without asking. Private until the owner says go public. Never commit secrets (`.env`).
+- Never force-push without asking. This repository is public since 2026-10-21 (owner; ADR-041):
+  logs, caches readable by fork PRs and release assets are public, so anything holding actor keys
+  is encrypted. Never commit secrets (`.env`).
 - Small conventional commits (`feat:`, `fix:`, `build:`, `ci:`, `docs:`, `test:`, `chore:`).
 
 ## Autonomy

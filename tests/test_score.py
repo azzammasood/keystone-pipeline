@@ -452,3 +452,104 @@ def test_a_later_rollup_extends_the_base_by_whole_days(
         assert signals.compute(both, w) == want
     finally:
         both.close()
+
+
+def test_evaluation_compares_outcomes_with_chance(data: dict[str, Path]) -> None:
+    hit = _run(data["clean"], data["clean_wh"])
+    miss = _run(
+        data["clean"],
+        data["clean_wh"],
+        bt.Incident("m", "2022-01", [{"name": "x/steady", "id": 2}], ["https://x"], ""),
+    )
+    pending = {"outcome": "pending data", "points": [{"repos": []}]}
+    ev = bt.evaluation([hit, miss, pending])
+    assert (ev["scored"], ev["flagged"], ev["chance_flag_rate"]) == (2, 1, 0.1)
+    assert ev["p_no_flag_by_chance"] == pytest.approx(0.81)
+    assert ev["p_at_least_as_many_flags_by_chance"] == pytest.approx(1 - 0.81)
+    assert ev["percentiles"][0] == 100.0 and ev["chance_mean_percentile"] == 50.0
+    text = "\n".join(bt.evaluation_md(ev))
+    assert "cannot show" in text and "not as a validation" in text
+    assert bt.evaluation([pending])["p_no_flag_by_chance"] is None
+
+
+def test_score_inputs_carry_only_mapped_osv_columns(data: dict[str, Path], tmp_path: Path) -> None:
+    out = tmp_path / "inputs.duckdb"
+    res = CliRunner().invoke(
+        app, ["score", "inputs", "--warehouse", str(data["clean_wh"]), "--out", str(out)]
+    )
+    assert res.exit_code == 0, res.output
+    with duckdb.connect(str(out), read_only=True) as con:
+        tables = {
+            r[0]
+            for r in con.execute(
+                "SELECT table_schema || '.' || table_name FROM information_schema.tables"
+            ).fetchall()
+        }
+        assert tables == {"marts.map_package_repo", "marts.fct_vuln"}
+        assert con.execute("SELECT COUNT(*) FROM marts.map_package_repo").fetchone() == (2,)
+    # The small file scores vulnerabilities exactly as the full warehouse does.
+    full, small = (signals.open_inputs(data["clean"], w) for w in (data["clean_wh"], out))
+    try:
+        assert small.vuln_data and not small.crit_data
+        a = signals.compute(full, Window(CUT), [FRAGILE])[FRAGILE]
+        b = signals.compute(small, Window(CUT), [FRAGILE])[FRAGILE]
+        assert (a["vulns"], a["vulns_high"]) == (b["vulns"], b["vulns_high"]) == (2, 1)
+    finally:
+        full.close()
+        small.close()
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32" or not shutil.which("openssl"), reason="needs bash and openssl"
+)
+def test_data_cache_roundtrip_tamper_and_legacy(tmp_path: Path) -> None:
+    """data-cache.sh (ADR-091): its own key, a tag that refuses a changed blob, and a cache
+    packed with the old salt read once."""
+    script = str(REPO_ROOT / ".github" / "scripts" / "data-cache.sh")
+    env = {
+        **os.environ,
+        "KEYSTONE_ACTOR_DATA_KEY": "test-data-key-not-a-secret",
+        "KEYSTONE_ACTOR_SALT": "test-salt-not-a-secret-0000",
+    }
+
+    def sh(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["bash", script, *args],
+            env=env,
+            cwd=tmp_path,
+            check=check,
+            capture_output=True,
+            text=True,
+        )
+
+    (tmp_path / "data" / "silver").mkdir(parents=True)
+    (tmp_path / "data" / "silver" / "x.txt").write_text("hello", encoding="utf-8")
+    sh("pack")
+    blob = tmp_path / "data-cache" / "data.tar.gz.enc"
+    assert (tmp_path / "data-cache" / "data.tar.gz.enc.hmac").is_file()
+    shutil.rmtree(tmp_path / "data")
+    sh("unpack")
+    assert (tmp_path / "data" / "silver" / "x.txt").read_text(encoding="utf-8") == "hello"
+    assert not blob.exists()
+
+    sh("pack")
+    raw = bytearray(blob.read_bytes())
+    raw[-1] ^= 1
+    blob.write_bytes(bytes(raw))
+    bad = sh("unpack", check=False)
+    assert bad.returncode != 0 and "integrity" in bad.stderr
+
+    # A pre-ADR-091 cache: encrypted with the salt, no tag.
+    shutil.rmtree(tmp_path / "data-cache")
+    (tmp_path / "data-cache").mkdir()
+    subprocess.run(
+        "tar -C data -czf - . | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt "
+        "-pass env:KEYSTONE_ACTOR_SALT -e -out data-cache/data.tar.gz.enc",
+        shell=True,
+        env=env,
+        cwd=tmp_path,
+        check=True,
+    )
+    shutil.rmtree(tmp_path / "data")
+    sh("unpack")
+    assert (tmp_path / "data" / "silver" / "x.txt").read_text(encoding="utf-8") == "hello"

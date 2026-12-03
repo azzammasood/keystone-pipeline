@@ -60,6 +60,7 @@ jobs:
       issues: write  # failure issue only
     env:
       KEYSTONE_ACTOR_SALT: ${{ secrets.KEYSTONE_ACTOR_SALT }}
+      KEYSTONE_ACTOR_DATA_KEY: ${{ secrets.KEYSTONE_ACTOR_DATA_KEY }}  # data cache key (ADR-091)
       # 48 h, not 6: GitHub drops scheduled runs under load (16 of 28 ran, 2026-11-10 to 17), and
       # a fixed 6 h window lost every hour a skipped run would have fetched. Hours already parsed
       # are skipped cheaply, so the overlap costs about one conditional request per hour (ADR-088).
@@ -68,12 +69,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Production salt is set
+      - name: Production secrets are set
         run: |
-          if [ -z "$KEYSTONE_ACTOR_SALT" ]; then
-            echo "::error::secret KEYSTONE_ACTOR_SALT is not set (owner sets it in Phase 9)"
-            exit 1
-          fi
+          for s in KEYSTONE_ACTOR_SALT KEYSTONE_ACTOR_DATA_KEY; do
+            if [ -z "${!s}" ]; then
+              echo "::error::secret $s is not set (owner)"
+              exit 1
+            fi
+          done
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           enable-cache: true

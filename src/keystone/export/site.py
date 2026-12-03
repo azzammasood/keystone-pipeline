@@ -44,6 +44,16 @@ BENCH_SOURCES = [
 ]
 SIGNAL_KEYS = ("name", "available", "sub", "weight", "reason")
 VERSION = "v1"
+# Shown by the site next to the data (envelope 1.2, ADR-091).
+SCORE_LIMITATIONS = (
+    "Signals, not predictions: a high fragility does not mean a project will fail or be "
+    "compromised.",
+    "The critical-package set, the package-to-repository mapping and the dependents counts "
+    "are today's snapshot: projects whose repository was deleted or moved are missing, and "
+    "criticality is not point-in-time.",
+    "The score's weights are fixed rules, not fitted, and the backtest is too small to show "
+    "that they anticipate incidents (see backtests.json).",
+)
 RADAR_VERSION = "v2"  # v2: scored, unscored_reason, rank (ADR-084)
 
 
@@ -204,6 +214,25 @@ def backtest_rows(bt: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+def backtest_limitations(bt: dict[str, Any]) -> list[str]:
+    """The chance comparison (ADR-091) and the selection caveats, as plain sentences."""
+    out = [
+        "The incidents are famous cases chosen after the fact, not a sample of all incidents.",
+        "The package mapping and OSV severities are today's snapshot; packages whose "
+        "repository was deleted or moved since the cut are missing.",
+    ]
+    if not bt.get("inputs", {}).get("vuln_data"):
+        out.append("OSV advisories were not loaded: the vulnerabilities component is unused.")
+    ev = bt.get("evaluation")
+    if ev and ev.get("scored"):
+        out.append(
+            f"{ev['flagged']} of {ev['scored']} scored incidents flagged; by chance alone no "
+            f"flag has probability {ev['p_no_flag_by_chance']:.2f}. Too few incidents to show "
+            "that the score anticipates incidents."
+        )
+    return out
+
+
 _NUM = re.compile(r"-?[0-9][0-9,]*(?:\.[0-9]+)?")
 
 
@@ -301,6 +330,7 @@ def build(
             window_start=start,
             window_end=cut,
             status=status,
+            limitations=SCORE_LIMITATIONS,
             **common,
         ),
         "project_pages.json": envelope.wrap(
@@ -311,6 +341,7 @@ def build(
             window_start=start,
             window_end=cut,
             status=status,
+            limitations=SCORE_LIMITATIONS,
             **common,
         ),
     }
@@ -324,6 +355,7 @@ def build(
         status=("pending data", f"windows not loaded: {', '.join(pending)}")
         if pending
         else ("ok", f"{len(bt_rows)} incidents"),
+        limitations=backtest_limitations(bt),
         **common,
     )
     bench = benchmark_rows(benchmarks_md.read_text("utf-8"))

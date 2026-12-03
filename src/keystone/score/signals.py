@@ -240,6 +240,38 @@ def open_inputs(rollup: Path, warehouse: Path | None = None, extra: Path | None 
     return Inputs(con, actor, vuln, crit, names)
 
 
+# The warehouse columns the backtest's vulnerabilities component reads (ADR-091). Repository
+# and package level only: no actor key, login or registry maintainer field is copied.
+SCORE_INPUT_TABLES = {
+    "marts.map_package_repo": "repo_id, package_key, status",
+    "marts.fct_vuln": "package_key, vuln_id, published_at, withdrawn_at, severity_label, "
+    "is_malicious",
+}
+
+
+def export_inputs(warehouse: Path, out: Path) -> dict[str, int]:
+    """Copy the mapping and the OSV advisories into a small DuckDB file that `open_inputs`
+    reads as a warehouse, so a backtest runner scores vulnerabilities without the full
+    warehouse. Mapped rows only. Returns the row count per table."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.unlink(missing_ok=True)
+    counts: dict[str, int] = {}
+    with duckdb.connect(str(out)) as con:
+        con.execute(f"ATTACH '{warehouse.as_posix()}' AS w (READ_ONLY)")
+        have = _tables(con, "w")
+        missing = sorted(set(SCORE_INPUT_TABLES) - have)
+        if missing:
+            raise FileNotFoundError(f"warehouse lacks {', '.join(missing)}")
+        st = ", ".join(f"'{s}'" for s in MAPPED_STATUSES)
+        con.execute("CREATE SCHEMA marts")
+        for table, cols in SCORE_INPUT_TABLES.items():
+            where = f" WHERE status IN ({st}) AND repo_id IS NOT NULL" if "map_" in table else ""
+            con.execute(f"CREATE TABLE {table} AS SELECT {cols} FROM w.{table}{where}")
+            (counts[table],) = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone() or (0,)
+        con.execute("DETACH w")
+    return counts
+
+
 def hour_coverage(inp: Inputs, w: Window, recent: bool = False) -> float:
     """Share of the window's hours (or of its last 3 months) with any rollup row."""
     start = w.recent if recent else w.start

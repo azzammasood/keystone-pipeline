@@ -7,10 +7,15 @@ package-to-repository mapping, and computes a transparent, versioned, rule-based
 signal per critical project. Signals are descriptive, never predictions about any project or person.
 Repository and package level only: no person is published, ranked or labelled.
 
-**Status: backend complete (Phases 0 to 10), except the backtest rerun, which waits on the history
-backfill running on GitHub Actions.** Until the backfill lands, the radar reports "partial data" and
-the backtests "pending data" rather than scores. The site comes later, in its own repository.
+**Status: backend complete (Phases 0 to 10); the history backfill is done (78 of 78 chunks) and the
+daily publish scores live data.** The site comes later, in its own repository.
 Details and the resume point: `docs/PROGRESS.md`; decisions: `docs/DECISIONS.md`.
+
+**What the score is not.** The weights are fixed rules, not fitted to outcomes, and they are not
+validated: the backtest has too few incidents to show that the score anticipates them (none of the
+scored ones was flagged; `docs/backtest.md` compares that with chance). The critical set, the
+package mapping and the dependents counts are today's snapshot, so projects deleted or moved away
+are missing. Every export carries these limits in its `limitations` field (ADR-091).
 
 Not affiliated with GitHub, GH Archive, OSV or any project maintainer.
 
@@ -43,7 +48,7 @@ Not affiliated with GitHub, GH Archive, OSV or any project maintainer.
 | Simulated full outage | 5 of 5 probes down; free rollup; all site exports validate (`produced_by: free, fallback: true`) |
 | Backfill (GitHub Actions, 78 chunks) | 4,574,059,729 events, 1,873.2 GB downloaded, 37.88 job hours |
 | Live score, cut 2026-10-01 | 4,421 of 7,792 mapped repositories scored; 100.0% of the window's hours |
-| Backtests (event-stream, colors-faker, xz) | no incident flagged: two misses, one not scored (`docs/backtest.md`) |
+| Backtests (event-stream, colors-faker, xz) | no incident flagged: two misses, one not scored; by chance alone no flag has probability 0.81 (`docs/backtest.md`) |
 | BigQuery: rollup columns vs payload, one day | 29.1 MB vs 588.9 MB dry run; 29.4 MB billed per run |
 | Databricks: `dbt build --target databricks` | 123 nodes, 94 tests passed; Unity Catalog lineage 104 edges |
 | Cost | $0 (no billing account exists for any service used) |

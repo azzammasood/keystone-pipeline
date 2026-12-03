@@ -11,6 +11,7 @@ reported as a miss.
 """
 
 import json
+import math
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -233,12 +234,59 @@ def run_incident(
     }
 
 
+def evaluation(incidents: list[dict[str, Any]]) -> dict[str, Any]:
+    """How the outcomes compare with chance (ADR-091). If fragility were unrelated to the
+    incidents, each scored incident would be flagged with probability 1 - FLAG_PERCENTILE/100
+    and its repository would sit at the 50th percentile on average."""
+    chance = 1 - FLAG_PERCENTILE / 100
+    scored = [i for i in incidents if i["outcome"] in ("flagged", "miss")]
+    n = len(scored)
+    hits = sum(i["outcome"] == "flagged" for i in scored)
+    best = [
+        max(r["percentile"] for r in i["points"][-1]["repos"] if r.get("percentile") is not None)
+        for i in scored
+    ]
+    p_tail = sum(math.comb(n, k) * chance**k * (1 - chance) ** (n - k) for k in range(hits, n + 1))
+    return {
+        "scored": n,
+        "flagged": hits,
+        "chance_flag_rate": round(chance, 4),
+        "p_at_least_as_many_flags_by_chance": round(p_tail, 4) if n else None,
+        "p_no_flag_by_chance": round((1 - chance) ** n, 4) if n else None,
+        "percentiles": [round(p, 2) for p in best],
+        "mean_percentile": round(sum(best) / n, 2) if n else None,
+        "chance_mean_percentile": 50.0,
+    }
+
+
+def evaluation_md(ev: dict[str, Any]) -> list[str]:
+    n = ev["scored"]
+    lines = ["", "## What this backtest can and cannot show", ""]
+    if not n:
+        return [*lines, "No incident is scored yet, so nothing can be compared with chance."]
+    return [
+        *lines,
+        f"Scored incidents: {n}; flagged: {ev['flagged']}. If fragility were unrelated to these "
+        f"incidents, each would be flagged with probability {ev['chance_flag_rate']:.0%}: "
+        f"{ev['flagged']} or more flags would occur by chance with probability "
+        f"{ev['p_at_least_as_many_flags_by_chance']:.2f}, and no flag at all with probability "
+        f"{ev['p_no_flag_by_chance']:.2f}. The incident repositories sat at the "
+        f"{ev['mean_percentile']:.1f}th percentile on average (50 expected by chance; "
+        f"each: {', '.join(f'{p:.1f}' for p in ev['percentiles'])}).",
+        "",
+        f"With {n} scored incident{'s' if n != 1 else ''} this backtest cannot show that the "
+        "score anticipates incidents, nor that it cannot. It is published so that misses are "
+        "visible, not as a validation of the score.",
+    ]
+
+
 def run(
     inp: Inputs,
     incidents: list[Incident],
     months_before: int = 0,
     rules: model.Rules = model.RULES,
 ) -> dict[str, Any]:
+    results = [run_incident(inp, i, months_before, rules) for i in incidents]
     return {
         "score_version": model.SCORE_VERSION,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -250,7 +298,8 @@ def run(
             "flag_percentile": FLAG_PERCENTILE,
         },
         "inputs": {"actor_data": inp.actor_data, "vuln_data": inp.vuln_data},
-        "incidents": [run_incident(inp, i, months_before, rules) for i in incidents],
+        "incidents": results,
+        "evaluation": evaluation(results),
     }
 
 
@@ -276,7 +325,10 @@ def report_md(res: dict[str, Any]) -> str:
         "reflect the incident's own activity rather than an earlier signal. The package mapping,",
         "OSV severity labels and alias sets are today's snapshot (ADR-044); OSV aliases of one",
         "flaw can count twice, and malicious-package records are left out. Repositories without",
-        "a mapped package or per-actor data are ranked on fewer components.",
+        "a mapped package or per-actor data are ranked on fewer components. The mapping also",
+        "selects on survival: a package whose repository was deleted or moved since the cut maps",
+        "to nothing today, so its advisories are never counted. The incidents themselves are",
+        "famous cases chosen after the fact, not a sample of all incidents.",
         "",
         f"Inputs: per-actor data {'yes' if res['inputs']['actor_data'] else 'no'}, "
         f"OSV {'yes' if res['inputs']['vuln_data'] else 'no'}.",
@@ -290,6 +342,8 @@ def report_md(res: dict[str, Any]) -> str:
             f"| {inc['id']} | {inc['cut'][:10]} | {inc['outcome']} | "
             f"{p['hour_coverage']:.1%} | {p['leakage_check'] or 'not run (no data)'} |"
         )
+    if "evaluation" in res:
+        lines += evaluation_md(res["evaluation"])
     for inc in res["incidents"]:
         lines += ["", f"## {inc['id']} ({inc['month']})", "", inc["summary"], ""]
         lines += [f"- Source: {s}" for s in inc["sources"]]

@@ -146,6 +146,18 @@ def score_explain(
         typer.echo(f"  {c['name']:<18} w={c['weight']:.2f} sub={sub}  {c['reason']}")
 
 
+@score_app.command("inputs")
+def score_inputs(
+    warehouse: Path = typer.Option(WAREHOUSE, help="Warehouse DuckDB file."),
+    out: Path = typer.Option(OUT / "score-inputs.duckdb", help="Output DuckDB file."),
+) -> None:
+    """Write the package mapping and OSV advisories the backtest reads (ADR-091)."""
+    counts = signals.export_inputs(warehouse, out)
+    for table, n in counts.items():
+        typer.echo(f"{table}: {n:,} rows")
+    typer.echo(f"wrote {out} ({out.stat().st_size:,} bytes)")
+
+
 @score_app.command("backtest")
 def score_backtest(
     incident: list[str] = typer.Option(None, help="Incident id(s); default all."),

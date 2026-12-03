@@ -2,6 +2,32 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-091 (2026-12-03) Staff review follow-ups: honest limits, OSV in backtests, cache key
+- Context: the staff review (`docs/reviews/staff-review-2026-12.md`) left five points a reviewer
+  would push back on. The owner said to fix all of them.
+- Choices:
+  - **Validity, stated against chance.** `keystone score backtest` adds an `evaluation` block:
+    scored incidents, flags, the chance flag rate (10% at the 90th percentile), the probability
+    of at least as many flags and of no flag by chance, and the mean percentile against 50. The
+    report says plainly that a handful of incidents cannot show the score works or does not.
+    More incidents would need new history backfills (about 600 GB of GH Archive each), which
+    the owner's minimum-data decision (2026-10-22) rules out; not done here.
+  - **OSV in backtests.** Publish writes `keystone score inputs` (the mapped rows of
+    `map_package_repo` and the OSV columns of `fct_vuln`: package and repository level only)
+    to the pre-release `score-inputs`; the manual backtest downloads it as its warehouse. OSV
+    advisories are read point-in-time (published before the cut, not withdrawn by it); severity
+    and the mapping stay today's snapshot, as the report says.
+  - **Selection and survivor bias, shown to readers.** Envelope 1.2 adds optional
+    `limitations` (strings). Radar and project pages carry the snapshot and "not validated"
+    limits; backtests carry the selection caveats and the chance comparison.
+  - **Cache key.** `data-cache.sh` encrypts with `KEYSTONE_ACTOR_DATA_KEY` (already the key of
+    the per-actor release assets) instead of the actor salt, and adds an HMAC-SHA256 tag over
+    the ciphertext that unpack checks. The salt now keys the actor HMAC only. A cache packed
+    before this change is read once with the salt; remove that branch once no such entry is
+    left (cache-prune keeps 2 entries, so after two packs).
+  - **Visibility wording.** The repository is public since 2026-10-21; `CLAUDE.md` said private.
+- Not changed: `score_v1` itself (any rule change is a new score version).
+
 ## ADR-090 (2026-12-03) robots.txt redirects are followed
 - Context: `PoliteClient` sets `follow_redirects=False` so every download is verified against
   the exact URL asked for. The robots.txt fetch inherited that: a 3xx was read as a robots file

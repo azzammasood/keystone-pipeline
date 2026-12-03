@@ -19,7 +19,7 @@ from keystone.telemetry.metrics import produced_by
 from keystone.telemetry.runlog import read
 
 SCHEMA_PATH = CONTRACTS_DIR / "export_envelope.schema.json"
-ENVELOPE_VERSION = "1.1"  # 1.1: optional `status` (ADR-060)
+ENVELOPE_VERSION = "1.2"  # 1.1: optional `status` (ADR-060); 1.2: `limitations` (ADR-091)
 CORRECTIONS_URL = "https://github.com/azzammasood/keystone-pipeline/issues"
 
 
@@ -52,6 +52,7 @@ def wrap(
     periods: Sequence[str] = (),
     level: str = "repository",
     status: tuple[str, str] | None = None,
+    limitations: Sequence[str] = (),
     now: datetime | None = None,
 ) -> dict[str, Any]:
     doc = {
@@ -73,6 +74,8 @@ def wrap(
     }
     if status is not None:
         doc["status"] = {"state": status[0], "detail": status[1]}
+    if limitations:
+        doc["limitations"] = list(limitations)
     validate(doc)
     return doc
 
