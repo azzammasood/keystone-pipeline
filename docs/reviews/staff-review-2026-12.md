@@ -33,6 +33,22 @@ The owner asked for all five open points below to be fixed:
   legacy read with the salt.
 - Visibility: `CLAUDE.md` now says the repository is public since 2026-10-21.
 
+## Second pass (ADR-092)
+
+Fixed: faker.js resolved by id from GH Archive; old cache format removed; a daily dependency
+audit; Maven Central retries in the image builds; the policy that the score is never tuned to
+the incidents is written down.
+
+Still open, with reasons:
+
+- **The score ranks the scored incidents low** (event-stream 9.6th, xz 4.0th percentile). This
+  is reported, not fixed: tuning to these cases would overfit. A `score_v2` needs a labelled set
+  chosen in advance and more history, which the minimum-data decision rules out for now.
+- **Branch protection** (owner): `main` requires no checks, so auto-merge does not wait for CI.
+- **Per-actor release assets** (`actor-data.sh`) are encrypted without a MAC. Only workflows of
+  this repository can write release assets, so tampering needs write access already; adding a
+  tag would mean re-uploading all 78 chunks' assets. Left as is, noted here.
+
 ## Open at the time of the review
 
 These needed an owner decision or a new score version; none was a silent defect.

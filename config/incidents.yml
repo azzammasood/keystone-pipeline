@@ -25,7 +25,9 @@ incidents:
       The maintainer of colors and faker published versions that broke dependants on purpose.
     repos:
       - {name: Marak/colors.js, id: 715168}
-      - {name: Marak/faker.js}  # removed from GitHub; resolved from the name history
+      # Removed from GitHub (the REST API answers 404): the id is read from GH Archive, hour
+      # 2021-12-15T15, two events with repo.name Marak/faker.js (2026-12-03, ADR-092).
+      - {name: Marak/faker.js, id: 667561, id_source: gharchive 2021-12-15-15}
     sources:
       - https://github.com/Marak/colors.js/issues/285
       - https://github.com/advisories/GHSA-5rqg-jm4f-cqx7

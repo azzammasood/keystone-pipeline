@@ -1,0 +1,33 @@
+name: audit
+
+# Daily dependency audit (ADR-092). The ci security job audits the locked dependencies only on a
+# push or pull request, so an advisory published in between went unnoticed until an unrelated PR
+# failed on it (PYSEC-2026-4402, 2026-12-03). This runs the same pip-audit on the lock every day
+# and keeps one issue open while it fails. Dependabot still proposes the updates (weekly).
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    if: github.event_name == 'workflow_dispatch' || vars.KEYSTONE_SCHEDULES == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write  # failure issue only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - run: uv export --frozen --all-groups --no-emit-project --format requirements-txt -o requirements.lock.txt
+      - run: uvx pip-audit --strict --disable-pip -r requirements.lock.txt
+      - if: failure()
+        run: bash .github/scripts/failure-issue.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

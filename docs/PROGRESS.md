@@ -14,8 +14,9 @@ Resume point for any new session. Updated at every gate and before long runs.
   advisories, 9,449,472 bytes). Backtest run 47050494322 with OSV: event-stream a miss (9.6th
   percentile), xz a miss (4.0th, no mapped package), colors.js not scored (45% of the weight);
   `docs/backtest.md` rendered from that run's JSON.
-- Next: remove the legacy salt branch of `data-cache.sh` once both cache entries are in the
-  new format (after one more pack).
+- Second pass (ADR-092): faker.js id 667561 from GH Archive; legacy cache branch removed (both
+  entries in the new format); daily `audit.yml`; Maven retries in image builds.
+- Owner: require the CI checks on `main` so auto-merge waits for them (ADR-092).
 
 **2026-11-17: silver retention and a bounded data cache (ADR-089, PRs 12-14).**
 - Ingest runs `keystone rollup retire --older-than-days 7` before packing the cache. Retired hours stay

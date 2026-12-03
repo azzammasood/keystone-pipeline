@@ -74,7 +74,6 @@ jobs:
         run: bash .github/scripts/data-cache.sh unpack
         env:
           KEYSTONE_ACTOR_DATA_KEY: ${{ secrets.KEYSTONE_ACTOR_DATA_KEY }}  # data cache key (ADR-091)
-          KEYSTONE_ACTOR_SALT: ${{ secrets.KEYSTONE_ACTOR_SALT }}  # reads a pre-ADR-091 cache once
       - name: Ingested data exists
         if: steps.data.outputs.cache-matched-key == ''
         run: |
