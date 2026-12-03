@@ -9,8 +9,8 @@
 # HMAC only, so it can be rotated without touching the cache and a leak of one is not a leak of
 # both. Integrity: encrypt-then-MAC, an HMAC-SHA256 of the ciphertext under a key derived from
 # the same secret (`data.tar.gz.enc.hmac`); unpack refuses a blob whose tag does not match.
-# Migration: a cache packed before ADR-091 has no tag and was encrypted with the salt; unpack
-# reads it once with KEYSTONE_ACTOR_SALT, and the next pack writes the new format.
+# A blob without a tag is refused: the one-time read of pre-ADR-091 caches was removed once
+# both kept entries were in this format (2026-12-03, ADR-092).
 # Usage: data-cache.sh pack|unpack   (files: data-cache/data.tar.gz.enc and .hmac)
 set -euo pipefail
 
@@ -50,19 +50,17 @@ case "${1:-}" in
     ;;
   unpack)
     mkdir -p data
-    if [ -f "$tag" ]; then
-      expected=$(cat "$tag")
-      actual=$(mac "$blob")
-      if [ "$expected" != "$actual" ]; then
-        echo "::error::data cache failed its integrity check (HMAC mismatch); not unpacked" >&2
-        exit 1
-      fi
-      "${cipher[@]}" -pass env:KEYSTONE_ACTOR_DATA_KEY -d -in "$blob" | tar -C data -xzf -
-    else
-      : "${KEYSTONE_ACTOR_SALT:?a cache from before ADR-091 needs KEYSTONE_ACTOR_SALT once}"
-      echo "::notice::data cache from before ADR-091 (no tag): read once with the old key"
-      "${cipher[@]}" -pass env:KEYSTONE_ACTOR_SALT -d -in "$blob" | tar -C data -xzf -
+    if [ ! -f "$tag" ]; then
+      echo "::error::data cache has no integrity tag; not unpacked" >&2
+      exit 1
     fi
+    expected=$(cat "$tag")
+    actual=$(mac "$blob")
+    if [ "$expected" != "$actual" ]; then
+      echo "::error::data cache failed its integrity check (HMAC mismatch); not unpacked" >&2
+      exit 1
+    fi
+    "${cipher[@]}" -pass env:KEYSTONE_ACTOR_DATA_KEY -d -in "$blob" | tar -C data -xzf -
     rm -f "$blob" "$tag"
     echo "unpacked"
     ;;

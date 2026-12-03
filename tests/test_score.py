@@ -502,9 +502,9 @@ def test_score_inputs_carry_only_mapped_osv_columns(data: dict[str, Path], tmp_p
 @pytest.mark.skipif(
     sys.platform == "win32" or not shutil.which("openssl"), reason="needs bash and openssl"
 )
-def test_data_cache_roundtrip_tamper_and_legacy(tmp_path: Path) -> None:
-    """data-cache.sh (ADR-091): its own key, a tag that refuses a changed blob, and a cache
-    packed with the old salt read once."""
+def test_data_cache_roundtrip_and_tamper(tmp_path: Path) -> None:
+    """data-cache.sh (ADR-091, ADR-092): its own key, and a tag that refuses a changed or
+    untagged blob."""
     script = str(REPO_ROOT / ".github" / "scripts" / "data-cache.sh")
     env = {
         **os.environ,
@@ -539,17 +539,7 @@ def test_data_cache_roundtrip_tamper_and_legacy(tmp_path: Path) -> None:
     bad = sh("unpack", check=False)
     assert bad.returncode != 0 and "integrity" in bad.stderr
 
-    # A pre-ADR-091 cache: encrypted with the salt, no tag.
-    shutil.rmtree(tmp_path / "data-cache")
-    (tmp_path / "data-cache").mkdir()
-    subprocess.run(
-        "tar -C data -czf - . | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt "
-        "-pass env:KEYSTONE_ACTOR_SALT -e -out data-cache/data.tar.gz.enc",
-        shell=True,
-        env=env,
-        cwd=tmp_path,
-        check=True,
-    )
-    shutil.rmtree(tmp_path / "data")
-    sh("unpack")
-    assert (tmp_path / "data" / "silver" / "x.txt").read_text(encoding="utf-8") == "hello"
+    # A blob without its tag (an old-format cache, or a deleted tag) is refused.
+    (tmp_path / "data-cache" / "data.tar.gz.enc.hmac").unlink()
+    untagged = sh("unpack", check=False)
+    assert untagged.returncode != 0 and "no integrity tag" in untagged.stderr

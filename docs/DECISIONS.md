@@ -2,6 +2,27 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-092 (2026-12-03) Second review pass: faker.js id, no incident tuning, daily audit
+- **faker.js is resolved by id.** The repository was removed from GitHub (REST answers 404) and
+  the backfill assets carry no names, so the backtest reported it "unresolved". Its id, 667561,
+  was read from GH Archive hour 2021-12-15T15 (two events with `repo.name` Marak/faker.js; the
+  raw hour was deleted after the read) and is recorded in `config/incidents.yml` with
+  `id_source`. A repository id is an identifier, not a feature, so reading it from a later hour
+  leaks nothing into the score.
+- **No tuning on the incidents.** Both scored incidents sit below the 10th percentile. Changing
+  weights or thresholds until they are flagged would fit two or three points and make the
+  backtest meaningless as a check. `score_v1` stays as is; a `score_v2` needs a labelled set
+  chosen before its rules are written, with its own held-out incidents.
+- **Old cache format removed.** Both kept data-cache entries were packed in the ADR-091 format
+  (publish 47049474575, ingest 47061421230), so `data-cache.sh` refuses a blob without a tag.
+- **Daily dependency audit** (`audit.yml`): pip-audit on the lock every day, one issue while it
+  fails. Before, a new advisory surfaced only when an unrelated PR ran the ci security job.
+- **Image builds retry Maven Central** (`curl --retry 5`, which honours Retry-After): a 429
+  failed parity run 47045986062.
+- Owner-only, not changed: `main` has no required status checks, so `gh pr merge --auto`
+  merges at once (PR 23 merged before its checks ran). Requiring `lint-test`, `contracts`,
+  `metadata` and `security` in branch protection would make auto-merge wait for them.
+
 ## ADR-091 (2026-12-03) Staff review follow-ups: honest limits, OSV in backtests, cache key
 - Context: the staff review (`docs/reviews/staff-review-2026-12.md`) left five points a reviewer
   would push back on. The owner said to fix all of them.
