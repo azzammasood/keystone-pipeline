@@ -1221,9 +1221,14 @@ def lineage_collect(
     from keystone.lineage.emit import write_events
 
     total = 0
-    for path in sorted(incoming.glob("*.jsonl")):
-        work = path.with_name(f"{path.stem}.{datetime.now(UTC):%Y%m%dT%H%M%S}.collecting")
-        path.rename(work)  # freezes it; the writer starts a new file on its next event
+    # A frozen file left behind by a failed collect (the writer had already started a new
+    # `.jsonl`, so it could not be renamed back) is picked up again here, never stranded.
+    for path in sorted(incoming.glob("*.collecting")) + sorted(incoming.glob("*.jsonl")):
+        if path.suffix == ".collecting":
+            work = path
+        else:
+            work = path.with_name(f"{path.stem}.{datetime.now(UTC):%Y%m%dT%H%M%S}.collecting")
+            path.rename(work)  # freezes it; the writer starts a new file on its next event
         try:
             events = [
                 canonicalise(jsonlib.loads(line))
@@ -1232,7 +1237,7 @@ def lineage_collect(
             ]
             write_events(root, events)
         except Exception:
-            if not path.exists():  # retried on the next collect
+            if work != path and not path.exists():  # retried on the next collect
                 work.rename(path)
             raise
         work.unlink()

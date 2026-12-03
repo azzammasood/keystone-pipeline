@@ -230,3 +230,31 @@ def test_rollup_sql_column_lineage() -> None:
     assert cols["window_start"] == ["created_at"]
     assert cols["merged"] == ["action", "pr_merged"]
     assert "events" not in cols  # a constant: no source column
+
+
+def test_collect_picks_up_a_stranded_frozen_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A `.collecting` file left by a failed collect is collected next time, not stranded."""
+    from typer.testing import CliRunner
+
+    from keystone.cli import app
+
+    monkeypatch.delenv("OPENLINEAGE_URL", raising=False)
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    event = {
+        "eventType": "COMPLETE",
+        "eventTime": "2026-01-01T00:00:00Z",
+        "inputs": [],
+        "outputs": [],
+        "run": {"runId": "r"},
+    }
+    (incoming / "spark.20260101T000000.collecting").write_bytes(orjson.dumps(event) + b"\n")
+    (incoming / "spark.jsonl").write_bytes(orjson.dumps(event) + b"\n")
+    result = CliRunner().invoke(
+        app, ["lineage", "collect", "--root", str(tmp_path), "--incoming", str(incoming)]
+    )
+    assert result.exit_code == 0, result.output
+    assert "collected 2 events" in result.output
+    assert list(incoming.iterdir()) == []

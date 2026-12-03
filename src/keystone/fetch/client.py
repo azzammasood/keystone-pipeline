@@ -31,6 +31,8 @@ from keystone.fetch.robots import Robots
 from keystone.policy import Policy
 
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
+REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
+ROBOTS_MAX_REDIRECTS = 5
 _MD5_HEX = re.compile(r"^[0-9a-f]{32}$")
 
 
@@ -183,13 +185,24 @@ class PoliteClient:
         return rules.can_fetch(self.policy.user_agent, str(url))
 
     async def _fetch_robots(self, origin: str) -> Robots | bool:
-        async with self._send("GET", httpx.URL(f"{origin}/robots.txt"), {}) as response:
-            if response.status_code >= 500:
-                raise FetchError(f"{origin}/robots.txt: HTTP {response.status_code}")
-            if response.status_code >= 400:
-                return True  # RFC 9309: unavailable robots.txt allows everything
-            text = (await response.aread()).decode("utf-8", errors="replace")
-        return Robots.parse(text)
+        """robots.txt for `origin`. Redirects are followed (RFC 9309, 2.3.1.2: at least five);
+        the client itself never follows them, so without this a redirected robots.txt would be
+        parsed from the redirect's own body and allow everything."""
+        url = httpx.URL(f"{origin}/robots.txt")
+        for _ in range(ROBOTS_MAX_REDIRECTS + 1):
+            async with self._send("GET", url, {}) as response:
+                status = response.status_code
+                location = response.headers.get("location")
+                if status in REDIRECT_STATUSES and location:
+                    url = url.join(location)
+                    continue
+                if status >= 500:
+                    raise FetchError(f"{url}: HTTP {status}")
+                if status >= 300:
+                    return True  # RFC 9309: unavailable robots.txt allows everything
+                text = (await response.aread()).decode("utf-8", errors="replace")
+            return Robots.parse(text)
+        return True  # RFC 9309: more redirects than followed counts as unavailable
 
     @asynccontextmanager
     async def _send(
