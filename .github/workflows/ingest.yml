@@ -37,7 +37,8 @@ jobs:
       - id: backfill
         run: |
           # Any backfill run not completed (queued, waiting, pending, requested, in progress).
-          n=$(gh run list --workflow backfill.yml --limit 50 --json status             --jq '[.[] | select(.status != "completed")] | length')
+          n=$(gh run list --workflow backfill.yml --limit 50 --json status \
+            --jq '[.[] | select(.status != "completed")] | length')
           if [ "$n" -gt 0 ]; then
             echo "::notice::$n backfill run(s) not completed: ingest skipped (polite limit)"
             echo "busy=true" >> "$GITHUB_OUTPUT"

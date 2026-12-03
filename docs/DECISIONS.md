@@ -2,6 +2,15 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-090 (2026-12-03) robots.txt redirects are followed
+- Context: `PoliteClient` sets `follow_redirects=False` so every download is verified against
+  the exact URL asked for. The robots.txt fetch inherited that: a 3xx was read as a robots file
+  with no rules, so every path was allowed (staff review, `docs/reviews/staff-review-2026-12.md`).
+- Choice: the robots.txt fetch alone follows up to five redirects (RFC 9309, 2.3.1.2), each
+  through the polite gate of its host. More than five, or a 3xx without `Location`, counts as
+  unavailable (allow all), as RFC 9309 says; a 5xx still stops the fetch. Downloads keep
+  `follow_redirects=False`.
+
 ## ADR-089 (2026-11-17) Silver retention: retire rolled-up hours after 7 days; prune the data cache
 - Context: ingest and publish carry `data/` in the encrypted Actions cache (ADR-041). Every
   parsed GH Archive hour stayed in silver forever: the newest entry was 1,141,055,350 bytes

@@ -306,6 +306,47 @@ def test_robots_disallow_and_retry(tmp_path: Path) -> None:
     assert [p for m, p in host.calls].count("ok") == 3
 
 
+def test_robots_redirect_is_followed() -> None:
+    """A redirected robots.txt is read from its target, not from the redirect's body."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(301, headers={"location": "https://h.test/real-robots.txt"})
+        if request.url.path == "/real-robots.txt":
+            return httpx.Response(200, text="User-agent: *\nDisallow: /private")
+        return httpx.Response(200, content=b"ok")
+
+    async def go() -> None:
+        async with PoliteClient(policy(), httpx.MockTransport(handler)) as c:
+            async with c.request("GET", "https://h.test/public"):
+                pass
+            with pytest.raises(RobotsDisallowed):
+                async with c.request("GET", "https://h.test/private/x"):
+                    pass
+
+    asyncio.run(go())
+
+
+def test_robots_redirect_loop_counts_as_unavailable() -> None:
+    hops: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("robots.txt"):
+            hops.append(request.url.path)
+            return httpx.Response(302, headers={"location": f"/r{len(hops)}/robots.txt"})
+        return httpx.Response(200, content=b"ok")
+
+    async def go() -> None:
+        async with (
+            PoliteClient(policy(), httpx.MockTransport(handler)) as c,
+            c.request("GET", "https://h.test/x") as response,
+        ):
+            assert response.status_code == 200
+
+    asyncio.run(go())
+    assert len(hops) == 6  # the first request and five redirects, then allow (RFC 9309)
+
+
 PYPI_ROBOTS = """User-agent: *
 Disallow: /simple/
 Disallow: /pypi/*/json
