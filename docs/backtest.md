@@ -22,14 +22,14 @@ Inputs: per-actor data yes, OSV yes.
 | Incident | Cut (UTC) | Outcome | Hours covered | Leakage check |
 | --- | --- | --- | --- | --- |
 | event-stream | 2018-11-01 | miss | 99.9% | pass |
-| colors-faker | 2022-01-01 | not scored (see repositories) | 92.3% | pass |
+| colors-faker | 2022-01-01 | miss | 92.3% | pass |
 | xz | 2024-03-01 | miss | 100.0% | pass |
 
 ## What this backtest can and cannot show
 
-Scored incidents: 2; flagged: 0. If fragility were unrelated to these incidents, each would be flagged with probability 10%: no flag at all would occur by chance with probability 0.81. The incident repositories sat at the 6.8th percentile on average (50 expected by chance; each: 9.6, 4.0).
+Scored incidents: 3; flagged: 0. If fragility were unrelated to these incidents, each would be flagged with probability 10%: no flag at all would occur by chance with probability 0.73. The incident repositories sat at the 22.4th percentile on average (50 expected by chance; each: 9.6, 53.5, 4.0).
 
-With 2 scored incidents this backtest cannot show that the score anticipates incidents, nor that it cannot. It is published so that misses are visible, not as a validation of the score.
+With 3 scored incidents this backtest cannot show that the score anticipates incidents, nor that it cannot. It is published so that misses are visible, not as a validation of the score.
 
 ## event-stream (2018-11)
 
@@ -67,7 +67,7 @@ The maintainer of colors and faker published versions that broke dependants on p
 | Cut | Status | Repository | Fragility | Percentile | Flagged |
 | --- | --- | --- | --- | --- | --- |
 | 2022-01-01 | insufficient data: 45% of the weight available | Marak/colors.js | None | None | False |
-| 2022-01-01 | unresolved: no id before the cut | Marak/faker.js |  |  |  |
+| 2022-01-01 | scored | Marak/faker.js | 67.04 | 53.54 | False |
 
 Components for Marak/colors.js at 2022-01-01:
 
@@ -79,9 +79,20 @@ Components for Marak/colors.js at 2022-01-01:
 - members_added (weight 0.05): 0.00, 0 collaborators added in the last 6 months
 - vulnerabilities (weight 0.15): 0.00, 0 advisories before the cut (0 high or critical; severity as recorded today)
 
+Components for Marak/faker.js at 2022-01-01:
+
+- concentration (weight 0.3): 0.96, top actor holds 96% of 214 maintenance actions (maint_v1); top 3 hold 97%
+- contributor_churn (weight 0.15): 0.86, 6 of 7 maintainers of months 1-6 made no maintenance action in months 7-12; 3 new
+- activity_trend (weight 0.15): 0.50, monthly human events in the last 3 months are 50% of months 1-9
+- responsiveness (weight 0.1): 0.11, 151 issue and PR closes for 170 opened (bots included)
+- release_recency (weight 0.1): n/a, no GitHub release in the window
+- members_added (weight 0.05): 0.00, 0 collaborators added in the last 6 months
+- vulnerabilities (weight 0.15): n/a, no package mapped to this repository
+
 Sensitivity (22 weight variants):
 
 - repo 715168: percentile 3.3 to 32.6, flagged in 0 of 4
+- repo 667561: percentile 47.47 to 86.14, flagged in 0 of 22
 
 ## xz (2024-03)
 

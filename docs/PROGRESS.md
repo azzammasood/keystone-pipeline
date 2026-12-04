@@ -16,6 +16,9 @@ Resume point for any new session. Updated at every gate and before long runs.
   `docs/backtest.md` rendered from that run's JSON.
 - Second pass (ADR-092): faker.js id 667561 from GH Archive; legacy cache branch removed (both
   entries in the new format); daily `audit.yml`; Maven retries in image builds.
+- Backtest run 47101893213 (faker.js resolved): all three incidents scored, none flagged:
+  event-stream 9.6th, faker.js 53.5th (47.5 to 86.1 across 22 weight variants), xz 4.0th
+  percentile; colors.js still 45% of the weight. `docs/backtest.md` rendered from that run.
 - Owner: require the CI checks on `main` so auto-merge waits for them (ADR-092).
 
 **2026-11-17: silver retention and a bounded data cache (ADR-089, PRs 12-14).**

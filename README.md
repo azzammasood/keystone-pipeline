@@ -48,7 +48,7 @@ Not affiliated with GitHub, GH Archive, OSV or any project maintainer.
 | Simulated full outage | 5 of 5 probes down; free rollup; all site exports validate (`produced_by: free, fallback: true`) |
 | Backfill (GitHub Actions, 78 chunks) | 4,574,059,729 events, 1,873.2 GB downloaded, 37.88 job hours |
 | Live score, cut 2026-10-01 | 4,421 of 7,792 mapped repositories scored; 100.0% of the window's hours |
-| Backtests (event-stream, colors-faker, xz), OSV loaded | no incident flagged: two misses (9.6th and 4.0th percentile, so ranked less fragile than most), one not scored; by chance alone no flag has probability 0.81 (`docs/backtest.md`, run 47050494322) |
+| Backtests (event-stream, colors-faker, xz), OSV loaded | three misses: event-stream 9.6th, faker.js 53.5th, xz 4.0th percentile (flag needs the 90th); by chance alone no flag has probability 0.73 (`docs/backtest.md`, run 47101893213) |
 | BigQuery: rollup columns vs payload, one day | 29.1 MB vs 588.9 MB dry run; 29.4 MB billed per run |
 | Databricks: `dbt build --target databricks` | 123 nodes, 94 tests passed; Unity Catalog lineage 104 edges |
 | Cost | $0 (no billing account exists for any service used) |
