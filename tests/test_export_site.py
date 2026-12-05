@@ -149,6 +149,37 @@ def test_brief_check(text: str, reason: str | None) -> None:
         assert (got or "").startswith(reason)
 
 
+TWO = {
+    "week": "2026-W43",
+    "radar": {
+        "repositories": 12,
+        "top": [
+            {"repository": "a/alpha", "risk": 44.28, "fragility": 61.5},
+            {"repository": "b/beta", "risk": 30.1, "fragility": 12},
+        ],
+    },
+}
+
+
+@pytest.mark.parametrize(
+    ("text", "reason"),
+    [
+        ("a/alpha leads with risk 44.28 and fragility 61.5. b/beta follows at 30.1.", None),
+        ("Of 12 repositories, a/alpha has risk 44.28.", None),  # 12 is a global number
+        ("a/alpha and b/beta score 44.28 and 30.1.", None),  # both named in the sentence
+        ("a/alpha has risk 30.1.", "number not attributed: 30.1"),  # b/beta's number
+        ("a/alpha leads. Its risk is 44.28.", "number not attributed: 44.28"),  # unnamed
+        ("b/beta has fragility 12 of 12 repositories.", None),  # also a global number
+    ],
+)
+def test_brief_numbers_are_attributed_per_sentence(text: str, reason: str | None) -> None:
+    got = brief.check(text, TWO)
+    if reason is None:
+        assert got is None
+    else:
+        assert (got or "").startswith(reason)
+
+
 def _site(tmp_path: Path) -> Path:
     s = tmp_path / "site"
     s.mkdir()
