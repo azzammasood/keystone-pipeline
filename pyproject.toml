@@ -36,6 +36,7 @@ dev = [
     "pre-commit>=3.7",
     "pyarrow-stubs>=20.0.0.20260819",
     "pytest>=8.2",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.2",
     "sqlfluff>=3.4",
     "types-jsonschema>=4.26",
@@ -91,6 +92,14 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "PTH"]
 python_version = "3.12"
 strict = true
 files = ["src"]
+
+[tool.coverage.run]
+source = ["keystone"]
+branch = true
+
+[tool.coverage.report]
+skip_covered = true
+show_missing = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]

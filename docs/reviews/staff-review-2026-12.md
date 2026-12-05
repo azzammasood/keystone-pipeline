@@ -49,6 +49,18 @@ Still open, with reasons:
   this repository can write release assets, so tampering needs write access already; adding a
   tag would mean re-uploading all 78 chunks' assets. Left as is, noted here.
 
+## Third pass (2026-12-05, ADR-093)
+
+Fixed: required checks on `main` (owner asked); the brief's numbers must be attributed to the
+repository named in their sentence; coverage measured (72%) with a CI floor of 70%.
+
+Considered and left as designed: per-repository daily counts (`human_events`,
+`human_actors`) are published even when one person did the work. The project publishes at
+repository level and withholds the top-actor share below 3 actors (ADR-081); suppressing small
+counts too would blank every repository-day with fewer than 3 human actors, which is exactly
+where fragility signals live. Revisit if the site ever shows
+daily counts per repository.
+
 ## Open at the time of the review
 
 These needed an owner decision or a new score version; none was a silent defect.

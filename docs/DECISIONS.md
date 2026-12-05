@@ -2,6 +2,21 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-093 (2026-12-05) Required checks on main, brief attribution, coverage floor
+- **Branch protection (owner asked, 2026-12-05).** `main` requires the ci jobs `lint-test`,
+  `contracts`, `metadata` and `security` (GitHub Actions app), enforced for admins too; force
+  pushes and deletion are blocked. Not strict (a PR need not be rebased on the newest main) and
+  no required review (one maintainer). `parity` is not required: it runs only when compose or
+  rollup paths change, so a required check would leave other PRs waiting forever. Auto-merge
+  now waits for the checks (PR 23 had merged before them).
+- **Brief numbers are attributed, not only present.** The check accepted any number found
+  anywhere in the facts, so the model could give one repository's risk to another and pass.
+  Now a number that belongs to one top repository (and is not also a global fact) must be in a
+  sentence that names that repository; the prompt says so too (`brief-4`, so no cached text
+  from `brief-3` is reused).
+- **Coverage is measured and has a floor.** pytest-cov with branch coverage: 72% on the full
+  suite (Windows, 2026-12-05; CI runs a few tests more). ci fails under 70%.
+
 ## ADR-092 (2026-12-03) Second review pass: faker.js id, no incident tuning, daily audit
 - **faker.js is resolved by id.** The repository was removed from GitHub (REST answers 404) and
   the backfill assets carry no names, so the backtest reported it "unresolved". Its id, 667561,

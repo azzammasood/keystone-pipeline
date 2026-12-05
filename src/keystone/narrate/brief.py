@@ -23,7 +23,7 @@ from typing import Any
 
 from keystone.export import envelope
 
-PROMPT_VERSION = "brief-3"
+PROMPT_VERSION = "brief-4"  # brief-4: numbers attributed per sentence (ADR-093)
 MAX_REQUESTS = 2
 MAX_CHARS = 1500
 TOP = 5
@@ -35,7 +35,8 @@ SYSTEM = (
     "You write a short weekly brief for an open-source supply-chain risk radar. Use only the "
     "facts given as JSON. Write 3 to 6 plain sentences, no lists, no headings. Copy every "
     "number exactly as it appears in the facts, as digits; do not compute, round or add "
-    "numbers, and never write a quantity in words. The "
+    "numbers, and never write a quantity in words. Give a repository's numbers only in a "
+    "sentence that names that repository. The "
     "score components are 'signals' (say so once); describe data status in plain words. "
     "Never predict what will happen, never say a project will be abandoned or "
     "compromised, never use 'likely', never blame, name or mention people or maintainers. "
@@ -169,6 +170,40 @@ def check(text: str, f: dict[str, Any]) -> str | None:
     for m2 in _NUM.findall(rest):
         if float(m2.replace(",", "")) not in allowed:
             return f"number not in the facts: {m2}"
+    return misattributed(text, f)
+
+
+# A sentence ends at . ! or ? followed by space (a decimal point is followed by a digit).
+_SENTENCE = re.compile(r"(?<=[.!?])\s+")
+
+
+def misattributed(text: str, f: dict[str, Any]) -> str | None:
+    """A number that belongs to one top repository (its risk, fragility) must sit in a
+    sentence that names that repository (ADR-093): membership in the facts alone would let the
+    text give one repository's score to another. Numbers that are also global facts pass."""
+    top = (f.get("radar") or {}).get("top") or []
+    own: dict[str, set[float]] = {}
+    for r in top:
+        name = str(r.get("repository") or "")
+        if name:
+            own[name] = allowed_numbers({k: v for k, v in r.items() if k != "repository"})
+    if not own:
+        return None
+    radar = {k: v for k, v in (f.get("radar") or {}).items() if k != "top"}
+    shared = allowed_numbers({**{k: v for k, v in f.items() if k != "radar"}, "radar": radar})
+    specific = set().union(*own.values()) - shared
+    strings = _strings(f)
+    for sentence in _SENTENCE.split(text):
+        named = [n for n in own if n in sentence]
+        ok = shared.union(*(own[n] for n in named)) if named else shared
+        rest = sentence
+        for s in strings:
+            rest = rest.replace(s, " ")
+        for m in _NUM.findall(rest):
+            v = float(m.replace(",", ""))
+            if v in specific and v not in ok:
+                where = ", ".join(named) if named else "no repository"
+                return f"number not attributed: {m} in a sentence naming {where}"
     return None
 
 

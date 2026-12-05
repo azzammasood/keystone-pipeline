@@ -36,7 +36,9 @@ jobs:
             end=$(date -u -d "${h/T/ } +1 hour" +%Y-%m-%dT%H)
             uv run keystone ingest gharchive --start "$h" --end "$end" --keep --no-parse
           done
-      - run: uv run pytest
+      # Coverage floor (ADR-093): 72% measured with branch coverage on 2026-12-05; the floor
+      # leaves a little room so an unrelated small change does not fail on rounding.
+      - run: uv run pytest --cov --cov-report=term --cov-fail-under=70
         env:
           KEYSTONE_ACTOR_SALT: ci-only-salt-not-a-secret-0000
           # A cache saved after a failed fetch must not switch the golden tests off silently.
