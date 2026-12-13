@@ -1,0 +1,135 @@
+{
+  "repo_id": 123456,
+  "repo_name": "example-org/example-lib",
+  "packages": [
+    "npm/example-lib"
+  ],
+  "score_version": "score_v1",
+  "cut": "2026-10-01T00:00:00+00:00",
+  "fragility": 61.5,
+  "criticality": 0.72,
+  "risk": 44.28,
+  "coverage": 0.85,
+  "note": "signals only; not a prediction",
+  "components": [
+    {
+      "name": "concentration",
+      "available": true,
+      "sub": 0.8,
+      "weight": 0.3,
+      "reason": "example: one share of human events"
+    },
+    {
+      "name": "responsiveness",
+      "available": false,
+      "sub": null,
+      "weight": 0.1,
+      "reason": "example: unavailable"
+    }
+  ],
+  "criticality_inputs": {
+    "dependent_repos": 120
+  },
+  "explanation": {
+    "explain_version": "explain_v1",
+    "cut": "2026-10-01T00:00:00+00:00",
+    "fragility": 71.11,
+    "reference": "scored repositories at this cut",
+    "reference_size": 24,
+    "percentile": 100.0,
+    "in_top_decile": true,
+    "outside_top_decile_at_most": 44.99,
+    "drivers": [
+      {
+        "name": "concentration",
+        "available": true,
+        "sub": 0.9,
+        "weight": 0.3,
+        "effective_weight": 0.6666666666666666,
+        "points": 60.0,
+        "share": 0.84375,
+        "counterfactual": {
+          "reachable": true,
+          "needed_sub": 0.5082,
+          "change": -0.3918,
+          "why": "solved from the weights with the other signals held fixed"
+        }
+      },
+      {
+        "name": "release_recency",
+        "available": true,
+        "sub": 0.5,
+        "weight": 0.1,
+        "effective_weight": 0.22222222222222224,
+        "points": 11.11111111111111,
+        "share": 0.15625,
+        "counterfactual": {
+          "reachable": false,
+          "needed_sub": null,
+          "change": null,
+          "why": "this signal alone cannot move the repository out of the top decile"
+        }
+      },
+      {
+        "name": "members_added",
+        "available": true,
+        "sub": 0.0,
+        "weight": 0.05,
+        "effective_weight": 0.11111111111111112,
+        "points": 0.0,
+        "share": 0.0,
+        "counterfactual": {
+          "reachable": false,
+          "needed_sub": null,
+          "change": null,
+          "why": "this signal alone cannot move the repository out of the top decile"
+        }
+      },
+      {
+        "name": "vulnerabilities",
+        "available": false,
+        "sub": null,
+        "weight": 0.15,
+        "effective_weight": null,
+        "points": null,
+        "share": null,
+        "counterfactual": null
+      }
+    ],
+    "movement": {
+      "previous_cut": "2026-09-01T00:00:00+00:00",
+      "previous_fragility": 50.0,
+      "fragility_change": 21.11,
+      "components": [
+        {
+          "name": "concentration",
+          "previous_sub": 0.5,
+          "sub_change": 0.4
+        },
+        {
+          "name": "release_recency",
+          "previous_sub": 0.5,
+          "sub_change": 0.0
+        },
+        {
+          "name": "members_added",
+          "previous_sub": 0.5,
+          "sub_change": -0.5
+        }
+      ]
+    },
+    "text": {
+      "sentences": [
+        "At the cut of 2026-10-01, the fragility signal is 71.11, in the top decile of the 24 scored repositories at this cut (above 44.99).",
+        "Maintenance concentration gives 84.4% of the fragility (sub-score 0.9). More people sharing reviews, merges and releases lowers this signal.",
+        "Release recency gives 15.6% of the fragility (sub-score 0.5). A new release lowers this signal.",
+        "With the other signals unchanged, a maintenance concentration sub-score of 0.5 or lower would move it out of the top decile.",
+        "On its own, a change in release recency cannot move it out of the top decile.",
+        "Since the previous cut of 2026-09-01 (fragility 50.0), the signal rose by 21.11."
+      ],
+      "source": "template",
+      "model": null,
+      "detail": "no language model configured"
+    }
+  }
+}

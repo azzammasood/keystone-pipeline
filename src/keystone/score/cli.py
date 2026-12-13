@@ -128,22 +128,77 @@ def _score_live(
 
 @score_app.command("explain")
 def score_explain(
-    repo_id: int = typer.Argument(..., help="Repository id."),
+    repo_id: int | None = typer.Argument(None, help="Repository id (or --repo)."),
+    repo: int | None = typer.Option(None, "--repo", help="Repository id."),
     path: Path = typer.Option(OUT / "live.json", help="Live score JSON."),
+    previous: Path | None = typer.Option(
+        None, help="A published project_pages.json of an earlier cut (for the movement)."
+    ),
+    root: Path = typer.Option(DATA_DIR, help="Data directory (LLM ledger)."),
+    template: bool = typer.Option(False, help="Template sentences only, never the model."),
+    as_json: bool = typer.Option(False, "--json", help="Print the explanation as JSON."),
 ) -> None:
-    """Print one repository's score and the component behind every point of it."""
+    """One repository's score: every component, its exact share of the fragility, what would
+    change the signal (counterfactuals) and the movement since the previous cut (ADR-098)."""
+    from keystone.export.site import previous_scores
+    from keystone.llm.chain import Chain, WouldCost
+    from keystone.score import explain as ex
+    from keystone.score import explain_prose as ep
+
+    rid = repo if repo is not None else repo_id
+    if rid is None:
+        raise typer.BadParameter("give a repository id (argument or --repo)")
     res = jsonlib.loads(path.read_text(encoding="utf-8"))
-    row = next((r for r in res["scores"] if r["repo_id"] == repo_id), None)
+    row = next((r for r in res["scores"] if r["repo_id"] == rid), None)
     if row is None:
-        raise typer.BadParameter(f"repository {repo_id} is not in {path}")
+        raise typer.BadParameter(f"repository {rid} is not in {path}")
+    pop = [float(r["fragility"]) for r in res["scores"] if r["fragility"] is not None]
+    prev_doc = jsonlib.loads(previous.read_text("utf-8")) if previous else None
+    expl = ex.explain(row, pop, previous_scores(prev_doc, row["cut"]).get(rid))
+    if expl is not None:
+        narrator = ep.Narrator(skip_reason="--template")
+        if not template:
+            chain = Chain("explain", root)
+            if not chain.cfg.feature("explain").enabled:
+                narrator.skip_reason = "the explainer is switched off in config/llm.yml"
+            elif not chain.configured():
+                narrator.skip_reason = "no language-model key is set"
+            else:
+                ask, who = ep.chain_ask(chain)
+                narrator = ep.Narrator(ask, who, chain.fingerprint, root / "explain" / "cache")
+        try:
+            expl["text"] = narrator(expl)
+        except WouldCost as exc:  # $0 is a hard stop
+            typer.echo(f"hard stop ($0 only): {exc}", err=True)
+            raise typer.Exit(1) from exc
+    if as_json:
+        typer.echo(jsonlib.dumps(expl, indent=2))
+        return
     typer.echo(
-        f"repo {repo_id} {row['score_version']} cut {row['cut'][:10]}: fragility "
+        f"repo {rid} {row['score_version']} cut {row['cut'][:10]}: fragility "
         f"{row['fragility']}, criticality {row['criticality']}, risk {row['risk']} "
         f"(coverage {row['coverage']:.0%}; {row['note']})"
     )
-    for c in row["components"]:
-        sub = "n/a" if c["sub"] is None else f"{c['sub']:.2f}"
-        typer.echo(f"  {c['name']:<18} w={c['weight']:.2f} sub={sub}  {c['reason']}")
+    if expl is None:
+        for c in row["components"]:
+            sub = "n/a" if c["sub"] is None else f"{c['sub']:.2f}"
+            typer.echo(f"  {c['name']:<18} w={c['weight']:.2f} sub={sub}  {c['reason']}")
+        return
+    reasons = {c["name"]: c["reason"] for c in row["components"]}
+    for d in expl["drivers"]:
+        if not d["available"]:
+            typer.echo(f"  {d['name']:<18} n/a                      {reasons[d['name']]}")
+            continue
+        cf = d["counterfactual"] or {}
+        need = "" if cf.get("needed_sub") is None else f" needs <= {cf['needed_sub']:.4f}"
+        if not cf.get("reachable"):
+            need = " cannot leave the top decile alone"
+        typer.echo(
+            f"  {d['name']:<18} sub={d['sub']:.2f} share={d['share'] or 0:.1%}{need}  "
+            f"{reasons[d['name']]}"
+        )
+    t = expl["text"]
+    typer.echo(f"\n{' '.join(t['sentences'])}\n({t['source']}; {t['detail']})")
 
 
 @score_app.command("inputs")

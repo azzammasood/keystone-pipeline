@@ -54,3 +54,7 @@ features:
     enabled: true
     tokens_per_day: 50000
     requests_per_run: 50
+  explain:  # signal explainer (ADR-098): wording for at most 20 top-decile repositories a run
+    enabled: true
+    tokens_per_day: 40000
+    requests_per_run: 30

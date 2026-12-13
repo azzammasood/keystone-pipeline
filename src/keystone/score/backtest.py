@@ -20,7 +20,7 @@ from typing import Any
 import yaml
 
 from keystone.paths import CONFIG_DIR
-from keystone.score import model, signals
+from keystone.score import explain, model, signals
 from keystone.score.signals import Inputs, Window
 
 INCIDENTS = CONFIG_DIR / "incidents.yml"
@@ -173,14 +173,17 @@ def run_incident(
 ) -> dict[str, Any]:
     points = []
     sens: dict[str, Any] | None = None
+    before: dict[int, dict[str, Any]] = {}  # scores at the previous point, when it was scored
     for k in range(months_before, -1, -1):
         w = Window(signals.add_months(inc.cut, -k))
         cov = min(signals.hour_coverage(inp, w), signals.hour_coverage(inp, w, recent=True))
         if cov == 0:
             points.append(Point(w.cut.isoformat(), cov, "pending data"))
+            before = {}
             continue
         if cov < min_coverage:
             points.append(Point(w.cut.isoformat(), cov, "partial data"))
+            before = {}
             continue
         ids: dict[str, int | None] = {}
         for r in inc.repos:
@@ -190,6 +193,7 @@ def run_incident(
         ref = _reference(sig, rules, found)
         pop = list(ref.values())
         pt = Point(w.cut.isoformat(), cov, "scored", reference_size=len(pop))
+        now: dict[int, dict[str, Any]] = {}
         for name, rid in ids.items():
             if rid is None:
                 pt.repos.append({"name": name, "status": "unresolved: no id before the cut"})
@@ -199,6 +203,8 @@ def run_incident(
                 continue
             sc = model.score(rid, w.cut.isoformat(), sig[rid], None, rules)
             p = None if sc.fragility is None else percentile(sc.fragility, pop)
+            d = sc.as_dict()
+            now[rid] = d
             pt.repos.append(
                 {
                     "name": name,
@@ -207,9 +213,14 @@ def run_incident(
                     "fragility": sc.fragility,
                     "percentile": p,
                     "flagged": p is not None and p >= FLAG_PERCENTILE,
-                    "score": sc.as_dict(),
+                    "score": d,
+                    # what the radar showed at this cut (F4, ADR-098): this cut's inputs only
+                    "explanation": explain.explain(
+                        d, pop, before.get(rid), "active repositories at this cut"
+                    ),
                 }
             )
+        before = now
         pt.leakage_check = "pass" if leakage_check(inp, w, found) else "FAIL"
         if k == 0:
             sens = sensitivity(sig, [i for i in found if i in sig], rules)
