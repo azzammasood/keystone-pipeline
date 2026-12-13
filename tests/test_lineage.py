@@ -3,10 +3,10 @@
 from pathlib import Path
 from typing import Any
 
-import orjson
 import pytest
 import yaml
 
+from keystone import jsonio
 from keystone.lineage import graph as lgraph
 from keystone.lineage import naming
 from keystone.lineage.dbt import canonicalise
@@ -83,7 +83,7 @@ def test_canonicalise_records_the_rewrite() -> None:
 
 def _events(root: Path) -> list[dict[str, Any]]:
     return [
-        orjson.loads(line)
+        jsonio.loads(line)
         for p in sorted(events_dir(root).glob("*.jsonl"))
         for line in p.read_bytes().splitlines()
     ]
@@ -197,12 +197,12 @@ def test_compaction_caps_and_summarises(tmp_path: Path) -> None:
     for day in ("2026-10-18", "2026-10-19", "2026-10-21"):
         ev = _event("parse.gharchive", [HOUR], [(SILVER, {})])
         ev["eventTime"] = f"{day}T01:00:00+00:00"
-        (d / f"{day}.jsonl").write_bytes(orjson.dumps(ev) + b"\n")
+        (d / f"{day}.jsonl").write_bytes(jsonio.dumps(ev) + b"\n")
     c = compact(tmp_path, max_bytes=1, today=date(2026, 10, 21))
     assert (c.compressed, c.summarised) == (2, 2)
     assert [p.name for p in sorted(d.iterdir())] == ["2026-10-21.jsonl"]  # today stays plain
     rows = [
-        orjson.loads(x) for x in (tmp_path / "lineage" / "summary.jsonl").read_bytes().splitlines()
+        jsonio.loads(x) for x in (tmp_path / "lineage" / "summary.jsonl").read_bytes().splitlines()
     ]
     assert [r["day"] for r in rows] == ["2026-10-18", "2026-10-19"]
     assert rows[0]["jobs"]["keystone/parse.gharchive"] == {"events": 1, "runs": 1, "datasets": 2}
@@ -250,8 +250,8 @@ def test_collect_picks_up_a_stranded_frozen_file(
         "outputs": [],
         "run": {"runId": "r"},
     }
-    (incoming / "spark.20260101T000000.collecting").write_bytes(orjson.dumps(event) + b"\n")
-    (incoming / "spark.jsonl").write_bytes(orjson.dumps(event) + b"\n")
+    (incoming / "spark.20260101T000000.collecting").write_bytes(jsonio.dumps(event) + b"\n")
+    (incoming / "spark.jsonl").write_bytes(jsonio.dumps(event) + b"\n")
     result = CliRunner().invoke(
         app, ["lineage", "collect", "--root", str(tmp_path), "--incoming", str(incoming)]
     )

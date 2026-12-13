@@ -19,8 +19,7 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any
 
-import orjson
-
+from keystone import jsonio
 from keystone.lineage.emit import Ds, LineageRun, pipeline_run_id
 
 
@@ -145,7 +144,7 @@ def append(root: Path, rec: StageRecord) -> None:
     path = runs_path(root)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("ab") as fh:
-        fh.write(orjson.dumps(asdict(rec)) + b"\n")
+        fh.write(jsonio.dumps(asdict(rec)) + b"\n")
 
 
 def read(root: Path) -> list[StageRecord]:
@@ -155,7 +154,7 @@ def read(root: Path) -> list[StageRecord]:
     out = []
     for line in path.read_bytes().splitlines():
         if line.strip():
-            out.append(StageRecord(**orjson.loads(line)))
+            out.append(StageRecord(**jsonio.loads(line)))
     return out
 
 
@@ -172,11 +171,11 @@ def import_runs(root: Path, files: Sequence[Path]) -> int:
         for line in f.read_bytes().splitlines():
             if not line.strip():
                 continue
-            rec = StageRecord(**orjson.loads(line))
+            rec = StageRecord(**jsonio.loads(line))
             key = (rec.run_id, rec.stage, rec.started_at)
             if key not in have:
                 have.add(key)
-                new.append(orjson.dumps(asdict(rec)))
+                new.append(jsonio.dumps(asdict(rec)))
     if new:
         path = runs_path(root)
         path.parent.mkdir(parents=True, exist_ok=True)

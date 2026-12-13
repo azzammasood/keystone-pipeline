@@ -19,9 +19,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import orjson
 from pydantic import ValidationError
 
+from keystone import jsonio
 from keystone.parsers.drift import DriftFinding, Registry, ShapeObserver
 from keystone.parsers.models import EventRow, HourTypeRow, KeyKind, QuarantineRow
 from keystone.parsers.privacy import ActorHasher, is_bot
@@ -114,8 +114,8 @@ def _load(line: bytes) -> dict[str, Any]:
     if not line.strip():
         raise RecordError("blank_line")
     try:
-        rec = orjson.loads(line)
-    except orjson.JSONDecodeError as exc:
+        rec = jsonio.loads(line)
+    except jsonio.JSONDecodeError as exc:
         raise RecordError("json_decode") from exc
     if not isinstance(rec, dict):
         raise RecordError("not_object")

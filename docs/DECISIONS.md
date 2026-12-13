@@ -2,6 +2,29 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-102 (2026-12-13) orjson dropped for strict stdlib JSON; filelock bumped
+- **Context.** On PR #31, the `security` check (pip-audit) failed. It found filelock 4.2.4
+  (many CVEs, fixed in 4.3.0) and orjson 3.13.0 (PYSEC-2026-4403 to 4406, published
+  2026-12-08 to 12-10, with no fixed release). PYSEC-2026-4403 applies directly to us:
+  `orjson.loads` can assign a value to the wrong key when two keys' hashes collide, and the
+  GH Archive parser reads third-party JSON. The other three are heap bugs in `dumps` and on
+  released memoryviews.
+- **Options.**
+  - Ignore the IDs in pip-audit until a fix ships: rejected, because 4403 hits our main input.
+  - Pin an older orjson: rejected, because 4403 covers every version since 2.0.10.
+  - Use stdlib `json`: chosen.
+- **Choice.**
+  - filelock is upgraded to 4.5.3.
+  - orjson is removed. `keystone.jsonio` wraps stdlib `json` and keeps orjson's rejections,
+    so the same lines still go to quarantine: no NaN or Infinity, 64-bit integer range, strict
+    UTF-8, no lone surrogates. Every failure is still a `json.JSONDecodeError`. `dumps` writes
+    compact UTF-8 bytes, as before.
+  - The parsers, run log, lineage files and tests use it. The full suite, including the
+    parser oracles, is unchanged (334 passed).
+- **Cost.** stdlib json is slower than orjson on the parse hot path. It has not been
+  benchmarked here; the next ingest run's parse rate (`pipeline_metrics.json`) shows it. If it
+  matters, re-adding orjson after a fixed release is a one-line change in `jsonio`.
+
 ## ADR-094 (2026-12-13) AI features, step 1: shared model chain and the query pack
 - **Context.** The owner asked for AI features that are distinctive and useful, and that fit a
   2027 data-engineering + AI portfolio, modelled on Roshni's "Ask Roshni". The plan is

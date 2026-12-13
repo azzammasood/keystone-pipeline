@@ -14,7 +14,6 @@ from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
 
-import orjson
 from openlineage.client.event_v2 import (
     InputDataset,
     Job,
@@ -34,7 +33,7 @@ from openlineage.client.facet_v2 import (
 from openlineage.client.serde import Serde
 from openlineage.client.uuid import generate_new_uuid
 
-from keystone import __version__
+from keystone import __version__, jsonio
 from keystone.lineage.naming import JOB_NS
 
 PRODUCER = f"https://github.com/azzammasood/keystone-pipeline/tree/v{__version__}"
@@ -108,7 +107,7 @@ def write_events(root: Path, events: Sequence[dict[str, object]], forward: bool 
     for ev in events:
         day = str(ev["eventTime"])[:10]
         with (out / f"{day}.jsonl").open("ab") as fh:
-            fh.write(orjson.dumps(ev) + b"\n")
+            fh.write(jsonio.dumps(ev) + b"\n")
     url = os.environ.get("OPENLINEAGE_URL")
     if not (forward and url):
         return 0
@@ -181,4 +180,4 @@ class LineageRun:
                 for d in self.outputs
             ],
         )
-        write_events(self.root, [orjson.loads(Serde.to_json(event))])
+        write_events(self.root, [jsonio.loads(Serde.to_json(event))])

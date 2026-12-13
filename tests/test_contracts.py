@@ -2,13 +2,13 @@
 
 from pathlib import Path
 
-import orjson
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 import pytest
 from conftest import FIXTURES, DataDir, write_gz
 
+from keystone import jsonio
 from keystone.parsers.parquet import EVENT_SCHEMA, HOUR_TYPE_SCHEMA, QUARANTINE_SCHEMA
 from keystone.quality.contracts import contract_files, load_contract
 
@@ -65,7 +65,7 @@ datacontract = pytest.importorskip("datacontract", reason="quality group not ins
 
 
 def _quarantined(data: DataDir, tmp_path: Path) -> None:
-    lines = [b"{not json", orjson.dumps({"id": "1", "type": "WatchEvent"})]
+    lines = [b"{not json", jsonio.dumps({"id": "1", "type": "WatchEvent"})]
     data.parse(write_gz(tmp_path / "in" / "2015-01-01-13.json.gz", lines))
 
 
