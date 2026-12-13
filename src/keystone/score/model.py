@@ -247,6 +247,13 @@ def criticality(dependent_repos: int | None, rules: Rules = RULES) -> float | No
     return round(_clamp(math.log10(1 + dependent_repos) / rules.dependents_saturation_log10), 4)
 
 
+def weighted_fragility(avail: list[tuple[float, float]]) -> float:
+    """Fragility 0-100 from the available (weight, sub-score) pairs: their weighted mean, as
+    `score` publishes it. The explainer (explain.py) recomputes counterfactuals with it."""
+    w = sum(weight for weight, _ in avail)
+    return round(100 * sum(weight * sub for weight, sub in avail) / w, 2)
+
+
 def score(
     repo_id: int,
     cut: str,
@@ -262,8 +269,7 @@ def score(
         frag = None
         note = f"insufficient data: {coverage:.0%} of the weight available"
     else:
-        w = sum(c.weight for c in avail)
-        frag = round(100 * sum(c.weight * (c.sub or 0.0) for c in avail) / w, 2)
+        frag = weighted_fragility([(c.weight, c.sub or 0.0) for c in avail])
         note = "signals only; not a prediction"
     risk = None if frag is None or crit is None else round(crit * frag, 2)
     return Score(repo_id, cut, SCORE_VERSION, frag, coverage, crit, risk, comps, note)

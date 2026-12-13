@@ -2,6 +2,41 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-098 (2026-12-13) AI F4: the signal explainer
+- **Context.** `docs/ai-plan.md` F4: say why a repository has its fragility at a cut and what
+  would change that signal, for maintainers, without a model inventing numbers.
+- **Numbers by code only (`score/explain.py`).** score_v1 is a weighted mean of the available
+  components, so each component's points (`100 x w x s / W`) and share are exact, not SHAP
+  estimates; shares sum to 1 when the fragility is above 0. The top decile is the backtest's
+  flag rule (percentile >= 90 in the population at the same cut, the repository included).
+  The counterfactual per available component is the highest sub-score on score_v1's 4-decimal
+  grid at which the recomputed fragility leaves the top decile with the others fixed, solved
+  from the weights and checked by recomputation; when a sub-score of 0 is not enough, it says
+  the signal cannot do it alone. Movement compares with the previous scored cut of the same score_version. score_v1's
+  rules and weights are unchanged: its weighted mean moved into `model.weighted_fragility`,
+  which `score` and the explainer share (same floats).
+- **Point-in-time.** Live pages: the live cut's scores only; movement reads the previously
+  published `project_pages.json` (downloaded from `site-data` before the export) and, at the
+  same cut, keeps the earlier cut its movement recorded. Backtests: `score backtest` explains
+  each scored repository at each point from that point's population; the site shows it as
+  "what the radar showed at the cut".
+- **Prose (`score/explain_prose.py`).** The model (feature `explain` in `config/llm.yml`, at
+  most 20 top-decile repositories a run, cached by the facts' SHA-256) gets the drivers as a
+  quoted data block and answers JSON: the drivers' order and one sentence each with `{share}`
+  and `{sub}` blanks. The repository name is never sent. Code refuses any digit, unknown blank, changed driver set,
+  the repository's owner or name, a judgement word, a link or markup, fills the
+  numbers and runs `llm/prose.py`'s checks. The headline, counterfactuals and movement are
+  always the template's. Any failure, a missing key or the kill switch gives the template,
+  which must itself pass the checks; `WouldCost` stays a hard stop. Framing: what would change
+  this signal, never failure or blame.
+- **Exports.** `project_page` and `backtest` rows are v2: an optional `explanation` (v1 rows
+  still validate). `keystone score explain --repo ID [--template] [--json]`. The model is
+  credited in `engines[]` (as `keystone-llm` in the export stage's services) only when a model
+  text was published.
+- **Options considered.** SHAP or perturbation estimates (rejected: the score is linear, so
+  exact shares exist); letting the model write whole paragraphs (rejected: numbers must come
+  from code); a counterfactual over several components at once (rejected for v1: not unique).
+
 ## ADR-102 (2026-12-13) orjson dropped for strict stdlib JSON; filelock bumped
 - **Context.** On PR #31, the `security` check (pip-audit) failed. It found filelock 4.2.4
   (many CVEs, fixed in 4.3.0) and orjson 3.13.0 (PYSEC-2026-4403 to 4406, published

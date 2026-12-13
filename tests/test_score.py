@@ -328,7 +328,7 @@ def test_cli_live_and_explain(data: dict[str, Path], tmp_path: Path) -> None:
     r = CliRunner().invoke(app, args)
     assert r.exit_code == 0, r.output
     assert "2 of 2 repositories scored" in r.output
-    r = CliRunner().invoke(app, ["score", "explain", "1", "--path", str(out)])
+    r = CliRunner().invoke(app, ["score", "explain", "1", "--path", str(out), "--template"])
     assert r.exit_code == 0 and "concentration" in r.output and "risk" in r.output
     import json
 
