@@ -232,3 +232,69 @@ models:
         description: The listed candidates, `|`-separated, exactly as asked.
       - name: decided_at
         description: When the answer was recorded (UTC).
+  - name: stg_atlas__incident_labels
+    description: >
+      Latest decision of the incident labeller per OSV advisory and prompt version (ADR-096);
+      empty while the labeller is skipped. No advisory text.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [vuln_id, prompt_version]
+    columns:
+      - name: vuln_id
+        description: OSV id of the advisory.
+        data_tests: [not_null]
+      - name: prompt_version
+        description: Version of the labelling prompt and checks.
+      - name: outcome
+        description: labelled (both models agreed and the span was found) or unlabelled.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [labelled, unlabelled]
+      - name: reason
+        description: agreed, unclear, unparseable, span_not_found or disagreement.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [agreed, unclear, unparseable, span_not_found, disagreement]
+      - name: incident_class
+        description: The agreed class; null unless outcome is labelled.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [account_takeover, maintainer_handover, protestware, malicious_release, typosquat_or_new_package, ordinary_vulnerability]
+      - name: model
+        description: Model that answered first.
+      - name: second_model
+        description: A different model that answered independently.
+      - name: first_class
+        description: The first model's answered class (listed values only), null if unreadable.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [account_takeover, maintainer_handover, protestware, malicious_release, typosquat_or_new_package, ordinary_vulnerability, unclear]
+      - name: second_class
+        description: The second model's answered class (listed values only), null if unreadable.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [account_takeover, maintainer_handover, protestware, malicious_release, typosquat_or_new_package, ordinary_vulnerability, unclear]
+      - name: span_start
+        description: Start offset (characters) of the evidence span in the advisory text.
+      - name: span_end
+        description: End offset (exclusive) of the evidence span.
+      - name: text_sha256
+        description: SHA-256 of the advisory text the model saw (summary and details, cut).
+      - name: text_chars
+        description: Length of that text in characters.
+      - name: advisory_modified_at
+        description: OSV modified time of the record labelled (UTC).
+      - name: labelled_at
+        description: When the decision was recorded (UTC).
+      - name: source_file
+        description: URL of the OSV record (or zip member) read.
+      - name: source_sha256
+        description: SHA-256 of the record's bytes.
+      - name: fetched_at
+        description: When the record was read (UTC).

@@ -53,6 +53,7 @@ models:
       stg_registry__packages: {+meta: {domain: packages, freshness_sla_hours: 192}}
       stg_registry__repo_names: {+meta: {domain: packages, freshness_sla_hours: 192}}
       stg_resolve__llm_choices: {+meta: {domain: packages, freshness_sla_hours: 8760}}
+      stg_atlas__incident_labels: {+meta: {domain: vulnerabilities, freshness_sla_hours: 8760}}
     intermediate:
       +schema: intermediate
       +materialized: table
@@ -69,6 +70,7 @@ models:
       dim_package: {+meta: {domain: packages, freshness_sla_hours: 48}}
       bridge_package_repo: {+meta: {domain: packages, freshness_sla_hours: 48}}
       fct_vuln: {+meta: {domain: vulnerabilities, freshness_sla_hours: 48}}
+      fct_incident_label: {+meta: {domain: vulnerabilities, freshness_sla_hours: 8760}}
       map_package_repo: {+meta: {domain: packages, freshness_sla_hours: 48}}
     metrics:
       +schema: metrics

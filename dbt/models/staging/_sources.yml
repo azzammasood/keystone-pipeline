@@ -42,6 +42,13 @@ sources:
           listed candidates; empty while the rung is skipped (no key).
         meta:
           external_location: "read_parquet('{{ env_var('KEYSTONE_DATA_ROOT') }}/silver/resolve/llm_choices/*.parquet', union_by_name = true)"
+      - name: atlas_incident_labels
+        description: >
+          Decisions of the incident labeller (`keystone atlas label`, ADR-096): a class only when
+          the evidence span occurs in the advisory and two models agree; no advisory text. Empty
+          while the labeller is skipped (no key).
+        meta:
+          external_location: "read_parquet('{{ env_var('KEYSTONE_DATA_ROOT') }}/silver/atlas/incident_labels/*.parquet', union_by_name = true)"
   - name: rollup
     description: Rollup tables of the free engine (`keystone rollup run`), attached read-only.
     database: "{{ target.database if target.type == 'databricks' else 'rollup' }}"

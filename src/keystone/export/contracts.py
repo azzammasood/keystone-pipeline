@@ -148,7 +148,9 @@ def osv_contracts(meta: Metadata) -> dict[str, dict[str, Any]]:
 
 
 def registry_contracts(meta: Metadata) -> dict[str, dict[str, Any]]:
-    """Silver tables of Phase 7: registry claims, repository names, quarantine, LLM choices."""
+    """Silver tables of Phase 7 (registry claims, repository names, quarantine, LLM choices)
+    and the incident labeller's decisions (ADR-096)."""
+    from keystone.atlas.run import LABEL_SCHEMA
     from keystone.resolve.chooser import CHOICE_SCHEMA
     from keystone.sources.registry import NAME_SCHEMA, PACKAGE_SCHEMA, QUARANTINE_SCHEMA
 
@@ -157,6 +159,7 @@ def registry_contracts(meta: Metadata) -> dict[str, dict[str, Any]]:
         "registry_repo_names": ("silver/registry/repo_names", NAME_SCHEMA),
         "registry_quarantine": ("quarantine/registry", QUARANTINE_SCHEMA),
         "resolve_llm_choices": ("silver/resolve/llm_choices", CHOICE_SCHEMA),
+        "atlas_incident_labels": ("silver/atlas/incident_labels", LABEL_SCHEMA),
     }
     out = {}
     for docs_key, (silver, schema) in tables.items():

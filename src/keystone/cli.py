@@ -1500,3 +1500,7 @@ app.add_typer(llm_app, name="llm")  # shared language-model chain (keystone/llm,
 from keystone.gate.cli import mcp_app  # noqa: E402
 
 app.add_typer(mcp_app, name="mcp")  # dependency gate: MCP server and keystone-check (ADR-095)
+
+from keystone.atlas.cli import atlas_app  # noqa: E402
+
+app.add_typer(atlas_app, name="atlas")  # F2 Incident Atlas (keystone/atlas, ADR-096)
