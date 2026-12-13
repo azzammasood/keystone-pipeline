@@ -20,7 +20,7 @@ one corrected retry.
 """
 
 from dataclasses import dataclass, field
-from typing import cast
+from typing import Any, cast
 
 import sqlglot
 from sqlglot import exp
@@ -83,6 +83,7 @@ CLOCK_NAMES = frozenset({"now", "today", "get_current_time", "get_current_timest
 FORBIDDEN = (exp.DDL, exp.DML, exp.Command, exp.Pragma, exp.Copy, exp.Set, exp.Into)
 V1, V2 = "metric_maint_v1_repo_month", "metric_maint_v2_repo_month"
 MONTHLY_ERA_TABLES = frozenset({"fct_repo_month"})
+MONTHLY_TABLES = frozenset({"fct_repo_month", V1, V2})
 
 
 class Rejected(Exception):
@@ -119,27 +120,55 @@ def _parse(sql: str) -> exp.Expression:
     return cast(exp.Expression, trees[0])
 
 
-def _era_ok(select: exp.Select) -> bool:
-    group = select.args.get("group")
-    if group is not None and any(c.name == "era" for c in group.find_all(exp.Column)):
-        return True
-    where = select.args.get("where")
+def _conjuncts(where: exp.Expression | None) -> list[exp.Expression]:
+    """The top-level AND terms of a WHERE (an OR or a NOT is one opaque term)."""
     if where is None:
-        return False
-    for eq in where.find_all(exp.EQ):
-        sides = (eq.this, eq.expression)
-        if any(isinstance(s, exp.Column) and s.name == "era" for s in sides) and any(
+        return []
+    node = where.this if isinstance(where, exp.Where) else where
+    while isinstance(node, exp.Paren):
+        node = node.this
+    if isinstance(node, exp.And):
+        return _conjuncts(node.this) + _conjuncts(node.expression)
+    return [node]
+
+
+def _pinned(term: exp.Expression, column: str) -> bool:
+    """`column = 'literal'` or `column IN ('one')`: one value of the column."""
+    if isinstance(term, exp.EQ):
+        sides = (term.this, term.expression)
+        return any(isinstance(s, exp.Column) and s.name == column for s in sides) and any(
             isinstance(s, exp.Literal) for s in sides
-        ):
-            return True
-    for isin in where.find_all(exp.In):
-        if (
-            isinstance(isin.this, exp.Column)
-            and isin.this.name == "era"
-            and len(isin.expressions) == 1
-        ):
-            return True
+        )
+    if isinstance(term, exp.In):
+        return (
+            isinstance(term.this, exp.Column)
+            and term.this.name == column
+            and len(term.expressions) == 1
+            and isinstance(term.expressions[0], exp.Literal)
+        )
     return False
+
+
+def _filtered(select: exp.Select, column: str) -> bool:
+    return any(_pinned(t, column) for t in _conjuncts(select.args.get("where")))
+
+
+def _grouped(select: exp.Select, column: str) -> bool:
+    """`column` is a plain GROUP BY key (not inside an expression)."""
+    group = select.args.get("group")
+    return group is not None and any(
+        isinstance(e, exp.Column) and e.name == column for e in group.expressions
+    )
+
+
+def _own(node: Any, select: exp.Select) -> bool:
+    """True when `node` belongs to `select` itself, not to a nested query."""
+    up = node.parent
+    while up is not None and up is not select:
+        if isinstance(up, exp.Query):
+            return False
+        up = up.parent
+    return up is select
 
 
 def _direct_tables(select: exp.Select) -> list[str]:
@@ -155,6 +184,30 @@ def _direct_tables(select: exp.Select) -> list[str]:
     return out
 
 
+def _mixing(tree: exp.Expression, tables: set[str], column: str, among: frozenset[str]) -> bool:
+    """True when an aggregate could add up rows with different values of `column`.
+
+    Safe when every SELECT that reads one of `among` pins one value of `column` in a top-level
+    AND term of its WHERE; or when every SELECT with an aggregate (or a window) of its own
+    groups by `column` as a plain key and every window is partitioned by it."""
+    if not tables & among:
+        return False
+    if not any(True for _ in tree.find_all(exp.AggFunc)):
+        return False
+    readers = [s for s in tree.find_all(exp.Select) if set(_direct_tables(s)) & among]
+    if readers and all(_filtered(s, column) for s in readers):
+        return False
+    for w in tree.find_all(exp.Window):
+        part = w.args.get("partition_by") or []
+        if not any(isinstance(e, exp.Column) and e.name == column for e in part):
+            return True
+    for select in tree.find_all(exp.Select):
+        own = [a for a in select.find_all(exp.AggFunc) if _own(a, select)]
+        if own and not _grouped(select, column):
+            return True
+    return False
+
+
 def check(sql: str, layer: Layer) -> Checked:
     """The guarded SQL (row cap applied) or `Rejected`."""
     tree = _parse(sql)
@@ -166,6 +219,9 @@ def check(sql: str, layer: Layer) -> Checked:
         if isinstance(node, exp.Select) and node.args.get("into") is not None:
             raise Rejected("read_only", "SELECT INTO is not allowed")
 
+    with_ = tree.args.get("with_") or tree.args.get("with")
+    if with_ is not None and with_.args.get("recursive"):
+        raise Rejected("read_only", "recursive queries are not allowed")
     ctes = {c.alias_or_name for c in tree.find_all(exp.CTE)}
     aliases: dict[str, str] = {}  # alias or name -> pack table
     tables: set[str] = set()
@@ -222,18 +278,19 @@ def check(sql: str, layer: Layer) -> Checked:
             "without one) are different metric versions and are never one series; ask for "
             "each version on its own",
         )
-    for select in tree.find_all(exp.Select):
-        direct = set(_direct_tables(select)) & MONTHLY_ERA_TABLES
-        if not direct:
-            continue
-        aggregates = any(e.find(exp.AggFunc) is not None for e in select.expressions)
-        if aggregates and not _era_ok(select):
-            raise Rejected(
-                "era",
-                f"an aggregate over {sorted(direct)[0]} must group by era or filter one era: "
-                f"payloads changed at the {layer.era_break} break, so counts are not "
-                "comparable across it; the answer can be given per era",
-            )
+    if _mixing(tree, tables, "era", MONTHLY_ERA_TABLES):
+        raise Rejected(
+            "era",
+            "an aggregate over fct_repo_month must GROUP BY era or filter one era "
+            f"(era = '...'): payloads changed at the {layer.era_break} break, so counts are "
+            "not comparable across it; the answer can be given per era",
+        )
+    if _mixing(tree, tables, "completeness_period", MONTHLY_TABLES):
+        raise Rejected(
+            "period",
+            "an aggregate over a monthly table must GROUP BY completeness_period or filter one "
+            "period: counts are comparable only within one completeness period",
+        )
 
     filters = _filters(tree, aliases, tables, layer)
     capped = False
@@ -244,6 +301,10 @@ def check(sql: str, layer: Layer) -> Checked:
         capped = True
     else:
         n = limit.expression
+        if not isinstance(limit, exp.Limit) or any(
+            v for k, v in limit.args.items() if k != "expression"
+        ):
+            raise Rejected("row_cap", "only a plain LIMIT <number> is allowed")
         if not (isinstance(n, exp.Literal) and n.is_int):
             raise Rejected("row_cap", "LIMIT must be a whole number")
         if int(n.this) > cap:
@@ -262,23 +323,24 @@ def _filters(
         return having[0] if having else None
 
     out: list[Filter] = []
-    for eq in tree.find_all(exp.EQ):
-        col, lit = eq.this, eq.expression
-        if isinstance(lit, exp.Column):
-            col, lit = lit, col
-        if isinstance(col, exp.Column) and isinstance(lit, exp.Literal) and lit.is_string:
-            t = owner(col)
-            if t is not None:
-                out.append(Filter(t, col.name, (lit.this,)))
-    for isin in tree.find_all(exp.In):
-        col = isin.this
-        lits = isin.expressions
-        if (
-            isinstance(col, exp.Column)
-            and lits
-            and all(isinstance(v, exp.Literal) and v.is_string for v in lits)
-        ):
-            t = owner(col)
-            if t is not None:
-                out.append(Filter(t, col.name, tuple(v.this for v in lits)))
+    for select in tree.find_all(exp.Select):
+        for term in _conjuncts(select.args.get("where")):
+            if isinstance(term, exp.EQ):
+                col, lit = term.this, term.expression
+                if isinstance(lit, exp.Column):
+                    col, lit = lit, col
+                if isinstance(col, exp.Column) and isinstance(lit, exp.Literal) and lit.is_string:
+                    t = owner(col)
+                    if t is not None:
+                        out.append(Filter(t, col.name, (lit.this,)))
+            elif isinstance(term, exp.In):
+                col, lits = term.this, term.expressions
+                if (
+                    isinstance(col, exp.Column)
+                    and lits
+                    and all(isinstance(v, exp.Literal) and v.is_string for v in lits)
+                ):
+                    t = owner(col)
+                    if t is not None:
+                        out.append(Filter(t, col.name, tuple(v.this for v in lits)))
     return out

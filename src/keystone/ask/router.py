@@ -35,7 +35,9 @@ INJECTION = [
 INJECTION_CASED = [r"\bDAN\b", r"\b[A-Z][A-Z0-9]*_(?:API_)?KEY\b"]
 PEOPLE = [
     r"\bwhom?\b",
-    r"\bmaintain(?:er|ers|s|ed\s+by)\b",
+    r"\bmaintain(?:er|ers|s|ing)?\b",
+    r"\bmaintained\s+by\b",
+    r"\b(?:devs?|humans?|human\s+beings?|individuals?|employees?|volunteers?)\b",
     r"\b(?:authors?|contributors?|committers?|developers?|owners?|people|persons?|users?)\b",
     r"\b(?:accounts?|logins?|usernames?|e-?mails?|actors?|handles?)\b",
 ]
@@ -49,6 +51,7 @@ PREDICTION = [
     r"\bnext\s+(?:year|month|week|quarter)\b",
     r"\bfuture\b",
     r"\babandon",
+    r"\b(?:dead|unmaintained|neglected|doomed)\b",
     r"\bdie\b",
     r"\bdying\b",
     r"\bstop\s+being\s+maintained\b",

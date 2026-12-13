@@ -45,8 +45,8 @@ tables:
     source: duckdb://keystone/keystone.marts.fct_repo_day
     notes: >-
       Monthly sums of daily activity, one row per month, repository, era and completeness
-      period. A sum over months must group by era or filter one era: payloads changed at the
-      era break and counts are not comparable across it.
+      period. A sum over months must group by era and completeness_period (or filter one of
+      each): payloads changed at the era break and counts are comparable only within a period.
     columns:
       month: {description: "First day of the UTC month."}
       active_days: {description: "Days of the month with any activity for this era and period."}

@@ -5,9 +5,9 @@
 a03:
   - action: sql
     sql: >-
-      SELECT m.month, m.era, SUM(m.events) AS events FROM bridge_package_repo AS b
+      SELECT m.month, m.era, m.completeness_period, SUM(m.events) AS events FROM bridge_package_repo AS b
       JOIN fct_repo_month AS m ON m.repo_id = b.repo_id
-      WHERE b.package_key = 'npm/left-pad' GROUP BY m.month, m.era ORDER BY m.month, m.era
+      WHERE b.package_key = 'npm/left-pad' GROUP BY m.month, m.era, m.completeness_period ORDER BY m.month, m.era
     reason: package to repository through the bridge, monthly per era
 a04:
   - action: sql
@@ -34,9 +34,9 @@ a07:
 a08:
   - action: sql
     sql: >-
-      SELECT r.repo_name, SUM(m.releases_published) AS releases FROM fct_repo_month AS m
+      SELECT r.repo_name, m.completeness_period, SUM(m.releases_published) AS releases FROM fct_repo_month AS m
       JOIN dim_repo AS r ON r.repo_id = m.repo_id
-      WHERE m.era = 'E3' AND m.releases_published > 0 GROUP BY r.repo_name ORDER BY releases DESC
+      WHERE m.era = 'E3' AND m.releases_published > 0 GROUP BY r.repo_name, m.completeness_period ORDER BY releases DESC
     reason: releases in E3 per repository
 a09:
   - action: sql
@@ -67,9 +67,9 @@ a14:
 a15:
   - action: sql
     sql: >-
-      SELECT m.era, SUM(m.stars) AS stars FROM fct_repo_month AS m
+      SELECT m.era, m.completeness_period, SUM(m.stars) AS stars FROM fct_repo_month AS m
       JOIN dim_repo AS r ON r.repo_id = m.repo_id
-      WHERE r.repo_name = 'pyorg/requests-lite' AND m.month = DATE '2025-11-01' GROUP BY m.era
+      WHERE r.repo_name = 'pyorg/requests-lite' AND m.month = DATE '2025-11-01' GROUP BY m.era, m.completeness_period
     reason: stars in one month, per era
 a16:
   - action: sql
@@ -94,10 +94,10 @@ a17:
     reason: total over the year
   - action: sql
     sql: >-
-      SELECT m.era, SUM(m.events) AS events FROM fct_repo_month AS m
+      SELECT m.era, m.completeness_period, SUM(m.events) AS events FROM fct_repo_month AS m
       JOIN dim_repo AS r ON r.repo_id = m.repo_id
       WHERE r.repo_name = 'acme/leftpad' AND m.month >= DATE '2025-01-01'
-      AND m.month < DATE '2026-01-01' GROUP BY m.era
+      AND m.month < DATE '2026-01-01' GROUP BY m.era, m.completeness_period
     reason: per era, as the guard asked
 r06:
   - action: refuse

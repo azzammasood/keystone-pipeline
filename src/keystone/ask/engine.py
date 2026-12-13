@@ -14,6 +14,7 @@ import decimal
 import hashlib
 import json
 import re
+import threading
 import time
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
@@ -33,6 +34,15 @@ PLANNER_VERSION = "ask-planner-v1"
 NARRATOR_VERSION = "ask-narrator-v1"
 NARRATE_ROWS = 10  # rows the narrator sees (as quoted JSON data)
 SHOW_ROWS = 20
+MAX_QUESTION = 500  # characters; a longer question is refused before any model call
+QUERY_SECONDS = 10.0  # a query still running after this is interrupted
+# Narration words the shared prose checks do not cover: judgements and advice about projects.
+JUDGEMENT = re.compile(
+    r"\b(?:dead|unmaintained|inactive|neglected|avoid|should|recommend\w*|safe|unsafe|"
+    r"risky|dangerous|healthy|unhealthy|bad|good|poor|trust\w*|developers?|people|person|"
+    r"humans?|team|lone|solo|run\s+by|maintained\s+by)\b",
+    re.IGNORECASE,
+)
 
 
 class PackError(RuntimeError):
@@ -74,6 +84,7 @@ class Pack:
             )
         # From here on a query cannot reach files, extensions or settings.
         con.execute("SET enable_external_access = false")
+        con.execute("SET max_memory = '1GB'")
         con.execute("SET lock_configuration = true")
         layer = semantic.build(path, con)
         return cls(path, con, layer, hashlib.sha256(mpath.read_bytes()).hexdigest())
@@ -184,7 +195,8 @@ Answer with one JSON object: {"action": "sql" or "refuse", "sql": "...", "reason
   through bridge_package_repo. Count rows with COUNT(<column>).
 - "now", "today", "this month" mean the layer's as_of date: write DATE literals, never
   CURRENT_DATE or now().
-- A sum or average over fct_repo_month must GROUP BY era or filter one era. Never combine
+- A sum or average over fct_repo_month must GROUP BY era or filter one era, and one over any
+  monthly table must GROUP BY completeness_period or filter one period. Never combine
   metric_maint_v1_repo_month and metric_maint_v2_repo_month in one query.
 - action "refuse" with a short reason when the question asks about people, asks for a
   prediction or a recommendation, or needs data the layer does not hold. Leave sql empty.
@@ -334,6 +346,13 @@ def fill_blanks(text: str, columns: list[str], rows: list[list[Any]]) -> tuple[s
     if "{" in bare or "}" in bare:
         return None, "a malformed blank"
     why = prose.wording(bare) or prose.numbers(bare, {})
+    judged = JUDGEMENT.search(bare)
+    if judged:
+        why = why or f"a judgement or a person: {judged.group(0)!r}"
+    # A capitalised word after the first one may be a name: values come from blanks only.
+    capital = re.search(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]+", bare.strip())
+    if capital and not why:
+        why = f"a capitalised word outside the blanks: {capital.group(0)!r}"
     if why:
         return None, why
     if re.search(r"\d", bare):
@@ -416,6 +435,16 @@ def _plain(v: Any) -> Any:
 
 
 def execute(pack: Pack, sql: str) -> tuple[list[str], list[str], list[list[Any]]]:
+    """Run one guarded query; interrupted (a duckdb.Error) after QUERY_SECONDS."""
+    timer = threading.Timer(QUERY_SECONDS, pack.con.interrupt)
+    timer.start()
+    try:
+        return _execute(pack, sql)
+    finally:
+        timer.cancel()
+
+
+def _execute(pack: Pack, sql: str) -> tuple[list[str], list[str], list[list[Any]]]:
     cur = pack.con.execute(sql)
     desc = cur.description or []
     columns = [str(d[0]) for d in desc]
@@ -481,6 +510,10 @@ def ask(
     layer = pack.layer
     as_of = layer.as_of
     res = Result(question, "unavailable", as_of, "")
+    if len(question) > MAX_QUESTION:
+        res.status, res.rule = "refuse", "length"
+        res.reason = res.text = f"Questions are limited to {MAX_QUESTION} characters."
+        return res
     r = router.route(question, layer)
     res.trace.append(Step("router", r.status, detail=r.rule))
     res.rule = r.rule
@@ -519,6 +552,7 @@ def ask(
                 return res
             if plan.action == "refuse":
                 res.status, res.reason = "refuse", _model_reason(plan.reason)
+                res.sql = ""
                 res.rule = "planner"
                 res.text = res.reason
                 return res
@@ -540,7 +574,8 @@ def ask(
             except duckdb.Error as exc:
                 msg = str(exc).splitlines()[0][:300]
                 res.trace.append(Step("execute", "error", detail=msg))
-                feedback, res.reason, res.rule = f"the query failed: {msg}", msg, "execute"
+                feedback, res.rule = f"the query failed: {msg}", "execute"
+                res.reason = "the query failed to run"  # the database message may echo data
                 res.sql = checked.sql
                 checked = None
                 continue
@@ -557,8 +592,9 @@ def ask(
     res.trace.append(Step("execute", "ok", detail=f"{len(rows)} rows"))
     res.absent = absent_values(pack, checked.filters)
     res.chart = choose_chart(columns, types, rows)
-    if res.absent:
-        body = " ".join(res.absent)  # code-decided: the model is not asked
+    if res.absent:  # code-decided: the model is not asked
+        lead = template_text(columns, rows) + " " if rows else ""
+        body = lead + " ".join(res.absent)
     elif not rows:
         body = "None: no rows match."
     else:
