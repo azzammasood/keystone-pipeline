@@ -19,8 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import orjson
-
+from keystone import jsonio
 from keystone.lineage import naming
 from keystone.lineage.emit import events_dir
 
@@ -51,7 +50,7 @@ def read_events(root: Path) -> Iterator[dict[str, Any]]:
         with opener(path, "rb") as fh:
             for line in fh:
                 if line.strip():
-                    yield orjson.loads(line)
+                    yield jsonio.loads(line)
 
 
 def ds_id(namespace: str, name: str) -> str:

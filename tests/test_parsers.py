@@ -6,11 +6,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import duckdb
-import orjson
 import pyarrow.parquet as pq
 import pytest
 from conftest import FIXTURES, TEST_SALT, DataDir, fixture_hours, write_gz
 
+from keystone import jsonio
 from keystone.parsers.drift import DriftError
 from keystone.parsers.gharchive import TIMELINE_TS
 from keystone.parsers.parquet import EVENT_SCHEMA, HOUR_TYPE_SCHEMA, QUARANTINE_SCHEMA
@@ -30,7 +30,7 @@ EXPECTED_ERA = {
 
 def _records(name: str) -> list[dict[str, object]]:
     with gzip.open(FIXTURES / f"{name}.json.gz", "rb") as fh:
-        return [orjson.loads(line) for line in fh]
+        return [jsonio.loads(line) for line in fh]
 
 
 def _sql(data: DataDir, query: str) -> list[tuple[object, ...]]:
@@ -175,7 +175,7 @@ def test_integer_public_other_than_0_or_1_is_quarantined(data_dir: DataDir, tmp_
     recs = _records("2012-03-11-0")[:2]
     recs[1] = dict(recs[1], public=2)
     data_dir.parse(
-        write_gz(tmp_path / "in" / "2012-03-11-0.json.gz", [orjson.dumps(r) for r in recs])
+        write_gz(tmp_path / "in" / "2012-03-11-0.json.gz", [jsonio.dumps(r) for r in recs])
     )
     q = pq.read_table(next((data_dir.root / "quarantine").rglob("*.parquet")))
     assert q.column("reason").to_pylist() == ["public_value"]
@@ -200,11 +200,11 @@ def test_reparse_is_idempotent(data_dir: DataDir) -> None:
 
 
 def test_bad_records_are_quarantined_with_a_reason(data_dir: DataDir, tmp_path: Path) -> None:
-    good = [orjson.dumps(r) for r in _records("2015-01-01-12")[:3]]
+    good = [jsonio.dumps(r) for r in _records("2015-01-01-12")[:3]]
     naive = dict(_records("2015-01-01-12")[0], created_at="2015-01-01T12:00:00")
     missing = {k: v for k, v in _records("2015-01-01-12")[1].items() if k != "created_at"}
     secret = b'{"id": "1", "actor": {"login": "someone@example.invalid"'  # truncated JSON
-    lines = [*good, secret, b"[1, 2]", orjson.dumps(naive), orjson.dumps(missing)]
+    lines = [*good, secret, b"[1, 2]", jsonio.dumps(naive), jsonio.dumps(missing)]
     path = write_gz(tmp_path / "in" / "2015-01-01-12.json.gz", lines)
     data_dir.parse(path)
     qfile = next((data_dir.root / "quarantine").rglob("*.parquet"))
@@ -230,7 +230,7 @@ def test_bad_records_are_quarantined_with_a_reason(data_dir: DataDir, tmp_path: 
 def _drifted(tmp_path: Path, name: str, change: object) -> Path:
     recs = _records(name)
     change(recs)  # type: ignore[operator]
-    return write_gz(tmp_path / "in" / f"{name}.json.gz", [orjson.dumps(r) for r in recs])
+    return write_gz(tmp_path / "in" / f"{name}.json.gz", [jsonio.dumps(r) for r in recs])
 
 
 @pytest.mark.parametrize(
@@ -259,7 +259,7 @@ def test_seeded_drift_fails_loudly(
     with pytest.raises(DriftError, match=expect):
         data_dir.parse(path)
     assert not data_dir.events.exists()  # nothing written for a drifted file
-    report = orjson.loads(next((data_dir.root / "quality" / "drift").glob("*.json")).read_bytes())
+    report = jsonio.loads(next((data_dir.root / "quality" / "drift").glob("*.json")).read_bytes())
     assert report["findings"] and "someone" not in str(report)
 
 

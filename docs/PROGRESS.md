@@ -3,6 +3,19 @@
 Resume point for any new session. Updated at every gate and before long runs.
 
 ## Now
+**2026-12-13: AI features, step 1 of `docs/ai-plan.md` (ADR-094; branch
+`claude/ai-step1-llm-base`).**
+- Done: `src/keystone/llm/` (Groq, then OpenRouter `:free` chain; budgets and kill switches
+  in `config/llm.yml`; call ledger and cache in `data/llm/`; prompt guard; prose checks; data
+  blocks against injection); the brief and `resolve choose` moved onto it (`brief-5`);
+  `ai[]` in `pipeline_metrics.json`; `keystone llm check|usage`; `keystone export querypack`
+  (public marts as Parquet, 50 MB cap) uploaded to `site-data` by `publish.yml`.
+- Not yet measured: the query pack's real size (no local warehouse; the first publish run
+  reports it) and Prompt Guard 2's real answer format (needs the Groq key).
+- Owner: add the repo secret `GROQ_API_KEY` from a Free-plan Groq account with no payment
+  method (Git Bash: `gh secret set GROQ_API_KEY -R azzammasood/keystone-pipeline`, then paste).
+- Next: step 2, F1 (MCP server and `keystone-check` Action) over the query pack.
+
 **2026-12-03: staff review and follow-ups (ADR-090, ADR-091;
 `docs/reviews/staff-review-2026-12.md`).**
 - robots.txt redirects followed; stranded lineage files collected; virtualenv advisory bumped.

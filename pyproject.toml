@@ -12,7 +12,6 @@ dependencies = [
     "openlineage-python>=1.54",
     "opentelemetry-exporter-otlp-proto-http>=1.45",
     "opentelemetry-sdk>=1.45",
-    "orjson>=3.13.0",
     "psutil>=6.0",
     "pyarrow>=26.0.0",
     "pydantic>=2.8",
@@ -86,6 +85,7 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "PTH"]
 "src/keystone/score/cli.py" = ["B008"]
 "src/keystone/export/cli.py" = ["B008"]
 "src/keystone/narrate/cli.py" = ["B008"]
+"src/keystone/llm/cli.py" = ["B008"]
 "src/keystone/cloud/cli.py" = ["B008"]
 
 [tool.mypy]

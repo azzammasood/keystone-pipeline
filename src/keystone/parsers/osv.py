@@ -15,9 +15,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, TypedDict
 
-import orjson
 from pydantic import ValidationError
 
+from keystone import jsonio
 from keystone.parsers.models import (
     OsvAffectedRow,
     OsvQuarantineRow,
@@ -179,11 +179,11 @@ def parse_zip(path: Path, ctx: ZipContext) -> OsvResult:
                 continue
             raw = archive.read(member)
             try:
-                data = orjson.loads(raw)
+                data = jsonio.loads(raw)
                 if not isinstance(data, dict):
                     raise ValueError("record is not an object")
                 vuln, affected, refs = parse_record(data, member, ctx)
-            except (orjson.JSONDecodeError, ValidationError, ValueError, KeyError, TypeError) as e:
+            except (jsonio.JSONDecodeError, ValidationError, ValueError, KeyError, TypeError) as e:
                 result.quarantine.append(
                     OsvQuarantineRow(
                         source_file=ctx.source_file,

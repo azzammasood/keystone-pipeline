@@ -49,3 +49,25 @@ def export_site(
     for r in index:
         typer.echo(f"{r['path']:<34} {r['bytes']:>9} B  schema={r['schema']}")
     typer.echo(f"{len(index)} files validated -> {out}")
+
+
+@export_app.command("querypack")
+def export_querypack(
+    out: Path = typer.Option(site.OUT / "querypack", help="Output directory."),
+    root: Path = typer.Option(DATA_DIR, help="Data directory (run log)."),
+    warehouse: Path = typer.Option(site.WAREHOUSE, help="Warehouse DuckDB."),
+    radar: Path = typer.Option(site.OUT / "radar.json", help="Radar export (optional)."),
+) -> None:
+    """The public marts as small Parquet files plus querypack.json (ADR-094); fails over the
+    size budget. Run after `keystone export site`, then `keystone export site` re-indexes."""
+    from keystone.export import envelope, querypack
+
+    with Stage(root, "export-querypack", "keystone", __version__) as st:
+        doc = querypack.build(warehouse, out, produced=envelope.recorded_profile(root), radar=radar)
+        st.records_out = sum(r["rows"] for r in doc["rows"])
+        st.bytes_out = sum(r["bytes"] for r in doc["rows"])
+        site.write_index(out.parent, envelope.recorded_profile(root))
+    for r in doc["rows"]:
+        typer.echo(f"{r['table']:<28} {r['rows']:>10} rows {r['bytes']:>11} B")
+    total = sum(r["bytes"] for r in doc["rows"])
+    typer.echo(f"query pack: {total} bytes of {querypack.MAX_BYTES} -> {out}")

@@ -18,12 +18,16 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Literal, Protocol
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 
 import httpx
 
+from keystone.llm.chain import WouldCost as WouldCost  # re-exported (Phase 7 callers)
 from keystone.parsers.models import Utc, _Row
 from keystone.parsers.parquet import arrow_schema, write_rows
+
+if TYPE_CHECKING:
+    from keystone.llm.chain import Chain
 
 MIN_CONFIDENCE = 0.8
 OPENROUTER = "https://openrouter.ai/api/v1"
@@ -106,10 +110,6 @@ def decide(
     return rows
 
 
-class WouldCost(RuntimeError):
-    """The model or a response is not free: a hard stop (CLAUDE.md, $0 only)."""
-
-
 SYSTEM = (
     "You map a software package to the source repository where it is developed. Choose only "
     "one of the listed candidate keys, or null when the facts do not settle it. Answer with "
@@ -179,16 +179,6 @@ class OpenRouterChooser:
         raise RuntimeError("unreachable")
 
     def ask(self, question: Question) -> Answer:
-        schema = {
-            "type": "object",
-            "additionalProperties": False,
-            "required": ["candidate", "confidence", "rationale"],
-            "properties": {
-                "candidate": {"type": ["string", "null"], "enum": [*question.candidates, None]},
-                "confidence": {"type": "number", "minimum": 0, "maximum": 1},
-                "rationale": {"type": "string"},
-            },
-        }
         body = {
             "model": self.model,
             "temperature": 0,
@@ -205,21 +195,85 @@ class OpenRouterChooser:
             ],
             "response_format": {
                 "type": "json_schema",
-                "json_schema": {"name": "choice", "strict": True, "schema": schema},
+                "json_schema": {
+                    "name": "choice",
+                    "strict": True,
+                    "schema": answer_schema(question.candidates),
+                },
             },
         }
         data = self.post(body)
         try:
             text = data["choices"][0]["message"]["content"] or ""
-            start, end = text.find("{"), text.rfind("}")
-            parsed = json.loads(text[start : end + 1])
-            candidate = parsed.get("candidate")
-            confidence = float(parsed.get("confidence"))
-        except (KeyError, IndexError, TypeError, ValueError):
+        except (KeyError, IndexError, TypeError):
             return Answer(UNPARSEABLE, 0.0, "unparseable answer")
-        if candidate is not None and not isinstance(candidate, str):
-            return Answer(UNPARSEABLE, 0.0, "candidate is not text")
-        return Answer(candidate, confidence, str(parsed.get("rationale", ""))[:300])
+        return parse_answer(text)
+
+
+def answer_schema(candidates: Sequence[str]) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["candidate", "confidence", "rationale"],
+        "properties": {
+            "candidate": {"type": ["string", "null"], "enum": [*candidates, None]},
+            "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+            "rationale": {"type": "string"},
+        },
+    }
+
+
+def parse_answer(text: str) -> Answer:
+    """The model's JSON as an Answer; anything unreadable is a refusal (UNPARSEABLE)."""
+    try:
+        start, end = text.find("{"), text.rfind("}")
+        parsed = json.loads(text[start : end + 1])
+        candidate = parsed.get("candidate")
+        confidence = float(parsed.get("confidence"))
+    except (AttributeError, TypeError, ValueError):
+        return Answer(UNPARSEABLE, 0.0, "unparseable answer")
+    if candidate is not None and not isinstance(candidate, str):
+        return Answer(UNPARSEABLE, 0.0, "candidate is not text")
+    return Answer(candidate, confidence, str(parsed.get("rationale", ""))[:300])
+
+
+class ChainChooser:
+    """The rung on the shared free chain (ADR-094): Groq first, then OpenRouter `:free`.
+    `model` is the model that gave the latest answer, so each row names who chose."""
+
+    def __init__(self, chain: "Chain") -> None:
+        self.chain = chain
+        self.model = chain.fingerprint
+
+    @property
+    def requests(self) -> int:
+        return self.chain.requests
+
+    def ask(self, question: Question) -> Answer:
+        from keystone.llm.chain import Exhausted, OverBudget
+        from keystone.llm.prompt import data_block
+
+        user = data_block(
+            {"package": question.package_key, "candidates": question.context}, "question"
+        )
+        try:
+            got = self.chain.complete(SYSTEM, user, json_schema=answer_schema(question.candidates))
+        except (Exhausted, OverBudget) as exc:
+            raise DailyQuota(str(exc)) from exc  # keep the answers so far; resume later
+        self.model = got.model
+        return parse_answer(got.text)
+
+
+def chain_chooser(root: Path) -> ChainChooser:
+    """The configured chain, or NotConfigured (no key, or the rung switched off)."""
+    from keystone.llm.chain import Chain
+
+    chain = Chain("chooser", root)
+    if not chain.cfg.feature("chooser").enabled:
+        raise NotConfigured("the chooser is switched off in config/llm.yml")
+    if not chain.configured():
+        raise NotConfigured("no language-model key is set (GROQ_API_KEY, OPENROUTER_API_KEY)")
+    return ChainChooser(chain)
 
 
 def openrouter_chooser(model: str | None = None) -> OpenRouterChooser:

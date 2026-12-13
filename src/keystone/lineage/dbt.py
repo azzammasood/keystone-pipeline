@@ -19,9 +19,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-import orjson
-
-from keystone import __version__
+from keystone import __version__, jsonio
 from keystone.lineage import naming
 from keystone.lineage.emit import PRODUCER, write_events
 from keystone.paths import REPO_ROOT
@@ -121,7 +119,7 @@ def send_events(root: Path, target: str = "duckdb") -> list[dict[str, Any]]:
         if proc.returncode != 0 or not events_file.exists():
             tail = (proc.stdout + proc.stderr)[-3000:]
             raise RuntimeError(f"dbt-ol failed (exit {proc.returncode}):\n{tail}")
-        raw = [orjson.loads(line) for line in events_file.read_bytes().splitlines() if line]
+        raw = [jsonio.loads(line) for line in events_file.read_bytes().splitlines() if line]
     events = [canonicalise(e) for e in raw]
     write_events(root, events)
     return events

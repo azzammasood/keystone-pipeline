@@ -14,8 +14,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-import orjson
-
+from keystone import jsonio
 from keystone.lineage.emit import events_dir
 
 
@@ -35,7 +34,7 @@ def _summary(path: Path) -> dict[str, Any]:
         for line in fh:
             if not line.strip():
                 continue
-            ev = orjson.loads(line)
+            ev = jsonio.loads(line)
             job = jobs[f"{ev['job']['namespace']}/{ev['job']['name']}"]
             job["events"] += 1
             job["runs"].add(ev["run"]["runId"])
@@ -70,7 +69,7 @@ def compact(root: Path, max_bytes: int, today: date) -> Compaction:
     while archives and total > max_bytes:
         oldest = archives.pop(0)
         with (root / "lineage" / "summary.jsonl").open("ab") as fh:
-            fh.write(orjson.dumps(_summary(oldest)) + b"\n")
+            fh.write(jsonio.dumps(_summary(oldest)) + b"\n")
         total -= oldest.stat().st_size
         oldest.unlink()
         summarised += 1
