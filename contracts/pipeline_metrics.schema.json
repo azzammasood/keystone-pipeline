@@ -743,6 +743,49 @@
           }
         }
       ]
+    },
+    "ai": {
+      "type": "array",
+      "description": "Language-model features with at least one answer, from the call ledger (ADR-094).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "feature",
+          "attempts",
+          "answers",
+          "tokens",
+          "models",
+          "last_answer"
+        ],
+        "properties": {
+          "feature": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "answers": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "last_answer": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
     }
   }
 }

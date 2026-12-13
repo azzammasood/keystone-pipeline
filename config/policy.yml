@@ -27,3 +27,8 @@ hosts:
   openrouter.ai:
     max_concurrent: 1
     requests_per_second: 0.25
+  # Groq API (language-model chain, ADR-094): Free plan, 30 requests/minute per model; no
+  # robots.txt (404, 2026-12-13). Keystone sends at most one request at a time.
+  api.groq.com:
+    max_concurrent: 1
+    requests_per_second: 0.4

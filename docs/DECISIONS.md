@@ -2,6 +2,83 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-094 (2026-12-13) AI features, step 1: shared model chain and the query pack
+- **Context.** The owner asked for AI features that are distinctive and useful, and that fit a
+  2027 data-engineering + AI portfolio, modelled on Roshni's "Ask Roshni". The plan is
+  `docs/ai-plan.md` (draft 2): a shared base, then F1 to F7. This ADR covers step 1.
+- **One chain for every feature (`src/keystone/llm/`, `config/llm.yml`).**
+  - Groq first (`qwen/qwen3.8-27b` preview, then `openai/gpt-oss-120b` and
+    `openai/gpt-oss-20b`, which are production models), then OpenRouter `:free`. Ids were
+    checked on console.groq.com on 2026-12-13.
+  - On HTTP 429, retry once when Retry-After is at most 10 s, otherwise move to the next model.
+    5xx, timeouts, other 4xx and a non-JSON 200 also move on. A missing key skips that provider
+    without a request; a `:free` model that OpenRouter no longer lists, or a failed listing, is
+    skipped too, since nothing could be charged.
+  - Reasoning models: Qwen on Groq is asked for `reasoning_format: hidden`, the OpenRouter
+    reasoning model for low effort (per-model `extra` in `config/llm.yml`), and any `<think>`
+    block left in an answer is stripped before the checks.
+  - Options considered: keep the OpenRouter-only client (one provider, so one outage stops the
+    brief), or several Groq accounts (rejected: terms of service, and one ban takes everything
+    down). Chosen: one Groq account plus the OpenRouter free models.
+- **$0.**
+  - Groq: the account stays on the Free plan with no payment method. That is the guarantee,
+    because Groq's docs list per-token prices for the Developer plan.
+  - Any HTTP 402, a non-zero OpenRouter price (checked before the first request to each model)
+    or a non-zero reported cost raises `WouldCost`: a hard stop that fails the stage and is
+    never turned into a skipped brief or a blocked question.
+  - Groq's free-plan limits are unconfirmed: its rate-limit page and models page disagree. The
+    budgets in `config/llm.yml` stay far below the lower figure (200K tokens per model per day).
+- **Budgets and kill switches.**
+  - Per feature: on/off, tokens per UTC day (all models together, read from the ledger) and
+    requests per run. Over budget raises `OverBudget`; the chooser then stops and resumes on a
+    later run.
+  - The ledger lives in `data/llm/`, which the encrypted data cache keeps, so a day's budget
+    holds across workflow runs.
+- **Evidence (tool credibility).**
+  - Every attempt is one ledger line: model, outcome, tokens, latency and the input's SHA-256.
+    Never the prompt or the answer.
+  - Attempts are also OTel gauges with GenAI attribute names (`gen_ai.request.model`, ...).
+    Gauges, not spans: the collector has no trace pipeline or trace store, and adding one would
+    cost RAM on the 16 GB machine for no reader.
+  - `pipeline_metrics.json` gains an optional `ai[]`: per feature, its attempts, answers,
+    tokens and models. A feature with no answer is left out.
+  - `metrics emit` runs before the brief, so `ai[]` shows calls up to the previous run.
+- **Data-borne injection.**
+  - Repository names are third-party text. Facts reach a model only as one JSON document after
+    a preamble that says it is data (`llm.prompt.data_block`), with `<` and `>` escaped, so a
+    value cannot close the marker.
+  - The brief moves to that form (`brief-5`, so no `brief-4` text is reused), and the chooser's
+    question too.
+- **Prompt Guard 2** screens text a person types; it is not used yet, since nothing takes
+  typed questions before F3.
+  - Groq's page shows no sample answer, so a number in [0, 1] or a known label is read, and
+    anything else blocks (fail closed).
+  - Its real output must be checked with the first live key before F3 relies on it.
+- **Moved onto the base.**
+  - The brief's prose checks are now `llm/prose.py`, unchanged, and its tests still guard
+    them.
+  - The brief uses the chain; `--model` is gone and the row names the model that answered.
+  - `resolve choose` uses `ChainChooser` with strict JSON schema output. Groq's
+    structured-outputs page (read in part on 2026-12-13) lists strict mode for gpt-oss and
+    possibly the Qwen id; this is unverified until the first live run, and a model that
+    refuses the schema with a 4xx is passed over for the next one. `OpenRouterChooser` stays
+    for its tests and as a direct path.
+  - `publish.yml` passes `GROQ_API_KEY`; without it the chain starts at OpenRouter, as before.
+- **Query pack (`keystone export querypack`).**
+  - It covers the mapped repositories, their packages and advisories, monthly activity with
+    one row per (month, repo, era, completeness period), so no count mixes eras or periods,
+    and the versioned maintenance metrics in their own tables,
+    plus the latest radar. It is zstd Parquet, with a manifest `querypack.json` in the
+    envelope (`contracts/querypack_row.schema.json`).
+  - Over 50 MB, the export fails. Monthly grain and mapped-only are the choices that keep it
+    small; the real size is not measured yet, because no warehouse exists locally. The pack is
+    built in a staging directory and swapped in only when complete, and its publish step is
+    `continue-on-error`, so a failed pack never blocks the site upload. The first publish run
+    reports the size; if it fails, this ADR is revised.
+  - It is uploaded to `site-data` beside the other exports, and assets no longer listed are
+    removed as before.
+  - No actor table reaches the marts it reads.
+
 ## ADR-093 (2026-12-05) Required checks on main, brief attribution, coverage floor
 - **Branch protection (owner asked, 2026-12-05).** `main` requires the ci jobs `lint-test`,
   `contracts`, `metadata` and `security` (GitHub Actions app), enforced for admins too; force

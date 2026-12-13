@@ -162,9 +162,15 @@ jobs:
       - run: uv run keystone metrics emit --metadata-dir data/publish/metadata
       - run: uv run python -m keystone.export.schemas
       - run: uv run keystone export site --metadata-dir data/publish/metadata
-      - name: Weekly brief (free model; skipped without the secret)
+      - name: Query pack (public marts as Parquet, ADR-094)
+        # the site still publishes when the pack fails (e.g. over its size budget); the step
+        # shows as failed in the run, and no partial pack is written
+        continue-on-error: true
+        run: uv run keystone export querypack
+      - name: Weekly brief (free model chain, ADR-094; skipped without either secret)
         run: uv run keystone narrate brief
         env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       - name: Freshness and producer in the run summary
         run: |
@@ -181,15 +187,19 @@ jobs:
             --notes "Daily site exports (ADR-060). Repository and package level only; signals, not predictions."
           # Release assets are flat: metadata/catalog.json is published as metadata__catalog.json.
           mkdir -p "$RUNNER_TEMP/site"
-          (cd data/publish/site && find . -name '*.json' | sed 's|^\./||') | while read -r f; do
+          (cd data/publish/site && find . \( -name '*.json' -o -name '*.parquet' \) | sed 's|^\./||') | while read -r f; do
             cp "data/publish/site/$f" "$RUNNER_TEMP/site/${f//\//__}"
           done
           # index.json last, so a reader never sees an index naming files not yet uploaded;
           # then assets no longer in the index are deleted.
-          find "$RUNNER_TEMP/site" -name '*.json' ! -name index.json -print0 \
+          find "$RUNNER_TEMP/site" \( -name '*.json' -o -name '*.parquet' \) ! -name index.json -print0 \
             | xargs -0 gh release upload site-data --clobber
           gh release upload site-data "$RUNNER_TEMP/site/index.json" --clobber
           keep=$(jq -r '.rows[].asset, "index.json"' data/publish/site/index.json)
+          # the pack's Parquet tables are listed in querypack.json (ADR-094), not in index.json
+          if [ -f data/publish/site/querypack/querypack.json ]; then
+            keep+=$'\n'$(jq -r '.rows[].asset' data/publish/site/querypack/querypack.json)
+          fi
           gh release view site-data --json assets --jq '.assets[].name' | while read -r a; do
             grep -qxF "$a" <<< "$keep" || gh release delete-asset site-data "$a" --yes
           done

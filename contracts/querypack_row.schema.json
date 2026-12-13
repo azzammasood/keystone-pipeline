@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/azzammasood/keystone-pipeline/contracts/querypack_row.schema.json",
+  "title": "Keystone query pack table",
+  "description": "One Parquet table of the query pack (querypack v1, ADR-094): repository and package level only, with its checksum, grain and columns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "table",
+    "path",
+    "asset",
+    "grain",
+    "description",
+    "rows",
+    "bytes",
+    "sha256",
+    "columns"
+  ],
+  "properties": {
+    "table": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^querypack/[a-z0-9_]+\\.parquet$"
+    },
+    "asset": {
+      "description": "Release asset name in `site-data`.",
+      "type": "string",
+      "pattern": "^querypack__[a-z0-9_]+\\.parquet$"
+    },
+    "grain": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

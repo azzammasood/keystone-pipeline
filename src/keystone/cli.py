@@ -1393,7 +1393,7 @@ def resolve_choose(
     from keystone.resolve import chooser
 
     try:
-        backend = chooser.openrouter_chooser()
+        backend = chooser.chain_chooser(root)
     except chooser.NotConfigured as exc:
         typer.echo(f"skipped: {exc}")
         return
@@ -1492,3 +1492,7 @@ from keystone.narrate.cli import narrate_app  # noqa: E402
 
 app.add_typer(export_app, name="export")  # Phase 10 site exports (keystone/export/site.py)
 app.add_typer(narrate_app, name="narrate")  # Phase 10 weekly brief (keystone/narrate)
+
+from keystone.llm.cli import llm_app  # noqa: E402
+
+app.add_typer(llm_app, name="llm")  # shared language-model chain (keystone/llm, ADR-094)

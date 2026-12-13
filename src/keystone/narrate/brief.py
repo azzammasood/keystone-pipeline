@@ -1,5 +1,5 @@
-"""The weekly risk brief (Phase 10, ADR-061): prose by a free OpenRouter model over facts read
-from the site exports, never numbers of its own.
+"""The weekly risk brief (Phase 10, ADR-061): prose by the shared free model chain (Groq, then
+OpenRouter `:free`; ADR-094) over facts read from the site exports, never numbers of its own.
 
 - Facts: the radar's status and top rows, backtest outcomes, freshness and the producing
   profile, all read from the exported JSON (`keystone export site`).
@@ -8,22 +8,27 @@ from the site exports, never numbers of its own.
 - Checks: every number in the text must appear in the facts, the text must avoid predictive
   or shaming wording and must not name people (no `@`, no URLs). A failing text is not
   published (`rejected`, with the reason).
-- $0: only a `:free` model whose listed prices are zero, every response's reported cost zero
-  (the Phase 7 client, `resolve.chooser`), and at most `MAX_REQUESTS` requests per run.
-  Without `OPENROUTER_API_KEY` the brief is `skipped` and says so.
+- $0 and limits: `keystone.llm.chain` (free models only, budgets and the kill switch in
+  `config/llm.yml`); at most `MAX_REQUESTS` answers are asked per run. Without any provider
+  key the brief is `skipped` and says so.
+- The facts reach the model as a quoted data block (`keystone.llm.prompt`): repository names
+  are third-party text and can never instruct the model.
 """
 
 import hashlib
 import json
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from keystone.export import envelope
+from keystone.llm import prose
+from keystone.llm.chain import Chain, WouldCost
+from keystone.llm.prompt import data_block
 
-PROMPT_VERSION = "brief-4"  # brief-4: numbers attributed per sentence (ADR-093)
+PROMPT_VERSION = "brief-5"  # brief-5: facts as a quoted data block (ADR-094)
 MAX_REQUESTS = 2
 MAX_CHARS = 1500
 TOP = 5
@@ -42,40 +47,6 @@ SYSTEM = (
     "compromised, never use 'likely', never blame, name or mention people or maintainers. "
     "If the data is partial or pending, say so plainly."
 )
-BANNED = [
-    # predictive or speculative
-    r"\b(?:will|would|could|may|might|shall)\b(?:\s+\w+){0,3}\s+"
-    r"(?:abandon|compromis|fail|break|collapse|die|disappear|stop)",
-    r"\babandon",
-    r"\blikely\b",
-    r"\bprobabl",
-    r"\bexpected to\b",
-    r"\bpredict",
-    r"\bforecast",
-    r"\bgoing to\b",
-    r"\bdoomed\b",
-    r"\bat risk of\b",
-    # shaming or about people
-    r"\bnegligen",
-    r"\bfault\b",
-    r"\bblame",
-    r"\blazy\b",
-    r"\birresponsib",
-    r"\bcareless",
-    r"\bincompeten",
-    r"\b(?:he|she|him|his|her|hers|maintainers?|authors?|owners?)\b",
-    r"https?://",
-    r"@",
-]
-# Numbers in words: the facts hold digits only, so any spelled-out quantity is invented.
-NUMBER_WORDS = re.compile(
-    r"\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|"
-    r"fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|"
-    r"seventy|eighty|ninety|hundred|thousand|million|billion|dozen|half|double[sd]?|"
-    r"triple[sd]?|twice|thrice|quadruple[sd]?|single|percent|first|second|third)\b",
-    re.IGNORECASE,
-)
-_NUM = re.compile(r"-?(?:\d[\d,]*(?:\.\d+)?|\.\d+)")
 
 
 def iso_week(now: datetime) -> str:
@@ -118,31 +89,8 @@ def input_sha256(f: dict[str, Any], model: str) -> str:
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
-def _walk(value: Any) -> Iterator[str]:
-    if isinstance(value, dict):
-        for k, v in value.items():
-            yield str(k)
-            yield from _walk(v)
-    elif isinstance(value, list):
-        for v in value:
-            yield from _walk(v)
-    elif value is not None and not isinstance(value, bool):
-        yield str(value)
-
-
-def _strings(f: dict[str, Any]) -> list[str]:
-    """Fact strings with digits that are not plain numbers (2026-W43, a repository name)."""
-    found = {s for s in _walk(f) if re.search(r"\d", s) and not _NUM.fullmatch(s)}
-    return sorted(found, key=len, reverse=True)
-
-
-def allowed_numbers(f: dict[str, Any]) -> set[float]:
-    """Every number the facts hold, as values or inside their strings (e.g. 0.1 in a detail)."""
-    out: set[float] = set()
-    for text in _walk(f):
-        for m in _NUM.findall(text):
-            out.add(float(m.replace(",", "")))
-    return out
+_strings = prose.fact_strings
+allowed_numbers = prose.allowed_numbers
 
 
 def check(text: str, f: dict[str, Any]) -> str | None:
@@ -151,25 +99,9 @@ def check(text: str, f: dict[str, Any]) -> str | None:
         return "empty text"
     if len(text) > MAX_CHARS:
         return f"longer than {MAX_CHARS} characters"
-    for pat in BANNED:
-        m = re.search(pat, text, re.IGNORECASE)
-        if m:
-            return f"banned wording: {m.group(0)!r}"
-    m = NUMBER_WORDS.search(text)
-    if m:
-        return f"number in words: {m.group(0)!r}"
-    # Fact strings that hold digits (2026-W43, repository names) are fine verbatim; any other
-    # digit must stand alone as a number from the facts, never glued to letters (5x, 44.28k).
-    rest = text
-    for s in _strings(f):
-        rest = rest.replace(s, " ")
-    glued = re.search(r"[A-Za-z]\d|\d[A-Za-z]", rest)
-    if glued:
-        return f"digit glued to letters: {glued.group(0)!r}"
-    allowed = allowed_numbers(f)
-    for m2 in _NUM.findall(rest):
-        if float(m2.replace(",", "")) not in allowed:
-            return f"number not in the facts: {m2}"
+    reason = prose.wording(text) or prose.numbers(text, f)
+    if reason:
+        return reason
     return misattributed(text, f)
 
 
@@ -199,7 +131,7 @@ def misattributed(text: str, f: dict[str, Any]) -> str | None:
         rest = sentence
         for s in strings:
             rest = rest.replace(s, " ")
-        for m in _NUM.findall(rest):
+        for m in prose.NUM.findall(rest):
             v = float(m.replace(",", ""))
             if v in specific and v not in ok:
                 where = ", ".join(named) if named else "no repository"
@@ -210,32 +142,16 @@ def misattributed(text: str, f: dict[str, Any]) -> str | None:
 Ask = Callable[[str, str], str]  # (system, user) -> text
 
 
-def openrouter_ask(api_key: str, model: str) -> tuple[Ask, Callable[[], int]]:
-    from keystone.resolve.chooser import OpenRouterChooser
-
-    # max_retries=0: every request counts against MAX_REQUESTS (refuses a non-:free id)
-    client = OpenRouterChooser(api_key, model, max_retries=0)
-    client.check_free()
+def chain_ask(chain: Chain) -> tuple[Ask, Callable[[], str | None]]:
+    """The shared free chain (ADR-094) as an Ask, and which model gave the last answer."""
+    last: list[str] = []
 
     def ask(system: str, user: str) -> str:
-        if client.requests >= MAX_REQUESTS:
-            raise RuntimeError(f"request cap {MAX_REQUESTS} reached")
-        data = client.post(
-            {
-                "model": model,
-                "temperature": 0,
-                "max_tokens": 4000,  # reasoning models think first; free either way
-                "reasoning": {"effort": "low"},
-                "usage": {"include": True},
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-            }
-        )
-        return str(data["choices"][0]["message"].get("content") or "").strip()
+        got = chain.complete(system, user)
+        last.append(got.model)
+        return got.text
 
-    return ask, lambda: client.requests
+    return ask, lambda: last[-1] if last else None
 
 
 def write_brief(
@@ -247,6 +163,7 @@ def write_brief(
     ask: Ask | None,
     skip_reason: str = "",
     now: datetime | None = None,
+    answered_by: Callable[[], str | None] | None = None,
 ) -> dict[str, Any]:
     """Write `site/brief.json` (one row) and return the row."""
     now = now or datetime.now(UTC)
@@ -262,13 +179,15 @@ def write_brief(
     elif ask is None:
         row = _row(f, None, None, sha, "skipped", skip_reason or "no language model configured")
     else:
-        user = "Facts (JSON):\n" + json.dumps(f, indent=1, sort_keys=True)
+        user = data_block(f, "facts")
         reason = "no answer"
         text = ""
         error = ""
         for _ in range(MAX_REQUESTS):
             try:
                 text = ask(SYSTEM, user)
+            except WouldCost:
+                raise  # $0 is a hard stop, never a skipped brief
             except Exception as exc:  # quota, cost guard, network: the exports still publish
                 error = f"model error: {type(exc).__name__}: {str(exc)[:200]}"
                 break
@@ -278,13 +197,17 @@ def write_brief(
             reason = found
             user += f"\n\nYour last text was refused ({found}). Write it again."
         if error:
-            row = _row(f, None, model, sha, "error", error)
+            # the model that answered last, or none: never the chain's fingerprint
+            row = _row(f, None, answered_by() if answered_by else model, sha, "error", error)
         elif check(text, f) is None:
-            row = _row(f, text, model, sha, "written", "every number checked against the facts")
+            who = (answered_by() if answered_by else None) or model
+            row = _row(f, text, who, sha, "written", "every number checked against the facts")
             cached.parent.mkdir(parents=True, exist_ok=True)
             cached.write_bytes((json.dumps(row, indent=2) + "\n").encode())
         else:
-            row = _row(f, None, model, sha, "rejected", reason)
+            row = _row(
+                f, None, (answered_by() if answered_by else None) or model, sha, "rejected", reason
+            )
     state = {"written": "ok", "cached": "ok"}.get(row["outcome"], "skipped")
     doc = envelope.wrap(
         "brief",

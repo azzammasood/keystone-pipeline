@@ -17,6 +17,8 @@ import duckdb
 import jsonschema
 
 from keystone.export.meta import Metadata
+from keystone.llm.ledger import Ledger
+from keystone.llm.ledger import summary as llm_summary
 from keystone.paths import CONTRACTS_DIR, REPO_ROOT
 from keystone.telemetry.runlog import StageRecord, iter_runs, read, record_gauges
 
@@ -351,6 +353,9 @@ def build(
         else ("full" if services & FULL_SERVICES else "free"),
         "produced_by": produced,
         "engines": engines(records, last_id),
+        # Language-model features that got an answer, from the call ledger (ADR-094). The
+        # ledger is kept in the data cache, so this covers every run, not only this one.
+        "ai": llm_summary(Ledger(root)),
         "totals": {
             "events_processed": sum(r.records_out or 0 for r in event_stages),
             "events_stored": facts["events_stored"],

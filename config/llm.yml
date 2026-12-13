@@ -1,0 +1,56 @@
+# Language-model chain and per-feature limits (docs/ai-plan.md, ADR-094).
+# $0 only (CLAUDE.md). Groq: one account on the Free plan, which has no payment method; a 402
+# from any provider is a hard stop. OpenRouter: `:free` ids only, prices checked to be zero
+# before the first request, and every response's reported cost must be zero.
+# Model ids checked against console.groq.com/docs/models on 2026-12-13; `preview` ids may be
+# withdrawn at short notice, which is why the chain falls through to production ids.
+providers:
+  groq:
+    base_url: https://api.groq.com/openai/v1
+    key_env: GROQ_API_KEY
+    host: api.groq.com
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    key_env: OPENROUTER_API_KEY
+    host: openrouter.ai
+    free_only: true
+
+# Tried in order. Temperature 0 and JSON mode where a feature asks for JSON.
+chain:
+  # Reasoning models: the answer must arrive without the reasoning (chain.py also strips any
+  # `<think>` block). Qwen on Groq: reasoning_format hidden. gpt-oss returns its reasoning in a
+  # separate field, so its content is the answer. OpenRouter: low effort, as before.
+  - {provider: groq, model: qwen/qwen3.8-27b, extra: {reasoning_format: hidden}}  # preview
+  - {provider: groq, model: openai/gpt-oss-120b}       # production
+  - {provider: groq, model: openai/gpt-oss-20b}        # production
+  - {provider: openrouter, model: google/gemma-4-31b-it:free}
+  - {provider: openrouter, model: nvidia/nemotron-3-ultra-550b-a55b:free, extra: {reasoning: {effort: low}}}
+
+# A 429 whose Retry-After is at most this many seconds is retried once on the same model;
+# otherwise the chain moves to the next model.
+retry_after_max_seconds: 10
+timeout_seconds: 120
+
+# Screen for text a person typed (ask-the-radar). Data values are never screened as prompts:
+# they are passed as quoted JSON fields (keystone.llm.prompt).
+prompt_guard:
+  provider: groq
+  model: meta-llama/llama-prompt-guard-2-86m           # preview
+  block_at: 0.5
+
+# Per feature: kill switch, tokens per UTC day (all models together), requests per run.
+# Groq's free plan allows about 200K tokens per model per day (unconfirmed; the console shows
+# the account's real figure). Budgets stay well under one model's share.
+features:
+  brief:  # at most 2 answers per run (narrate/brief.py); requests include fallbacks
+    enabled: true
+    tokens_per_day: 30000
+    requests_per_run: 10
+  chooser:
+    enabled: true
+    tokens_per_day: 60000
+    requests_per_run: 200
+  prompt_guard:
+    enabled: true
+    tokens_per_day: 50000
+    requests_per_run: 50

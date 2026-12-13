@@ -1,0 +1,24 @@
+{
+  "table": "fct_repo_month",
+  "path": "querypack/fct_repo_month.parquet",
+  "asset": "querypack__fct_repo_month.parquet",
+  "grain": "one row per month, repository and era",
+  "description": "Monthly activity counts of mapped repositories (sums of fct_repo_day).",
+  "rows": 3,
+  "bytes": 2048,
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "columns": [
+    {
+      "name": "month",
+      "type": "DATE"
+    },
+    {
+      "name": "repo_id",
+      "type": "BIGINT"
+    },
+    {
+      "name": "era",
+      "type": "VARCHAR"
+    }
+  ]
+}
