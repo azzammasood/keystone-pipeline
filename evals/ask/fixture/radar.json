@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {"repo_id": 1, "repo_name": "acme/leftpad", "packages": ["npm/left-pad", "npm/leftpad-cli"],
+     "score_version": "score_v1", "cut": "2025-11-01", "fragility": 0.72, "criticality": 0.4,
+     "risk": 0.29, "coverage": 0.8, "note": "ok", "top_signals": [{"name": "review_share", "share": 0.5}],
+     "scored": true, "unscored_reason": null, "rank": 1},
+    {"repo_id": 2, "repo_name": "pyorg/requests-lite", "packages": ["PyPI/requests-lite"],
+     "score_version": "score_v1", "cut": "2025-11-01", "fragility": 0.31, "criticality": 0.6,
+     "risk": 0.19, "coverage": 0.9, "note": "ok", "top_signals": [{"name": "release_gap", "share": 0.4}],
+     "scored": true, "unscored_reason": null, "rank": 2},
+    {"repo_id": 4, "repo_name": "oldco/legacy", "packages": ["PyPI/legacy"],
+     "score_version": "score_v1", "cut": "2025-11-01", "fragility": null, "criticality": null,
+     "risk": null, "coverage": 0.1, "note": "too little activity in the window", "top_signals": [],
+     "scored": false, "unscored_reason": "too little activity in the window", "rank": null}
+  ]
+}
