@@ -1,12 +1,12 @@
 apiVersion: v3.1.0
 kind: DataContract
-id: keystone-dbt-marts-fct-llm-call
-name: marts.fct_llm_call
+id: keystone-dbt-telemetry-fct-llm-call
+name: telemetry.fct_llm_call
 version: 1.0.0
 status: active
 domain: operations
 tags:
-- layer:published
+- layer:warehouse
 - classification:public
 description:
   purpose: 'One row per language-model HTTP attempt (ADR-101): feature, free model, outcome, tokens and
@@ -23,7 +23,7 @@ servers:
 - server: local
   type: duckdb
   database: data/warehouse/keystone.duckdb
-  schema: marts
+  schema: telemetry
 schema:
 - name: fct_llm_call
   physicalName: fct_llm_call

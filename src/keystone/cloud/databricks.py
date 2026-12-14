@@ -250,6 +250,7 @@ def lineage(ws: Workspace) -> dict[str, Any]:
             "FROM system.access.table_lineage "
             f"WHERE target_table_catalog = '{ws.catalog}' "
             "AND target_table_schema IN ('staging', 'intermediate', 'marts', 'metrics', "
+            "'telemetry', "
             f"'{LDP_SCHEMA}') AND event_date >= current_date() - INTERVAL 7 DAYS"
         )
     except DatabricksError as exc:

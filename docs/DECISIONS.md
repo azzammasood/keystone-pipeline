@@ -46,6 +46,14 @@ Newest first. Each entry: context, options, choice, why, date. Scope changes are
   key for files that hold no actor data), or an orphan branch like `lineage-log` (ADR-085).
   Chosen: the branch, capped at 50 MB. A rejected push fetches and rebases; a failed rebase is
   aborted and the step fails. Nothing is ever committed to main by CI.
+- **Telemetry, not published (2026-12-14 fix).** `fct_llm_call` and `fct_llm_eval_item` live
+  in `dbt/models/telemetry/` (schema `telemetry`), built, tested and documented like the
+  marts but not tagged `publish`. They describe the pipeline's own model use, not the radar,
+  and the site gets eval health through `eval_health.json`. Publishing them made the parity
+  job fail: the tables are empty on fixtures, and Trino and Flink read empty tables
+  differently from DuckDB (Trino printed NULL sums as trailing empty TSV cells; Flink stopped
+  at `fct_llm_eval_item`). That is a limit of the parity harness with empty tables, recorded
+  here and not fixed in this change.
 - **Workflow.** `evals.yml`: daily 06:17 UTC slice, Monday 06:47 probe, behind
   `KEYSTONE_SCHEDULES`, actions pinned, model keys only in the two model steps.
 
