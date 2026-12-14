@@ -1,0 +1,3 @@
+{"suite": "incident_label", "window_start": "2026-12-06T06:00:00+00:00", "window_end": "2026-12-13T06:00:00+00:00",
+ "items": 0, "scored": 0, "passed": 0, "skipped": 3, "score": null, "wilson_low": null,
+ "wilson_high": null, "bootstrap_low": null, "bootstrap_high": null, "floor": 0.7, "status": "no_data"}

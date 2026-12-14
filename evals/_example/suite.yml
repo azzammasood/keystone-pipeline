@@ -1,0 +1,6 @@
+# Example suite (ADR-101): a tiny text-to-SQL task over a fixed in-memory table, so the runner,
+# the cache and the weekly probe can be exercised without the query pack. `_` = left out of
+# `keystone eval run --all`; the weekly probe uses it by default.
+scorer: keystone.evals.example:scorer
+floor: 0.6
+description: Toy text-to-SQL over a fixed table of three packages; rows compared, not SQL.

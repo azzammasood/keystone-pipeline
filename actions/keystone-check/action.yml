@@ -1,0 +1,55 @@
+# keystone-check (ADR-095): on a pull request that changes a lockfile, a table of Keystone's
+# signals for the added or changed dependencies only, tested against `.keystone.yml` (policy as
+# code, warn-only by default). Composite and $0: it runs Keystone from this repository over the
+# public query pack; no model, and the lockfiles never leave the runner.
+# Not published to the Marketplace (owner decision); use it as
+#   uses: azzammasood/keystone-pipeline/actions/keystone-check@<sha>
+name: keystone-check
+description: Keystone supply-chain signals for dependencies a pull request adds or changes.
+inputs:
+  lockfiles:
+    description: >-
+      Lockfiles to check, one per line. Empty: every changed requirements*.txt, poetry.lock,
+      uv.lock, package-lock.json, pnpm-lock.yaml or go.sum between base-ref and HEAD.
+    default: ""
+  base-ref:
+    description: Git ref or SHA of the base (default the pull request's base SHA).
+    default: ${{ github.event.pull_request.base.sha }}
+  full:
+    description: "'true': treat every dependency as added (a dry run without a base)."
+    default: "false"
+  pack-dir:
+    description: A local query pack; empty fetches the published one from the site-data release.
+    default: ""
+  policy:
+    description: Policy file.
+    default: .keystone.yml
+  comment:
+    description: "'true': comment the table on the pull request (never from a fork)."
+    default: "true"
+  github-token:
+    description: Token for the comment and the API (contents read, pull-requests write).
+    default: ${{ github.token }}
+outputs:
+  flagged:
+    description: Number of dependencies that match a policy rule.
+    value: ${{ steps.check.outputs.flagged }}
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+    - id: check
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/run.sh"
+      env:
+        KC_LOCKFILES: ${{ inputs.lockfiles }}
+        KC_BASE: ${{ inputs.base-ref }}
+        KC_FULL: ${{ inputs.full }}
+        KC_PACK: ${{ inputs.pack-dir }}
+        KC_POLICY: ${{ inputs.policy }}
+        KC_COMMENT: ${{ inputs.comment }}
+        KC_EVENT: ${{ github.event_name }}
+        KC_PR: ${{ github.event.pull_request.number }}
+        KC_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}

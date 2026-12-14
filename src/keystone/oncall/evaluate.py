@@ -1,0 +1,175 @@
+"""The on-call triage eval (ADR-099): `evals/oncall/cases.yml` through the real code path.
+
+Three sets: real failed-job logs of this repository (in-sample: the catalog was written from
+them), synthetic failures appended to a passing ingest log, and model cases where no signature
+matches and a mocked model answers. Reported: accuracy per expected cause, the overall
+accuracy and the rate of `unknown` answers, per set. Nothing here calls a live model.
+"""
+
+import json
+from collections import defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from keystone.oncall import catalog as catmod
+from keystone.oncall import logs
+from keystone.oncall import triage as tri
+from keystone.paths import REPO_ROOT
+
+EVAL_DIR = REPO_ROOT / "evals" / "oncall"
+STAMP = "2026-12-13T06:00:00.0000000Z "  # synthetic lines' timestamp (normalised away)
+
+
+@dataclass(frozen=True)
+class Reply:
+    text: str
+    model: str = "mock"
+
+
+class MockModel:
+    """Returns one fixed reply; counts calls so a case can show the model was not asked."""
+
+    def __init__(self, text: str) -> None:
+        self.reply = Reply(text)
+        self.calls = 0
+
+    def complete(
+        self,
+        system: str,
+        user: str,
+        *,
+        json_schema: dict[str, Any] | None = None,
+        max_tokens: int = 4000,
+    ) -> Reply:
+        self.calls += 1
+        return self.reply
+
+
+@dataclass(frozen=True)
+class Result:
+    set: str
+    name: str
+    expected: str
+    got: str
+    method: str
+    model_calls: int
+
+    @property
+    def ok(self) -> bool:
+        return self.got == self.expected
+
+
+def synth_log(base: str, case: dict[str, Any]) -> str:
+    """The passing base log plus one failing step: its Run header and script, the injected
+    output, the error line Actions writes, and an optional `oncall-stage:` line."""
+    lines = [base.rstrip("\n")]
+    lines.append(f"{STAMP}{logs.GROUP_RUN}{case['step']}")
+    for s in case.get("script", []):
+        lines.append(f"{STAMP}\x1b[36;1m{s}\x1b[0m")
+    lines.append(f"{STAMP}shell: /usr/bin/bash -e {{0}}")
+    lines.append(f"{STAMP}##[endgroup]")
+    lines += [f"{STAMP}{s}" for s in case["inject"]]
+    lines.append(f"{STAMP}##[error]Process completed with exit code 1.")
+    if "stage" in case:
+        lines.append(f"{STAMP}{logs.STAGE_MARK}{json.dumps(case['stage'])}")
+    return "\n".join(lines) + "\n"
+
+
+def run(eval_dir: Path = EVAL_DIR, cat: catmod.Catalog | None = None) -> list[Result]:
+    cat = cat or catmod.default()
+    spec = yaml.safe_load((eval_dir / "cases.yml").read_text("utf-8"))
+    base = (eval_dir / spec["base"]).read_text("utf-8")
+    out: list[Result] = []
+    for c in spec["real"]:
+        text = (eval_dir / c["log"]).read_text("utf-8")
+        t = tri.triage(text, stage=tri.stage_from_log(text), cat=cat)
+        out.append(Result("real", Path(c["log"]).stem, c["expected"], t.cause, t.method, 0))
+    for c in spec["synthetic"]:
+        text = synth_log(base, c)
+        mock = MockModel(json.dumps({"cause": "unknown", "evidence": ""}))
+        t = tri.triage(text, stage=tri.stage_from_log(text), cat=cat, chain=mock)
+        out.append(Result("synthetic", c["name"], c["expected"], t.cause, t.method, mock.calls))
+    for c in spec["model"]:
+        text = synth_log(base, c)
+        mock = MockModel(c.get("reply_text") or json.dumps(c["reply"]))
+        t = tri.triage(text, stage=tri.stage_from_log(text), cat=cat, chain=mock)
+        out.append(Result("model", c["name"], c["expected"], t.cause, t.method, mock.calls))
+    return out
+
+
+def summarise(results: list[Result]) -> dict[str, Any]:
+    sets: dict[str, Any] = {}
+    for name in ("real", "synthetic", "model"):
+        rs = [r for r in results if r.set == name]
+        per: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+        for r in rs:
+            per[r.expected][0] += r.ok
+            per[r.expected][1] += 1
+        sets[name] = {
+            "cases": len(rs),
+            "correct": sum(r.ok for r in rs),
+            "accuracy": round(sum(r.ok for r in rs) / len(rs), 4) if rs else None,
+            "unknown_rate": round(sum(r.got == catmod.UNKNOWN for r in rs) / len(rs), 4)
+            if rs
+            else None,
+            "model_calls": sum(r.model_calls for r in rs),
+            "per_cause": {k: {"correct": v[0], "cases": v[1]} for k, v in sorted(per.items())},
+            "misses": [
+                {"case": r.name, "expected": r.expected, "got": r.got} for r in rs if not r.ok
+            ],
+        }
+    covered = {r.expected for r in results} - {catmod.UNKNOWN}
+    cat = catmod.default()
+    return {
+        "sets": sets,
+        "causes_in_catalog": len(cat.causes),
+        "causes_without_case": sorted(set(cat.ids) - covered),
+    }
+
+
+def report(summary: dict[str, Any]) -> str:
+    out = [
+        "# On-call triage eval (F5, ADR-099)",
+        "",
+        "Generated by `uv run keystone oncall eval` from `evals/oncall/cases.yml`; do not edit.",
+        "Code path only: signatures, the answer checks and mocked model replies. No live model",
+        "was called, so nothing here measures a model's accuracy.",
+        "",
+        "| set | cases | correct | accuracy | unknown rate | model calls |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for name, s in summary["sets"].items():
+        out.append(
+            f"| {name} | {s['cases']} | {s['correct']} | {s['accuracy']:.0%} | "
+            f"{s['unknown_rate']:.0%} | {s['model_calls']} |"
+        )
+    out += [
+        "",
+        "- **real**: in-sample. The catalog was written from these incidents, so this shows the",
+        "  signatures still fire on the logs they came from, not that they generalise.",
+        "- **synthetic**: message formats taken from the code, appended to a passing ingest log.",
+        "- **model**: no signature matches; the reply is mocked. Measures the code's checks.",
+        "",
+        "## Per cause",
+        "",
+        "| set | expected cause | correct / cases |",
+        "|---|---|---:|",
+    ]
+    for name, s in summary["sets"].items():
+        for cause, v in s["per_cause"].items():
+            out.append(f"| {name} | `{cause}` | {v['correct']} / {v['cases']} |")
+    misses = [(n, m) for n, s in summary["sets"].items() for m in s["misses"]]
+    out += ["", "## Misses", ""]
+    out += [f"- {n} `{m['case']}`: expected `{m['expected']}`, got `{m['got']}`" for n, m in misses]
+    if not misses:
+        out.append("None.")
+    out += [
+        "",
+        f"Causes in the catalog: {summary['causes_in_catalog']}. Without any case: "
+        + (", ".join(f"`{c}`" for c in summary["causes_without_case"]) or "none")
+        + ".",
+    ]
+    return "\n".join(out) + "\n"

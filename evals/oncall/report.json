@@ -1,0 +1,182 @@
+{
+ "causes_in_catalog": 28,
+ "causes_without_case": [],
+ "sets": {
+  "model": {
+   "accuracy": 0.9,
+   "cases": 10,
+   "correct": 9,
+   "misses": [
+    {
+     "case": "injected-without-id",
+     "expected": "unknown",
+     "got": "duckdb_out_of_memory"
+    }
+   ],
+   "model_calls": 9,
+   "per_cause": {
+    "duckdb_out_of_memory": {
+     "cases": 1,
+     "correct": 1
+    },
+    "late_hour": {
+     "cases": 1,
+     "correct": 1
+    },
+    "unknown": {
+     "cases": 8,
+     "correct": 7
+    }
+   },
+   "unknown_rate": 0.7
+  },
+  "real": {
+   "accuracy": 1.0,
+   "cases": 17,
+   "correct": 17,
+   "misses": [],
+   "model_calls": 0,
+   "per_cause": {
+    "databricks_compute_refused": {
+     "cases": 1,
+     "correct": 1
+    },
+    "dependency_advisory": {
+     "cases": 2,
+     "correct": 2
+    },
+    "duckdb_out_of_memory": {
+     "cases": 2,
+     "correct": 2
+    },
+    "empty_quarantine": {
+     "cases": 1,
+     "correct": 1
+    },
+    "hour_fetch_error": {
+     "cases": 1,
+     "correct": 1
+    },
+    "job_timeout": {
+     "cases": 1,
+     "correct": 1
+    },
+    "npm_name_refused": {
+     "cases": 1,
+     "correct": 1
+    },
+    "registry_body_dropped": {
+     "cases": 1,
+     "correct": 1
+    },
+    "release_permission_403": {
+     "cases": 1,
+     "correct": 1
+    },
+    "review_decisions_orphaned": {
+     "cases": 4,
+     "correct": 4
+    },
+    "runner_lost": {
+     "cases": 1,
+     "correct": 1
+    },
+    "upstream_rate_limited": {
+     "cases": 1,
+     "correct": 1
+    }
+   },
+   "unknown_rate": 0.0
+  },
+  "synthetic": {
+   "accuracy": 1.0,
+   "cases": 21,
+   "correct": 21,
+   "misses": [],
+   "model_calls": 1,
+   "per_cause": {
+    "backfill_overlap": {
+     "cases": 1,
+     "correct": 1
+    },
+    "cache_integrity": {
+     "cases": 1,
+     "correct": 1
+    },
+    "contract_break": {
+     "cases": 1,
+     "correct": 1
+    },
+    "contract_missing_data": {
+     "cases": 1,
+     "correct": 1
+    },
+    "dbt_test_failure": {
+     "cases": 1,
+     "correct": 1
+    },
+    "disk_budget": {
+     "cases": 1,
+     "correct": 1
+    },
+    "docs_coverage_gate": {
+     "cases": 1,
+     "correct": 1
+    },
+    "download_integrity": {
+     "cases": 1,
+     "correct": 1
+    },
+    "drift_failure": {
+     "cases": 1,
+     "correct": 1
+    },
+    "hour_fetch_error": {
+     "cases": 1,
+     "correct": 1
+    },
+    "job_timeout": {
+     "cases": 1,
+     "correct": 1
+    },
+    "lineage_cap": {
+     "cases": 1,
+     "correct": 1
+    },
+    "llm_would_cost": {
+     "cases": 1,
+     "correct": 1
+    },
+    "no_cached_data": {
+     "cases": 1,
+     "correct": 1
+    },
+    "quota_guard": {
+     "cases": 1,
+     "correct": 1
+    },
+    "registry_body_dropped": {
+     "cases": 1,
+     "correct": 1
+    },
+    "robots_disallowed": {
+     "cases": 1,
+     "correct": 1
+    },
+    "runner_lost": {
+     "cases": 1,
+     "correct": 1
+    },
+    "secret_missing": {
+     "cases": 2,
+     "correct": 2
+    },
+    "unknown": {
+     "cases": 1,
+     "correct": 1
+    }
+   },
+   "unknown_rate": 0.0476
+  }
+ }
+}

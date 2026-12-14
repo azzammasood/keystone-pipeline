@@ -1,0 +1,25 @@
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5010150Z ##[group]Run if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5010800Z ^[[36;1mif ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then^[[0m
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5011367Z ^[[36;1m  gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \^[[0m
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5011934Z ^[[36;1m    --prerelease --latest=false --title "Keystone data: $WINDOW window" \^[[0m
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5013169Z ^[[36;1m    --notes "Key-free GH Archive aggregates for the $WINDOW window (ADR-050): repo_hour and contributors per chunk, zstd Parquet; repo_actor_month only AES-256 encrypted (internal, salted keys), with each chunk's JSON record (exact counts, fetch manifest). No actor keys or person data."^[[0m
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5014496Z ^[[36;1mfi^[[0m
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5014824Z ^[[36;1m# Data files first; the JSON record marks the chunk done, so it goes last.^[[0m
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5015811Z ^[[36;1mgh release upload "$TAG" out/*.parquet --repo "$GITHUB_REPOSITORY" --clobber^[[0m
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5016379Z ^[[36;1mgh release upload "$TAG" out/*.parquet.enc --repo "$GITHUB_REPOSITORY" --clobber^[[0m
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5016943Z ^[[36;1mgh release upload "$TAG" out/chunk-*.json --repo "$GITHUB_REPOSITORY" --clobber^[[0m
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5115269Z shell: /usr/bin/bash -e {0}
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5115542Z env:
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5116018Z   KEYSTONE_ACTOR_SALT: ***
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5116455Z   KEYSTONE_ACTOR_DATA_KEY: ***
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5119249Z   GH_TOKEN: ***
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5119500Z   WINDOW: colors-faker
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5119739Z   START: 2021-02-01
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5119944Z   END: 2021-03-01
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5120158Z   TAG: data-colors-faker
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5120475Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5120869Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:07.5121181Z ##[endgroup]
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:08.5155988Z HTTP 403: Resource not accessible by integration (https://api.github.com/repos/azzammasood/keystone-pipeline/releases)
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:08.5197775Z ##[error]Process completed with exit code 1.
+chunk colors-faker 20210201-20210301	UNKNOWN STEP	2026-10-23T11:27:08.5253418Z ##[group]Run bash .github/scripts/failure-issue.sh

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/azzammasood/keystone-pipeline/contracts/eval_health_row.schema.json",
+  "title": "Keystone eval health row",
+  "description": "Health of one eval suite (dataset eval_health, v1, ADR-101): the pooled score over the latest scored result of every item variant in a 7-day window, with a 95% Wilson interval (variants as independent trials) and a 95% bootstrap interval resampling items (questions). Skipped results (every call rate limited, or no key) are not scored. Scores and intervals are null when nothing was scored.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["suite", "window_start", "window_end", "items", "scored", "passed", "skipped", "score",
+    "wilson_low", "wilson_high", "bootstrap_low", "bootstrap_high", "floor", "status"],
+  "properties": {
+    "suite": {"type": "string", "pattern": "^[a-z0-9_][a-z0-9_-]*$"},
+    "window_start": {"type": "string", "format": "date-time"},
+    "window_end": {"type": "string", "format": "date-time"},
+    "items": {"type": "integer", "minimum": 0},
+    "scored": {"type": "integer", "minimum": 0},
+    "passed": {"type": "integer", "minimum": 0},
+    "skipped": {"type": "integer", "minimum": 0},
+    "score": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "wilson_low": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "wilson_high": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "bootstrap_low": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "bootstrap_high": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "floor": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "status": {"enum": ["ok", "below_floor", "no_data"]}
+  }
+}

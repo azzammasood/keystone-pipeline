@@ -82,6 +82,18 @@ jobs:
       - run: uv run keystone profile check --run
       - run: uv run keystone ingest osv
       - run: uv run keystone parse osv
+      - name: Language-model calls and eval results for the warehouse (ADR-101)
+        # this run's ledger as `<day>`, the eval workflow's (branch eval-log) as `eval-<day>`
+        run: |
+          uv run keystone eval land
+          bash .github/scripts/eval-log.sh pull "$RUNNER_TEMP/evals"
+          uv run keystone eval land --root "$RUNNER_TEMP/evals" --prefix eval-
+          mkdir -p data/silver/llm/calls data/silver/llm/eval_items
+          cp "$RUNNER_TEMP"/evals/silver/llm/calls/eval-*.parquet data/silver/llm/calls/ 2>/dev/null || true
+          cp "$RUNNER_TEMP"/evals/silver/llm/eval_items/*.parquet data/silver/llm/eval_items/ 2>/dev/null || true
+          rm -rf "$RUNNER_TEMP/evals"
+        env:
+          GH_TOKEN: ${{ github.token }}
       # ADR-037 order (ADR-074): models first (the package universe), then the registry claims
       # (ecosyste.ms + npm, polite, refreshed after 7 days, kept in the data cache), then the full
       # build with its tests.
@@ -184,6 +196,8 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      - name: Eval health export (pooled 7-day score with intervals, ADR-101)
+        run: uv run keystone eval health --site-dir data/publish/site
       - name: Freshness and producer in the run summary
         run: |
           jq -r '"- freshness: newest hour \(.freshness.newest_data_hour), lag \(.freshness.lag_hours) h, SLO \(.freshness.slo_hours) h: \(.freshness.status)", "- produced_by: \(.produced_by.profile) (fallback \(.produced_by.fallback))"' \
@@ -240,6 +254,32 @@ jobs:
           path: data/publish/site
           retention-days: 7
       - if: failure()
-        run: bash .github/scripts/failure-issue.sh
+        run: |
+          uv run --no-sync keystone oncall stage || true  # failing stage, one line (ADR-099)
+          bash .github/scripts/failure-issue.sh
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # On-call triage (F5, ADR-099): classifies each failed job against config/oncall_causes.yml
+  # and comments on the failure issue. Best effort: continue-on-error, never changes the result.
+  oncall:
+    needs: [guard, publish]
+    if: failure() && (github.event_name == 'workflow_dispatch' || vars.KEYSTONE_SCHEDULES == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read  # the failed job's log
+      issues: write  # one comment on the failure issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - run: uv sync --frozen
+      - run: bash .github/scripts/oncall-triage.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
