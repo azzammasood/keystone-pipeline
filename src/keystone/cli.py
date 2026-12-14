@@ -1508,3 +1508,7 @@ app.add_typer(atlas_app, name="atlas")  # F2 Incident Atlas (keystone/atlas, ADR
 from keystone.evals.cli import eval_app  # noqa: E402
 
 app.add_typer(eval_app, name="eval")  # evals and LLM telemetry (keystone/evals, ADR-101)
+
+from keystone.ask.cli import register as register_ask  # noqa: E402
+
+register_ask(app)  # ask the radar: ask, ask-check, ask-eval (keystone/ask, ADR-097)

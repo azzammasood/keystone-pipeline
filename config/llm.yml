@@ -72,3 +72,7 @@ features:
     enabled: true
     tokens_per_day: 20000
     requests_per_run: 40
+  ask:  # keystone ask (ADR-097): a plan, at most one corrected retry, one narration per question
+    enabled: true
+    tokens_per_day: 40000
+    requests_per_run: 15

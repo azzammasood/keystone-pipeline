@@ -1,0 +1,109 @@
+# Ask the radar (F3, ADR-097): the inputs of the semantic layer that are not in the catalog.
+#
+# The layer is GENERATED (keystone.ask.semantic): tables and columns come from the query pack's
+# manifest (querypack.json), descriptions from metadata/catalog.json (the `source` dataset) and
+# glossary terms from metadata/glossary.json. This file only adds what those do not hold: notes,
+# descriptions of columns the pack derives (month, active_days, radar), and which columns list
+# their values (`values: auto`, read from the pack when the layer is built, if low-cardinality).
+# `keystone ask-check` (CI) fails when this file, the catalog and the pack disagree.
+
+row_cap: 200          # every query gets LIMIT <= row_cap
+values_max: 40        # `values: auto` lists at most this many distinct values, else none
+era_break: "2025-10-07"   # GH Archive payload trim (docs/era-map.md); "E2" before, "E3" after
+
+tables:
+  dim_repo:
+    source: duckdb://keystone/keystone.marts.dim_repo
+    notes: Mapped repositories only. Join activity tables on repo_id; repo_name is owner/name.
+    columns:
+      first_era: {values: auto}
+      last_era: {values: auto}
+  dim_package:
+    source: duckdb://keystone/keystone.marts.dim_package
+    notes: package_key is ecosystem/package_name, e.g. npm/left-pad or PyPI/requests.
+    columns:
+      ecosystem: {values: auto}
+  bridge_package_repo:
+    source: duckdb://keystone/keystone.marts.bridge_package_repo
+    notes: >-
+      The package-to-repository bridge. Join packages on package_key and repositories on
+      repo_id (null when the repository is not on GitHub or not matched). Today's snapshot.
+    columns:
+      repo_host: {values: auto}
+      repo_match: {values: auto}
+      confidence: {values: auto}
+      mapping_source: {values: auto}
+  fct_vuln:
+    source: duckdb://keystone/keystone.marts.fct_vuln
+    notes: >-
+      One row per OSV advisory and package. An advisory is open when withdrawn_at is null.
+      Count advisories with COUNT(vuln_id).
+    columns:
+      ecosystem: {values: auto}
+      severity_label: {values: auto}
+  fct_repo_month:
+    source: duckdb://keystone/keystone.marts.fct_repo_day
+    notes: >-
+      Monthly sums of daily activity, one row per month, repository, era and completeness
+      period. A sum over months must group by era and completeness_period (or filter one of
+      each): payloads changed at the era break and counts are comparable only within a period.
+    columns:
+      month: {description: "First day of the UTC month."}
+      active_days: {description: "Days of the month with any activity for this era and period."}
+      era: {values: auto}
+      completeness_period: {values: auto}
+  metric_maint_v1_repo_month:
+    source: duckdb://keystone/keystone.metrics.metric_maint_v1_repo_day
+    notes: >-
+      Maintenance metric version 1 (eras E1 and E2, has prs_merged). Never combine with
+      metric_maint_v2_repo_month into one series.
+    columns:
+      month: {description: "First day of the UTC month."}
+      active_days: {description: "Days of the month with any activity for this era and period."}
+      era: {values: auto}
+      metric_version: {values: auto}
+      completeness_period: {values: auto}
+  metric_maint_v2_repo_month:
+    source: duckdb://keystone/keystone.metrics.metric_maint_v2_repo_day
+    notes: >-
+      Maintenance metric version 2 (era E3, no merged flag). Never combine with
+      metric_maint_v1_repo_month into one series.
+    columns:
+      month: {description: "First day of the UTC month."}
+      active_days: {description: "Days of the month with any activity for this era and period."}
+      era: {values: auto}
+      metric_version: {values: auto}
+      completeness_period: {values: auto}
+  radar:
+    source: null   # the site export's radar rows (keystone.export.site), optional in a pack
+    optional: true
+    notes: >-
+      The latest radar cut: signals per scored repository. Higher fragility means more signals
+      of thin maintenance; it is not a prediction. Unscored rows have no rank.
+    columns:
+      repo_id: {description: "GitHub repository id."}
+      repo_name: {description: "Repository owner/name."}
+      packages: {description: "Package keys mapped to the repository (a list)."}
+      score_version: {description: "Version of the score method."}
+      cut: {description: "Date of the radar cut (data before it only)."}
+      fragility: {description: "Fragility signal in [0, 1]; null when unscored."}
+      criticality: {description: "Criticality (exposure) in [0, 1]; null when unknown."}
+      risk: {description: "Fragility combined with criticality; null when unscored."}
+      coverage: {description: "Share of the score's components with data, in [0, 1]."}
+      note: {description: "How the row was scored, or why not."}
+      top_signals: {description: "The strongest components (a list of name and share)."}
+      scored: {description: "True when the repository has a fragility."}
+      unscored_reason: {description: "Why the repository is not scored; null when scored."}
+      rank: {description: "Rank among scored repositories by risk, 1 first; null when unscored."}
+
+# Concepts a person may ask about that the pack does not hold: refused by the router, no model.
+# (Glossary terms whose status is "planned" and that no pack column carries are added to these.)
+absent:
+  - pattern: '\bdownloads?\b'
+    what: download counts
+  - pattern: '\bdependen(?:ts|cies|cy)\b'
+    what: dependents or dependency graphs
+  - pattern: '\b(?:licen[cs]es?)\b'
+    what: licenses
+  - pattern: '\b(?:funding|sponsors?|donations?)\b'
+    what: funding
