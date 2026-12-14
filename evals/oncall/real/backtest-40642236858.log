@@ -1,0 +1,89 @@
+backtest	UNKNOWN STEP	2026-10-28T06:12:12.9174683Z ##[group]Run df -h . | tail -1
+backtest	UNKNOWN STEP	2026-10-28T06:12:12.9175223Z ^[[36;1mdf -h . | tail -1^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:12:12.9175481Z ^[[36;1mdu -sh data/backtest^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:12:12.9175859Z ^[[36;1mif ! compgen -G 'data/backtest/repo_hour/*.parquet' > /dev/null; then^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:12:12.9176397Z ^[[36;1m  echo "::error::no repo_hour assets in any window: backtest is pending data"^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:12:12.9176805Z ^[[36;1m  exit 1^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:12:12.9177008Z ^[[36;1mfi^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:12:12.9177370Z ^[[36;1muv run keystone score backtest --rollup data/backtest --warehouse /nonexistent \^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:12:12.9177924Z ^[[36;1m  --out data/score/backtest.json --report data/score/backtest.md^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:12:12.9178376Z ^[[36;1mcat data/score/backtest.md >> "$GITHUB_STEP_SUMMARY"^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:12:13.0203316Z shell: /usr/bin/bash -e {0}
+backtest	UNKNOWN STEP	2026-10-28T06:12:13.0203612Z env:
+backtest	UNKNOWN STEP	2026-10-28T06:12:13.0204183Z   KEYSTONE_ACTOR_DATA_KEY: ***
+backtest	UNKNOWN STEP	2026-10-28T06:12:13.0204603Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+backtest	UNKNOWN STEP	2026-10-28T06:12:13.0205033Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+backtest	UNKNOWN STEP	2026-10-28T06:12:13.0205375Z   KEYSTONE_DUCKDB_MEMORY_LIMIT: 11GB
+backtest	UNKNOWN STEP	2026-10-28T06:12:13.0205674Z   KEYSTONE_DUCKDB_TEMP_MAX: 40GB
+backtest	UNKNOWN STEP	2026-10-28T06:12:13.0205943Z   KEYSTONE_DUCKDB_THREADS: 2
+backtest	UNKNOWN STEP	2026-10-28T06:12:13.0206192Z ##[endgroup]
+backtest	UNKNOWN STEP	2026-10-28T06:12:13.0315152Z /dev/root       145G   73G   72G  51% /
+backtest	UNKNOWN STEP	2026-10-28T06:12:13.0335232Z 14G	data/backtest
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1642058Z ^[[31m╭─^[[0m^[[31m────────────────────^[[0m^[[31m ^[[0m^[[1;31mTraceback ^[[0m^[[1;2;31m(most recent call last)^[[0m^[[31m ^[[0m^[[31m─────────────────────^[[0m^[[31m─╮^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1644650Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/src/keystone/score/^[[0m^[[1mcli^[[0m ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1646032Z ^[[31m│^[[0m ^[[1m.py^[[0m:131 in score_backtest                                                    ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1646871Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1647835Z ^[[31m│^[[0m   ^[[2m128 ^[[0m^[[2m│   │   ^[[0mincs = [i ^[[94mfor^[[0m i ^[[95min^[[0m incs ^[[94mif^[[0m i.id ^[[95min^[[0m incident]                   ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1648903Z ^[[31m│^[[0m   ^[[2m129 ^[[0m^[[2m│   ^[[0minp = signals.open_inputs(rollup, warehouse)                       ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1649813Z ^[[31m│^[[0m   ^[[2m130 ^[[0m^[[2m│   ^[[0m^[[94mtry^[[0m:                                                               ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1650700Z ^[[31m│^[[0m ^[[31m❱ ^[[0m131 ^[[2m│   │   ^[[0mres = bt.run(inp, incs, months_before)                         ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1651594Z ^[[31m│^[[0m   ^[[2m132 ^[[0m^[[2m│   ^[[0m^[[94mfinally^[[0m:                                                           ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1652470Z ^[[31m│^[[0m   ^[[2m133 ^[[0m^[[2m│   │   ^[[0m^[[1;4minp.close()^[[0m                                                    ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1653842Z ^[[31m│^[[0m   ^[[2m134 ^[[0m^[[2m│   ^[[0mbt.write(res, out, ^[[94mNone^[[0m ^[[94mif^[[0m incident ^[[94melse^[[0m report)  ^[[2m# a subset never^[[0m ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1654894Z ^[[31m│^[[0m       ^[[2moverwrites it^[[0m                                                          ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1655599Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1656486Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/src/keystone/score/^[[0m^[[1mbac^[[0m ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1657309Z ^[[31m│^[[0m ^[[1mktest.py^[[0m:253 in run                                                          ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1657861Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1658553Z ^[[31m│^[[0m   ^[[2m250 ^[[0m^[[2m│   │   │   ^[[0m^[[33m"^[[0m^[[33mflag_percentile^[[0m^[[33m"^[[0m: FLAG_PERCENTILE,                        ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1659769Z ^[[31m│^[[0m   ^[[2m251 ^[[0m^[[2m│   │   ^[[0m},                                                             ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1660854Z ^[[31m│^[[0m   ^[[2m252 ^[[0m^[[2m│   │   ^[[0m^[[33m"^[[0m^[[33minputs^[[0m^[[33m"^[[0m: {^[[33m"^[[0m^[[33mactor_data^[[0m^[[33m"^[[0m: inp.actor_data, ^[[33m"^[[0m^[[33mvuln_data^[[0m^[[33m"^[[0m:          ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1661678Z ^[[31m│^[[0m       inp.vuln_data},                                                        ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1662534Z ^[[31m│^[[0m ^[[31m❱ ^[[0m253 ^[[2m│   │   ^[[0m^[[33m"^[[0m^[[33mincidents^[[0m^[[33m"^[[0m: ^[[1;4m[run_incident(inp, i, months_before, rules) ^[[0m^[[1;4;94mfor^[[0m^[[1;4m i^[[0m ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1663690Z ^[[31m│^[[0m       ^[[1;4;95min^[[0m^[[1;4m incidents]^[[0m,                                                         ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1664316Z ^[[31m│^[[0m   ^[[2m254 ^[[0m^[[2m│   ^[[0m}                                                                  ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1664883Z ^[[31m│^[[0m   ^[[2m255 ^[[0m                                                                       ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1665425Z ^[[31m│^[[0m   ^[[2m256 ^[[0m                                                                       ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1665926Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1666608Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/src/keystone/score/^[[0m^[[1mbac^[[0m ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1667331Z ^[[31m│^[[0m ^[[1mktest.py^[[0m:188 in run_incident                                                 ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1667884Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1668509Z ^[[31m│^[[0m   ^[[2m185 ^[[0m^[[2m│   │   ^[[0m^[[94mfor^[[0m r ^[[95min^[[0m inc.repos:                                            ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1669424Z ^[[31m│^[[0m   ^[[2m186 ^[[0m^[[2m│   │   │   ^[[0mids[r[^[[33m"^[[0m^[[33mname^[[0m^[[33m"^[[0m]] = r.get(^[[33m"^[[0m^[[33mid^[[0m^[[33m"^[[0m) ^[[95mor^[[0m signals.resolve_name(inp,  ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1670254Z ^[[31m│^[[0m       r[^[[33m"^[[0m^[[33mname^[[0m^[[33m"^[[0m], w)                                                          ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1671094Z ^[[31m│^[[0m   ^[[2m187 ^[[0m^[[2m│   │   ^[[0mfound = [i ^[[94mfor^[[0m i ^[[95min^[[0m ids.values() ^[[94mif^[[0m i ^[[95mis^[[0m ^[[95mnot^[[0m ^[[94mNone^[[0m]             ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1672004Z ^[[31m│^[[0m ^[[31m❱ ^[[0m188 ^[[2m│   │   ^[[0msig = ^[[1;4msignals.compute(inp, w, min_human_events=ACTIVE_EVENTS, ^[[0m ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1672696Z ^[[31m│^[[0m       ^[[1;4mkeep=found)^[[0m                                                            ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1673669Z ^[[31m│^[[0m   ^[[2m189 ^[[0m^[[2m│   │   ^[[0mref = _reference(sig, rules, found)                            ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1674386Z ^[[31m│^[[0m   ^[[2m190 ^[[0m^[[2m│   │   ^[[0mpop = ^[[96mlist^[[0m(ref.values())                                       ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1675187Z ^[[31m│^[[0m   ^[[2m191 ^[[0m^[[2m│   │   ^[[0mpt = Point(w.cut.isoformat(), cov, ^[[33m"^[[0m^[[33mscored^[[0m^[[33m"^[[0m,                   ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1675940Z ^[[31m│^[[0m       reference_size=^[[96mlen^[[0m(pop))                                               ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1676502Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1677167Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/src/keystone/score/^[[0m^[[1msig^[[0m ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1677880Z ^[[31m│^[[0m ^[[1mnals.py^[[0m:276 in compute                                                       ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1678421Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1679074Z ^[[31m│^[[0m   ^[[2m273 ^[[0m^[[2m│   │   ^[[0m^[[33m"^[[0m^[[33mvuln_data^[[0m^[[33m"^[[0m: inp.vuln_data,                                    ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1679929Z ^[[31m│^[[0m   ^[[2m274 ^[[0m^[[2m│   ^[[0m}                                                                  ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1680783Z ^[[31m│^[[0m   ^[[2m275 ^[[0m^[[2m│   ^[[0mout: ^[[96mdict^[[0m[^[[96mint^[[0m, ^[[96mdict^[[0m[^[[96mstr^[[0m, Any]] = {}                                ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1681577Z ^[[31m│^[[0m ^[[31m❱ ^[[0m276 ^[[2m│   ^[[0mact = ^[[1;4minp.con.execute(^[[0m                                             ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1682309Z ^[[31m│^[[0m   ^[[2m277 ^[[0m^[[2m│   │   ^[[0m^[[1;4;33mf^[[0m^[[1;4;33m"""^[[0m                                                           ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1683284Z ^[[31m│^[[0m   ^[[2m278 ^[[0m^[[2;33m│   │   ^[[0m^[[1;4;33mSELECT repo_id,^[[0m                                                ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1684059Z ^[[31m│^[[0m   ^[[2m279 ^[[0m^[[2;33m│   │     ^[[0m^[[1;4;33mCOALESCE(SUM(human_events) FILTER (WHERE window_start >= ^[[0m    ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1684772Z ^[[31m│^[[0m       ^[[1;4;33m$recent), 0),^[[0m                                                          ^[[31m│^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1685383Z ^[[31m╰──────────────────────────────────────────────────────────────────────────────╯^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1686013Z ^[[1;91mOutOfMemoryException: ^[[0mOut of Memory Error: failed to offload data block of size
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1686619Z ^[[1;36m64.0^[[0m KiB ^[[1m(^[[0m^[[1;36m37.2^[[0m GiB/^[[1;36m37.2^[[0m GiB used^[[1m)^[[0m.
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1687131Z This limit was set by the ^[[32m'max_temp_directory_size'^[[0m setting.
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1687626Z By default, this setting utilizes the available disk space on the drive where
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1688087Z the ^[[32m'temp_directory'^[[0m is located.
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1688526Z You can adjust this setting, by using ^[[1m(^[[0mfor example^[[1m)^[[0m PRAGMA
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1688991Z ^[[33mmax_temp_directory_size^[[0m=^[[32m'10GiB'^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1689211Z
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1689308Z Possible solutions:
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1689720Z * Reducing the number of threads ^[[1m(^[[0mSET ^[[33mthreads^[[0m=^[[35mX^[[0m^[[1m)^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1690427Z * Disabling insertion-order preservation ^[[1m(^[[0mSET ^[[33mpreserve_insertion_order^[[0m=^[[35mfalse^[[0m^[[1m)^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1691140Z * Increasing the memory limit ^[[1m(^[[0mSET ^[[33mmemory_limit^[[0m=^[[32m'...GB'^[[0m^[[1m)^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1691473Z
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.1691810Z See also ^[[4;94mhttps://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads^[[0m
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.3023213Z ##[error]Process completed with exit code 1.
+backtest	UNKNOWN STEP	2026-10-28T06:23:10.3171574Z Post job cleanup.

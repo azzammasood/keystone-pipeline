@@ -1,0 +1,23 @@
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9785556Z ##[group]Run uv run keystone backfill chunk --window "$WINDOW" --start "$START" --end "$END" \
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9786256Z ^[[36;1muv run keystone backfill chunk --window "$WINDOW" --start "$START" --end "$END" \^[[0m
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9786734Z ^[[36;1m  --out out --work "$RUNNER_TEMP/work"^[[0m
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9787185Z ^[[36;1m# repo_actor_month (salted keys) leaves the runner only as ciphertext (ADR-045).^[[0m
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9787684Z ^[[36;1mfor f in "$RUNNER_TEMP"/work/private/*.parquet; do^[[0m
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9788121Z ^[[36;1m  bash .github/scripts/actor-data.sh encrypt "$f" "out/$(basename "$f").enc"^[[0m
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9788511Z ^[[36;1mdone^[[0m
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9788861Z ^[[36;1mrm -rf "$RUNNER_TEMP/work"  # partials and plaintext with salted keys never leave it^[[0m
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9789285Z ^[[36;1mls -l out^[[0m
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9853799Z shell: /usr/bin/bash -e {0}
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9853984Z env:
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9854364Z   KEYSTONE_ACTOR_SALT: ***
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9854678Z   KEYSTONE_ACTOR_DATA_KEY: ***
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9856222Z   GH_TOKEN: ***
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9856353Z   WINDOW: colors-faker
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9856493Z   START: 2021-05-01
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9856616Z   END: 2021-06-01
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9856744Z   TAG: data-colors-faker
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9856930Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9857158Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:05:08.9857341Z ##[endgroup]
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:23:42.0691448Z ##[error]The runner has received a shutdown signal. This can happen when the runner service is stopped, or a manually started runner is canceled.
+chunk colors-faker 20210501-20210601	UNKNOWN STEP	2026-10-26T21:23:42.2348450Z ##[error]The operation was canceled.

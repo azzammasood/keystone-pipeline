@@ -1,0 +1,10 @@
+publish	UNKNOWN STEP	2026-10-29T17:58:42.5723231Z ##[group]Run uv run keystone resolve fetch
+publish	UNKNOWN STEP	2026-10-29T17:58:42.5723670Z ^[[36;1muv run keystone resolve fetch^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:58:42.5744407Z shell: /usr/bin/bash -e {0}
+publish	UNKNOWN STEP	2026-10-29T17:58:42.5744693Z env:
+publish	UNKNOWN STEP	2026-10-29T17:58:42.5745018Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+publish	UNKNOWN STEP	2026-10-29T17:58:42.5745504Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+publish	UNKNOWN STEP	2026-10-29T17:58:42.5745931Z   KEYSTONE_RUN_ID: a50ea93b-ebd2-48a8-a241-5ffe458b3daa
+publish	UNKNOWN STEP	2026-10-29T17:58:42.5746288Z ##[endgroup]
+publish	UNKNOWN STEP	2026-10-29T19:27:37.7448905Z ##[error]The operation was canceled.
+publish	UNKNOWN STEP	2026-10-29T19:27:37.7626982Z Post job cleanup.

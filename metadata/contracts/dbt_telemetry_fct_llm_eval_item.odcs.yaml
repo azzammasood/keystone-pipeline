@@ -1,12 +1,12 @@
 apiVersion: v3.1.0
 kind: DataContract
-id: keystone-dbt-marts-fct-llm-eval-item
-name: marts.fct_llm_eval_item
+id: keystone-dbt-telemetry-fct-llm-eval-item
+name: telemetry.fct_llm_eval_item
 version: 1.0.0
 status: active
 domain: operations
 tags:
-- layer:published
+- layer:warehouse
 - classification:public
 description:
   purpose: 'One row per eval run, golden item, variant and model (ADR-101). Scored by code: result rows
@@ -23,7 +23,7 @@ servers:
 - server: local
   type: duckdb
   database: data/warehouse/keystone.duckdb
-  schema: marts
+  schema: telemetry
 schema:
 - name: fct_llm_eval_item
   physicalName: fct_llm_eval_item

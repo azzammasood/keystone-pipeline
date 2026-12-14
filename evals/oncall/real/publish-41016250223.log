@@ -1,0 +1,51 @@
+publish	Run uv run keystone quality contracts --require-all	﻿2026-10-30T07:24:56.7050478Z ##[group]Run uv run keystone quality contracts --require-all
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:24:56.7050770Z ^[[36;1muv run keystone quality contracts --require-all^[[0m
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:24:56.7068364Z shell: /usr/bin/bash -e {0}
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:24:56.7068526Z env:
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:24:56.7068693Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:24:56.7068917Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:24:56.7069128Z   KEYSTONE_RUN_ID: f1656624-16a8-4248-88cb-046dcc3a4186
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:24:56.7069322Z ##[endgroup]
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:00.3098869Z gharchive_events.odcs.yaml: ok (108 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:00.6561677Z gharchive_hour_types.odcs.yaml: ok (36 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:00.6591759Z gharchive_quarantine.odcs.yaml: no data at /home/runner/work/keystone-pipeline/keystone-pipeline/data/quarantine/gharchive/*/*.parquet (skipped)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:00.7711086Z dbt_intermediate_int_package_repo_claims.odcs.yaml: ok (15 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:00.8730515Z dbt_intermediate_int_package_repo_evidence.odcs.yaml: ok (12 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:00.9897119Z dbt_intermediate_int_package_universe.odcs.yaml: ok (15 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:01.0996191Z dbt_intermediate_int_repo_identity.odcs.yaml: ok (15 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:01.2140582Z dbt_intermediate_int_repo_name_hours.odcs.yaml: ok (17 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:01.3277446Z dbt_marts_bridge_package_repo.odcs.yaml: ok (17 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:01.4464415Z dbt_marts_dim_package.odcs.yaml: ok (19 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:01.5794659Z dbt_marts_dim_repo.odcs.yaml: ok (22 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:01.6951496Z dbt_marts_dim_repo_name_history.odcs.yaml: ok (23 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:01.8079151Z dbt_marts_dim_repo_rename.odcs.yaml: ok (21 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:01.9350961Z dbt_marts_fct_repo_day.odcs.yaml: ok (41 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:02.0501844Z dbt_marts_fct_vuln.odcs.yaml: ok (33 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:02.1783131Z dbt_marts_map_package_repo.odcs.yaml: ok (53 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:02.2892899Z dbt_marts_map_repo_name_id.odcs.yaml: ok (23 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:02.4010291Z dbt_metrics_metric_maint_v1_repo_day.odcs.yaml: ok (25 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:02.5144117Z dbt_metrics_metric_maint_v2_repo_day.odcs.yaml: ok (21 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:02.6264237Z dbt_metrics_metric_release_v1_repo_day.odcs.yaml: ok (15 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:02.7353497Z dbt_ref_completeness_periods.odcs.yaml: ok (7 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:02.8492116Z dbt_ref_resolve_decisions.odcs.yaml: ok (14 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:02.9595431Z dbt_ref_schema_eras.odcs.yaml: ok (7 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:03.1021003Z dbt_staging_stg_gharchive__repo_names.odcs.yaml: ok (9 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:03.3135859Z dbt_staging_stg_osv__affected.odcs.yaml: ok (20 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:03.4178964Z dbt_staging_stg_osv__repo_refs.odcs.yaml: ok (12 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:03.5724995Z dbt_staging_stg_osv__vulns.odcs.yaml: ok (29 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:03.6819976Z dbt_staging_stg_ref__completeness_periods.odcs.yaml: ok (9 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:03.8567102Z dbt_staging_stg_registry__packages.odcs.yaml: ok (47 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:04.0103736Z dbt_staging_stg_registry__repo_names.odcs.yaml: ok (9 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:04.1150881Z dbt_staging_stg_resolve__llm_choices.odcs.yaml: ok (14 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:04.1185278Z dbt_staging_stg_rollup__repo_hour.odcs.yaml: skip: view over the attached rollup database; checked by dbt build
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:04.4598475Z osv_affected.odcs.yaml: ok (35 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:04.4625545Z osv_quarantine.odcs.yaml: no data at /home/runner/work/keystone-pipeline/keystone-pipeline/data/quarantine/osv/*.parquet (skipped)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:04.6498936Z osv_repo_refs.odcs.yaml: ok (29 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:05.0672800Z osv_vulns.odcs.yaml: ok (41 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:05.7735886Z registry_packages.odcs.yaml: ok (56 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:05.7760857Z registry_quarantine.odcs.yaml: no data at /home/runner/work/keystone-pipeline/keystone-pipeline/data/quarantine/registry/*.parquet (skipped)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:06.0011760Z registry_repo_names.odcs.yaml: ok (18 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:06.1499865Z resolve_llm_choices.odcs.yaml: ok (19 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:06.2535108Z rollup_repo_actor_day.odcs.yaml: ok (32 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:06.3560604Z rollup_repo_hour.odcs.yaml: ok (28 checks)
+publish	Run uv run keystone quality contracts --require-all	2026-10-30T07:25:06.6901079Z ##[error]Process completed with exit code 1.
