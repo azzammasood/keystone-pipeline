@@ -76,3 +76,7 @@ features:
     enabled: true
     tokens_per_day: 40000
     requests_per_run: 15
+  drift_triage:  # F6 (ADR-100): one answer per triage run; paths and types only, no values
+    enabled: true
+    tokens_per_day: 20000
+    requests_per_run: 6

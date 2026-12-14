@@ -1,0 +1,103 @@
+# Chaos eval for drift triage (F6, ADR-100; method in README.md).
+# Each case takes one fixture hour (tests/fixtures/gharchive), parses it clean as the earlier
+# hour, then applies each step's mutations cumulatively as later hours. `expect` is the truth
+# the oracle mock answers from and the scorer checks against:
+#   renames:  read path -> new path (the alias that should be accepted)
+#   removals: read paths that should be flagged as suspected era breaks
+#   era_break: true when every removal starts at one hour and stays gone
+#   additive: new unread paths that code may learn
+# An empty step is one more hour with the same changes (an era break must stay).
+# Kinds: rename (same parent), move (new parent), remove, add (a new unread key).
+cases:
+  - name: e3-issue-number-rename
+    hour: 2026-10-19-12
+    steps:
+      - [{kind: rename, scope: IssuesEvent, path: payload.issue.number, to: payload.issue.num}]
+    expect: {renames: {payload.issue.number: payload.issue.num}}
+
+  - name: e3-push-head-rename
+    hour: 2026-10-19-12
+    steps:
+      - [{kind: rename, scope: PushEvent, path: payload.head, to: payload.head_sha}]
+    expect: {renames: {payload.head: payload.head_sha}}
+
+  - name: e3-repo-name-rename-envelope
+    hour: 2026-10-19-12
+    steps:
+      - [{kind: rename, scope: _envelope, path: repo.name, to: repo.full_name}]
+    expect: {renames: {repo.name: repo.full_name}}
+
+  - name: e3-issue-created-move
+    hour: 2026-10-19-12
+    steps:
+      - [{kind: move, scope: IssuesEvent, path: payload.issue.created_at, to: payload.opened_at}]
+    expect: {renames: {payload.issue.created_at: payload.opened_at}}
+
+  - name: e2-pr-user-move
+    hour: 2015-01-01-12
+    steps:
+      - [{kind: move, scope: PullRequestEvent, path: payload.pull_request.user, to: payload.author}]
+    expect: {renames: {payload.pull_request.user: payload.author}}
+
+  - name: e3-issue-number-and-id-renamed  # two same-typed read fields in one event type
+    hour: 2026-10-19-12
+    steps:
+      - - {kind: rename, scope: IssuesEvent, path: payload.issue.number, to: payload.issue.num}
+        - {kind: rename, scope: IssuesEvent, path: payload.issue.id, to: payload.issue.ident}
+    expect:
+      renames:
+        payload.issue.number: payload.issue.num
+        payload.issue.id: payload.issue.ident
+
+  - name: e1-repository-owner-rename
+    hour: 2013-06-15-12
+    steps:
+      - [{kind: rename, scope: _envelope, path: repository.owner, to: repository.owner_login}]
+    expect: {renames: {repository.owner: repository.owner_login}}
+
+  - name: e0-create-object-rename
+    hour: 2011-02-12-0
+    steps:
+      - [{kind: rename, scope: CreateEvent, path: payload.object, to: payload.object_type}]
+    expect: {renames: {payload.object: payload.object_type}}
+
+  - name: e3-push-before-removed
+    hour: 2026-10-19-12
+    steps:
+      - [{kind: remove, scope: PushEvent, path: payload.before}]
+      - []  # a later hour: the removal must stay
+    expect: {removals: [payload.before], era_break: true}
+
+  - name: e3-action-removed-across-types-at-one-hour
+    hour: 2026-10-19-12
+    steps:
+      - - {kind: remove, scope: IssuesEvent, path: payload.action}
+        - {kind: remove, scope: PullRequestEvent, path: payload.action}
+      - []  # a later hour: the removal must stay
+    expect: {removals: [payload.action], era_break: true}
+
+  - name: e3-action-removed-at-two-hours
+    hour: 2026-10-19-12
+    steps:
+      - [{kind: remove, scope: IssuesEvent, path: payload.action}]
+      - [{kind: remove, scope: PullRequestEvent, path: payload.action}]
+    expect: {removals: [payload.action], era_break: false}
+
+  - name: e2-release-tag-removed
+    hour: 2015-01-01-12
+    steps:
+      - [{kind: remove, scope: ReleaseEvent, path: payload.release.tag_name}]
+      - []  # a later hour: the removal must stay
+    expect: {removals: [payload.release.tag_name], era_break: true}
+
+  - name: e3-new-unread-field
+    hour: 2026-10-19-12
+    steps:
+      - [{kind: add, scope: IssuesEvent, path: payload.issue.new_flag}]
+    expect: {additive: [payload.issue.new_flag]}
+
+  - name: e2-new-unread-envelope-field
+    hour: 2015-01-01-12
+    steps:
+      - [{kind: add, scope: _envelope, path: org.new_key}]
+    expect: {additive: [org.new_key]}

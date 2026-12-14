@@ -14,6 +14,7 @@ keys, by account id, or by lower-cased login in E1 (`actor_key_kind = login`).
 import gzip
 import hashlib
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -22,6 +23,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from keystone import jsonio
+from keystone.parsers.aliases import Alias, apply_aliases, default_aliases
 from keystone.parsers.drift import DriftFinding, Registry, ShapeObserver
 from keystone.parsers.models import EventRow, HourTypeRow, KeyKind, QuarantineRow
 from keystone.parsers.privacy import ActorHasher, is_bot
@@ -63,8 +65,14 @@ def parse_file(
     ctx: FileContext,
     hasher: ActorHasher,
     registry: Registry | None,
+    aliases: Sequence[Alias] | None = None,
 ) -> ParseResult:
-    """Parse one hourly file. Drift findings are returned, not raised: the caller decides."""
+    """Parse one hourly file. Drift findings are returned, not raised: the caller decides.
+
+    `aliases` (default: `config/drift_aliases.yml`) fill renamed read fields after the shape
+    observer has seen the record as it is, so drift detection still sees the raw shape."""
+    if aliases is None:
+        aliases = default_aliases()
     result = ParseResult()
     shape_mismatch = 0
     push_with_size = push_without_size = 0
@@ -75,6 +83,8 @@ def parse_file(
             try:
                 rec = _load(line)
                 result.observer.observe(rec)
+                if aliases:
+                    rec = apply_aliases(rec, aliases, ctx.era)
                 if is_timeline(rec) != (ctx.era in TIMELINE_ERAS):
                     shape_mismatch += 1
                     raise RecordError("era_shape")

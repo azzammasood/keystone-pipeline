@@ -18,6 +18,7 @@ from keystone.lineage import datasets as lds
 from keystone.machine import measure
 from keystone.parsers import drift as driftmod
 from keystone.parsers import osv as osvparse
+from keystone.parsers import triage_cli
 from keystone.parsers.gharchive import parse_file
 from keystone.parsers.parquet import GhArchiveSink, write_osv
 from keystone.parsers.privacy import ActorHasher, SaltMissing, salt_from_env
@@ -311,6 +312,10 @@ def parse_learn_drift(
         added = result.observer.merge_into(registry, ctx.era)
         typer.echo(f"{path.name} {ctx.era}: {result.lines} lines, {added} new entries")
     driftmod.save_registry(registry)
+
+
+parse_app.command("triage-drift")(triage_cli.triage_drift)  # F6, ADR-100
+parse_app.command("chaos-eval")(triage_cli.chaos_eval)
 
 
 @parse_app.command("osv")

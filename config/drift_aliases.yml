@@ -1,0 +1,5 @@
+# Field aliases the GH Archive parser reads (src/keystone/parsers/aliases.py, ADR-100).
+# Each one fills an absent read path from a renamed or moved source path, for one era and
+# event type (`_envelope`: every type). Added only by a reviewed change that passed the
+# no-regression gate of `keystone parse triage-drift`. Paths and names only, no values.
+aliases: []
