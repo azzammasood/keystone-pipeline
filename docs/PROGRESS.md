@@ -27,7 +27,7 @@ independently (`docs/reviews/ai-step-1.md`, `ai-f1.md` to `ai-f7.md`).
   2's live output format, and the parse rate after the move from orjson to stdlib JSON.
 - **Owner:**
   - repo secret `GROQ_API_KEY`, from a Free-plan Groq account with no payment method;
-  - confirm F2's gold labels (`evals/incident_label/gold.yml`, drafted by Claude);
+  - confirm F2's 53 gold advisories (`evals/incident_label/gold.yml`, drafted by Claude);
   - whether to publish the `keystone-check` Action outside this repo;
   - the site design (rung 7).
 - **Next:** with the key set, run the evals live and record the scores. A recorded MCP agent

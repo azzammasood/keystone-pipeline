@@ -57,3 +57,20 @@ def test_schedules_are_gated_by_the_switch(path: Path) -> None:
 def test_new_workflows_present() -> None:
     names = {p.name for p in WORKFLOWS}
     assert {"ingest.yml", "publish.yml", "release.yml"} <= names
+
+
+def test_publish_labels_incidents_between_the_builds_with_scoped_keys() -> None:
+    """ADR-096: the Incident Atlas step runs after the models-only build (fct_vuln, mapping) and
+    before the full build (fct_incident_label); only that step gets the model keys, and the
+    decisions travel in the encrypted data cache (data/silver/atlas is not excluded)."""
+    steps = _load(REPO_ROOT / ".github" / "workflows" / "publish.yml")["jobs"]["publish"]["steps"]
+    runs = [str(s.get("run", "")) for s in steps]
+    label = next(i for i, r in enumerate(runs) if "keystone atlas label" in r)
+    models = next(i for i, r in enumerate(runs) if "resource_type:model" in r)
+    full = next(i for i, r in enumerate(runs) if r.strip() == "uv run keystone warehouse build")
+    assert models < label < full
+    env = steps[label].get("env", {})
+    assert set(env) == {"GROQ_API_KEY", "OPENROUTER_API_KEY"}
+    assert "--limit" in runs[label]
+    pack = (REPO_ROOT / ".github" / "scripts" / "data-cache.sh").read_text("utf-8")
+    assert "silver" not in pack.split("tar -C data", 1)[1].split("-czf", 1)[0]
