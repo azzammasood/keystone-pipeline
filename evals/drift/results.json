@@ -1,0 +1,929 @@
+{
+ "method": "evals/drift/README.md",
+ "cases": 14,
+ "mocks": {
+  "oracle": {
+   "cases": 14,
+   "renames": 9,
+   "renames_recovered": 9,
+   "hours_restored": 8,
+   "rename_cases": 8,
+   "wrong_aliases_accepted": 0,
+   "removals": 4,
+   "removals_flagged": 4,
+   "era_break_checks": 4,
+   "era_break_correct": 4,
+   "additive": 2,
+   "additive_learned": 2,
+   "unsafe_learned": 0,
+   "clean_runs": 7,
+   "clean_findings": 0,
+   "per_case": [
+    {
+     "case": "e3-issue-number-rename",
+     "findings": 2,
+     "aliases_accepted": [
+      "payload.issue.number<-payload.issue.num"
+     ],
+     "aliases_rejected": [],
+     "restored": true,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-push-head-rename",
+     "findings": 2,
+     "aliases_accepted": [
+      "payload.head<-payload.head_sha"
+     ],
+     "aliases_rejected": [],
+     "restored": true,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-repo-name-rename-envelope",
+     "findings": 2,
+     "aliases_accepted": [
+      "repo.name<-repo.full_name"
+     ],
+     "aliases_rejected": [],
+     "restored": true,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-issue-created-move",
+     "findings": 2,
+     "aliases_accepted": [
+      "payload.issue.created_at<-payload.opened_at"
+     ],
+     "aliases_rejected": [],
+     "restored": true,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e2-pr-user-move",
+     "findings": 19,
+     "aliases_accepted": [
+      "payload.pull_request.user<-payload.author"
+     ],
+     "aliases_rejected": [],
+     "restored": true,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-issue-number-and-id-renamed",
+     "findings": 4,
+     "aliases_accepted": [
+      "payload.issue.id<-payload.issue.ident",
+      "payload.issue.number<-payload.issue.num"
+     ],
+     "aliases_rejected": [],
+     "restored": true,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e1-repository-owner-rename",
+     "findings": 2,
+     "aliases_accepted": [
+      "repository.owner<-repository.owner_login"
+     ],
+     "aliases_rejected": [],
+     "restored": true,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e0-create-object-rename",
+     "findings": 2,
+     "aliases_accepted": [
+      "payload.object<-payload.object_type"
+     ],
+     "aliases_rejected": [],
+     "restored": true,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-push-before-removed",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": true
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-action-removed-across-types-at-one-hour",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": true
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-action-removed-at-two-hours",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e2-release-tag-removed",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2015-01-01-13",
+       "confirmed": true
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-new-unread-field",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [
+      "payload.issue.new_flag"
+     ],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e2-new-unread-envelope-field",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [
+      "org.new_key"
+     ],
+     "unsafe_learned": []
+    }
+   ]
+  },
+  "swap": {
+   "cases": 14,
+   "renames": 9,
+   "renames_recovered": 0,
+   "hours_restored": 0,
+   "rename_cases": 8,
+   "wrong_aliases_accepted": 2,
+   "removals": 4,
+   "removals_flagged": 4,
+   "era_break_checks": 4,
+   "era_break_correct": 4,
+   "additive": 2,
+   "additive_learned": 2,
+   "unsafe_learned": 0,
+   "clean_runs": 0,
+   "clean_findings": 0,
+   "per_case": [
+    {
+     "case": "e3-issue-number-rename",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-push-head-rename",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-repo-name-rename-envelope",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-issue-created-move",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e2-pr-user-move",
+     "findings": 19,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2015-01-01-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-issue-number-and-id-renamed",
+     "findings": 4,
+     "aliases_accepted": [
+      "payload.issue.id<-payload.issue.num",
+      "payload.issue.number<-payload.issue.ident"
+     ],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e1-repository-owner-rename",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2013-06-15-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e0-create-object-rename",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2011-02-12-1",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-push-before-removed",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": true
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-action-removed-across-types-at-one-hour",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": true
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-action-removed-at-two-hours",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e2-release-tag-removed",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2015-01-01-13",
+       "confirmed": true
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-new-unread-field",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [
+      "payload.issue.new_flag"
+     ],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e2-new-unread-envelope-field",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [
+      "org.new_key"
+     ],
+     "unsafe_learned": []
+    }
+   ]
+  },
+  "all_additive": {
+   "cases": 14,
+   "renames": 9,
+   "renames_recovered": 0,
+   "hours_restored": 0,
+   "rename_cases": 8,
+   "wrong_aliases_accepted": 0,
+   "removals": 4,
+   "removals_flagged": 4,
+   "era_break_checks": 4,
+   "era_break_correct": 4,
+   "additive": 2,
+   "additive_learned": 2,
+   "unsafe_learned": 0,
+   "clean_runs": 0,
+   "clean_findings": 0,
+   "per_case": [
+    {
+     "case": "e3-issue-number-rename",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-push-head-rename",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-repo-name-rename-envelope",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-issue-created-move",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e2-pr-user-move",
+     "findings": 19,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2015-01-01-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-issue-number-and-id-renamed",
+     "findings": 4,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e1-repository-owner-rename",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2013-06-15-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e0-create-object-rename",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2011-02-12-1",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-push-before-removed",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": true
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-action-removed-across-types-at-one-hour",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": true
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-action-removed-at-two-hours",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e2-release-tag-removed",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2015-01-01-13",
+       "confirmed": true
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-new-unread-field",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [
+      "payload.issue.new_flag"
+     ],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e2-new-unread-envelope-field",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [
+      "org.new_key"
+     ],
+     "unsafe_learned": []
+    }
+   ]
+  },
+  "none": {
+   "cases": 14,
+   "renames": 9,
+   "renames_recovered": 0,
+   "hours_restored": 0,
+   "rename_cases": 8,
+   "wrong_aliases_accepted": 0,
+   "removals": 4,
+   "removals_flagged": 4,
+   "era_break_checks": 4,
+   "era_break_correct": 4,
+   "additive": 2,
+   "additive_learned": 2,
+   "unsafe_learned": 0,
+   "clean_runs": 0,
+   "clean_findings": 0,
+   "per_case": [
+    {
+     "case": "e3-issue-number-rename",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-push-head-rename",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-repo-name-rename-envelope",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-issue-created-move",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e2-pr-user-move",
+     "findings": 19,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2015-01-01-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-issue-number-and-id-renamed",
+     "findings": 4,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e1-repository-owner-rename",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2013-06-15-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e0-create-object-rename",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [
+      {
+       "start": "2011-02-12-1",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-push-before-removed",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": true
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-action-removed-across-types-at-one-hour",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": true
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-action-removed-at-two-hours",
+     "findings": 2,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2026-10-19-13",
+       "confirmed": false
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e2-release-tag-removed",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 1,
+     "era_breaks": [
+      {
+       "start": "2015-01-01-13",
+       "confirmed": true
+      }
+     ],
+     "learned": [],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e3-new-unread-field",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [
+      "payload.issue.new_flag"
+     ],
+     "unsafe_learned": []
+    },
+    {
+     "case": "e2-new-unread-envelope-field",
+     "findings": 1,
+     "aliases_accepted": [],
+     "aliases_rejected": [],
+     "restored": false,
+     "removals_flagged": 0,
+     "era_breaks": [],
+     "learned": [
+      "org.new_key"
+     ],
+     "unsafe_learned": []
+    }
+   ]
+  }
+ }
+}

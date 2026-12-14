@@ -2,6 +2,55 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-100 (2026-12-13) F6 drift triage: a model labels drift, code decides
+- **Context.** `docs/ai-plan.md` F6. Drift detection already fails an hour on unknown event
+  types, fields and JSON types, and `learn-drift` learns additions with no model. Two gaps:
+  nothing listed which paths the parser reads, and a removed read field raises no drift at
+  all (the registry only fails on what is new), so its columns go empty without a signal.
+- **Read-path list** (`parsers/read_paths.py`): 56 paths, checked by tracing `parse_file`
+  over every fixture hour and branch-covering records through a dict that notes each key
+  looked up, both ways (read but unlisted, listed but unread), plus a static check of the
+  parser's key literals.
+- **Findings** (`parsers/triage.py`): registry findings, plus `missing_read`: a read path
+  that earlier hours of the run (same era) had for an event type and a later hour with at
+  least `--min-events` (default 20) events of that type lacks.
+- **Model** (`drift_triage` in `config/llm.yml`, the shared free chain, ADR-094): sees ids,
+  kinds, event types, key paths, JSON type names and whether the parser reads each path;
+  never a value. Labels: `additive_unread`, `rename` (with the paired path), `removal`,
+  `other`; may draft era-map and metric notes, which keep only text passing the shared
+  wording and number checks (`llm/prose.py`), else a code template. A possible charge
+  (`WouldCost`) stops the run; any other model failure leaves code's rules alone.
+- **Code decides.**
+  - Learned (`--apply-additive`, as `learn-drift`): unknown fields or types on unread
+    paths, unless the model labels them otherwise, a read path of the same event type is
+    missing (it may be the renamed field), or the hour has era-shape drift.
+  - Alias candidate: a rename that pairs a missing read path with a new unread path of the
+    same era and event type whose JSON types the read path allows. The no-regression gate
+    re-parses every fixture hour and every hour of the run with and without it: accepted
+    only when it fills at least one empty value, overwrites nothing, drops no rows,
+    quarantines nothing new, and changes nothing in hours without the new path.
+  - Suspected era break: missing read paths left over. Confirmed only when, per era, all
+    start at one hour across event types and stay missing in every later hour (at least one
+    later hour is required).
+  - Accepted aliases live in `config/drift_aliases.yml`, which `parse_file` reads (empty, so
+    parser output is unchanged). An alias fills an absent key only, after the shape
+    observer, so drift detection still sees the raw shape.
+- **Reviewed changes only.** Everything except learned additions goes to a new branch
+  (`--branch NAME`: aliases, registry entries, ADR draft with the era-map entry and the
+  readers to version in `docs/drafts/`); main, an existing branch or a dirty tree is refused.
+- **Chaos eval** (`evals/drift/`, `keystone parse chaos-eval`): 14 synthetic renames, moves,
+  removals and additions on the fixture hours, mocked models. Oracle mock: 9/9 renames
+  recovered, 4/4 removals flagged, 4/4 era-break verdicts. A swapped pair of two same-typed
+  read fields passes the gate (2 wrong aliases): the reason aliases are reviewed. No live
+  model numbers yet.
+- **Limits.** Read paths deeper than 3 levels (issue and pull-request author `id`, `login`)
+  are seen only as their parent dict. The gate re-parses the run's hours and the fixture
+  hours, not every kept hour on disk; widen the run to include more.
+- **Options considered.** Auto-apply aliases that pass the gate (rejected: the swap case);
+  infer the read list from the AST alone (rejected: misses parent dicts and paths; kept as a
+  second check); detect removals against the registry (rejected: optional fields such as
+  late-E2 `payload.repository_id` would flag every early hour).
+
 ## ADR-098 (2026-12-13) AI F4: the signal explainer
 - **Context.** `docs/ai-plan.md` F4: say why a repository has its fragility at a cut and what
   would change that signal, for maintainers, without a model inventing numbers.
