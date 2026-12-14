@@ -102,6 +102,17 @@ jobs:
           DBT_INDIRECT_SELECTION: empty  # models only; the tests run in the full build
       - id: fetch
         run: uv run keystone resolve fetch --max-minutes 35  # resumes next run (ADR-076)
+      - name: Incident Atlas labels (free model chain, ADR-096; skipped without either secret)
+        # Needs fct_vuln and the mapping (the models-only build above). Decisions land in
+        # data/silver/atlas, which the encrypted data cache carries to the next run, so nothing
+        # is asked twice; the full build below turns them into fct_incident_label, and score
+        # inputs carry it to the backtest's v2. 12 advisories (24 requests, ~36K tokens) stay
+        # under the incident_label budget in config/llm.yml; a run out of budget stops cleanly.
+        run: |
+          uv run keystone atlas label --limit 12 | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       - run: uv run keystone warehouse build
       - run: uv run keystone quality contracts --require-all --allow-empty-quarantine  # ADR-078
       - name: Score inputs for the backtest (ADR-091)

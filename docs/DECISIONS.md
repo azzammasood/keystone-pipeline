@@ -60,9 +60,19 @@ Newest first. Each entry: context, options, choice, why, date. Scope changes are
   follow-up. Two same-class incidents years apart on one repository count once, at the earlier
   cut (conservative). Wording: site and README text stays at package level (for example "a
   sabotage release, per the advisory") and never names or characterises a maintainer.
-- **Not yet in production.** No workflow runs `atlas label` or `atlas eval` and `silver/atlas`
-  is not persisted between Actions runs, so `fct_incident_label` stays empty and v2 scores
-  nothing until a follow-up adds a labelling job (needs `GROQ_API_KEY`). The mapping is today's snapshot
+- **In production (follow-up, 2026-12-14, owner's go-ahead).** A step in `publish.yml`, after
+  the models-only build (which makes `fct_vuln` and the mapping) and before the full build,
+  runs `keystone atlas label --limit 12` (24 requests, about 36K tokens, under the feature's
+  budget); only that step gets `GROQ_API_KEY` and `OPENROUTER_API_KEY`, and without either it
+  skips and says so. Decisions persist in `data/silver/atlas`, inside the encrypted,
+  authenticated data cache (ADR-089/091) that publish already restores and saves: chosen over
+  a release asset (public, and one more upload and download to keep in step) and a data branch
+  (history of every decision in git for no reader), because the cache already carries every
+  other silver table between runs, is encrypted, and is read by the same job that builds the
+  warehouse. The full build then makes `fct_incident_label`, `score inputs` copies it into the
+  score-inputs asset, and the backtest workflow's v2 reads it from there. Not yet run: `atlas
+  eval` (the gold set) stays manual until the owner has confirmed the labels. The mapping is
+  today's snapshot
   (survivorship, as in v1). The backfilled windows cover three periods, so most v2 incidents
   will be pending data until more windows exist; the report says so per incident.
 - **Owner input.** Confirm or correct the gold labels (set `confirmed_by`), notably the
