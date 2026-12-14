@@ -2,6 +2,53 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-101 (2026-12-13) AI feature F7: evals and language-model telemetry as data products
+- **Context.** `docs/ai-plan.md` F7: golden sets, eval runs and model calls become tables with
+  tests, docs, contracts and lineage like every mart; a daily slice, a weekly probe, a pooled
+  health score with intervals and an issue for regressions. F3 and F2 own their golden items;
+  this ADR is the shared machinery.
+- **Golden format.** `evals/<suite>/suite.yml` names a scorer (`module:factory`) and a floor;
+  every other `*.yml` there holds `items: [{id, question, expect: answer|refuse|reject|block,
+  reference_sql?, reference?, paraphrases[], notes}]` (`contracts/eval_golden.schema.json`).
+  `reference` (any JSON) serves suites that do not compare SQL (F2's labels). Suites named
+  `_...` are examples, left out of `--all`; `evals/_example` is a toy text-to-SQL over a fixed
+  in-memory table with no file or network access.
+- **Scoring by code.** The scorer returns a kind and result rows; a variant passes when the
+  kind equals `expect` and an answer's rows equal the expected rows as a multiset (floats to 6
+  significant digits, decimals and dates by value). SQL text is never compared. Every
+  paraphrase is its own variant.
+- **Skips, errors, budgets.** An item where every call got HTTP 429 is `skipped`
+  (`Exhausted.rate_limited_only`), as is one with no provider key; any other exhausted chain
+  or scorer exception is `error` and counts as not passed. Over budget or a kill switch stops
+  the run and the items not reached get no row; `WouldCost` stays a hard stop. Budgets:
+  features `eval` (40K tokens/day, 80 requests/run) and `eval_probe` (20K, 40).
+- **Cache.** Outputs the scorer accepts (they parse) are cached by (model, prompt); a run
+  reuses the answer of the first chain model that has one. The probe never reads the cache.
+- **Daily slice.** Item i runs on day d when `sha256(id) mod 7 == ordinal(d) mod 7`: seven
+  consecutive days cover every item exactly once, with no state.
+- **Probe.** Weekly, the first three items by id of `_example` (no data dependency) through
+  each chain link alone; a model that passed nothing although asked is a notice.
+- **Tables.** `keystone eval land` turns the ledger into `silver/llm/calls` (a `ledger` column
+  keeps the publish run's and the eval workflow's ledgers apart; unparseable lines go to
+  quarantine); eval rows land in `silver/llm/eval_items`. dbt: `stg_llm__calls`,
+  `stg_llm__eval_items`, marts `fct_llm_call` and `fct_llm_eval_item` (published tag),
+  generated ODCS contracts, lineage golden files -> eval run -> eval_items -> health export.
+- **Health.** Per suite, the latest scored result of every variant in 7 days: pooled score,
+  95% Wilson interval (variants independent) and a seeded by-question bootstrap (items
+  resampled with all their variants, 2,000 draws). `eval_health.json` in the envelope with
+  `contracts/eval_health_row.schema.json`, written by the publish run, which has the recorded
+  profile.
+- **Notices.** Below-floor scores, regressions (latest scored result not a pass, the one before
+  a pass) and silent probe models go to "[keystone] AI eval notices": opened and commented on
+  like `failure-issue.sh`, and closed with a comment after a run with no notice.
+- **History: the data branch `eval-log`, not main.** Options: commit results to main (noisy,
+  meets branch protection), the encrypted data cache (the eval workflow would need the actor
+  key for files that hold no actor data), or an orphan branch like `lineage-log` (ADR-085).
+  Chosen: the branch, capped at 50 MB. A rejected push fetches and rebases; a failed rebase is
+  aborted and the step fails. Nothing is ever committed to main by CI.
+- **Workflow.** `evals.yml`: daily 06:17 UTC slice, Monday 06:47 probe, behind
+  `KEYSTONE_SCHEDULES`, actions pinned, model keys only in the two model steps.
+
 ## ADR-099 (2026-12-13) AI feature F5: pipeline on-call copilot
 - **Context.** `docs/ai-plan.md` F5: when ingest, publish, backfill or audit fails, say which
   known cause it is and what to do, from the masked log, with code deciding.
@@ -120,6 +167,65 @@ Newest first. Each entry: context, options, choice, why, date. Scope changes are
 - **Cost.** stdlib json is slower than orjson on the parse hot path. It has not been
   benchmarked here; the next ingest run's parse rate (`pipeline_metrics.json`) shows it. If it
   matters, re-adding orjson after a fixed release is a one-line change in `jsonio`.
+
+## ADR-095 (2026-12-13) F1 dependency gate: an MCP server and the keystone-check Action
+- **Context.** `docs/ai-plan.md` F1: coding agents and pull requests add dependencies all day;
+  Keystone should answer "what do the signals say about this package?" for both, with no model
+  inside and nothing leaving the machine.
+- **What was built (`src/keystone/gate/`).**
+  - `keystone mcp serve --pack DIR`: a stdio MCP server on the official `mcp` SDK (2.x,
+    `MCPServer`). Six read-only tools (annotated `readOnlyHint`): `package_signals`,
+    `repo_signals`, `open_vulns`, `scan_lockfile`, `diff_lockfiles`, `compare` (only the
+    packages the caller names, in the caller's order; never alternatives). Two resources:
+    `keystone://semantic` (generated from `metadata/glossary.json`, `metadata/catalog.json`,
+    the radar row contract and the pack manifest, so it cannot drift from the dbt docs) and
+    `keystone://limitations` (as-of date, sources, privacy, limitations). Every answer is rows
+    plus caveats: "signals, not predictions", the pack's limitations, era notes when a
+    repository spans the 2025-10-07 break, and that a package missing from the pack has no
+    signal, which is not a clean bill. Bad input is a tool error with the reason.
+  - Lockfiles parsed by code: requirements.txt, poetry.lock, uv.lock, package-lock.json (v1-v3),
+    pnpm-lock.yaml (v5-v9) and go.sum. Nothing is resolved or guessed: an unpinned requirement
+    has no version, the project's own entry is skipped, and text that does not parse is refused
+    with the reason. Package keys follow the warehouse's `canonical_package_key` (PEP 503 for
+    PyPI); the marts keep OSV's own spelling, so the server matches through views that add the
+    canonical key. The pack's tables are not changed (ADR-094).
+  - The pack is opened as DuckDB views after each file's size and SHA-256 are checked against
+    `querypack.json`; a mismatch refuses the pack. `fragility_percentile` is computed in a view:
+    the share of scored repositories with fragility at or below this one.
+  - `keystone mcp fetch-pack`: github.com's robots.txt disallows `/*/*/download/*`, so release
+    assets are fetched through the REST API (no robots.txt) with the polite client; the redirect
+    goes only to the two githubusercontent asset hosts, and the API token is never sent there.
+    Tables whose local copy already has the manifest's hash are not downloaded again; the pack is
+    assembled in a staging directory and replaces the old one only when every file matches.
+    `config/policy.yml` gains the three hosts.
+- **The Action (`actions/keystone-check/`, composite, $0).** On a pull request it checks only the
+  lockfiles that changed between the base and HEAD, lists the added or changed dependencies with
+  their signals, and tests them against `.keystone.yml` (policy as code, pydantic-validated,
+  unknown keys refused so a typo never switches a rule off). Warn-only by default; `mode: fail`
+  makes a matched rule fail the step. The default rules: fragility at or above the 90th
+  percentile, a critical advisory that names no fix release (most advisories of mature
+  packages are fixed, so "not withdrawn" alone would flag nearly everything), and any
+  malicious-package report. It comments (one comment, edited on later pushes) only on
+  same-repository pull requests; a fork's run writes the job summary only. Inputs reach the
+  script as environment variables, never interpolated. Not published to the Marketplace or to a
+  separate repository (owner stop).
+- **Evidence.** `tests/test_gate_mcp.py`: an MCP session over real stdio (the server as a
+  subprocess) checks the handshake, tool list, schemas, read-only annotations, resources and a
+  call end to end; in-process sessions call every tool and the error path; `fetch-pack` runs
+  against a mocked GitHub API (verification, reuse, a tampered asset, no pack). The `ci`
+  workflow's `keystone-check` job runs the Action on this repository's `uv.lock` (dry run over
+  every dependency, published pack, job summary), on fixture lockfiles against the fixture pack
+  (asserting exactly two flagged packages), and in pull-request mode. The fixture pack
+  (`tests/fixtures/querypack/`) is built by the real `querypack.build` from a synthetic
+  warehouse whose names are all `keystone-fixture-*`, so no fixture number can be read as a
+  signal about a real project.
+- **Not yet.** The published `site-data` release has no query pack until the first daily run
+  after ADR-094 merged; until then the dry run lists `uv.lock` without signals and says why. The
+  recorded agent session on fixtures (plan rung 2) is left for the coordinating session.
+- **Options considered.** A hosted server (rejected: a scanned lockfile would leave the machine,
+  and it would need an always-on host); the model inside the server (rejected: the calling
+  agent is the model; rows plus caveats are auditable); downloading assets from github.com
+  directly (rejected: robots.txt disallows it).
 
 ## ADR-094 (2026-12-13) AI features, step 1: shared model chain and the query pack
 - **Context.** The owner asked for AI features that are distinctive and useful, and that fit a

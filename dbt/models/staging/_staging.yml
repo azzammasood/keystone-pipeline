@@ -232,3 +232,75 @@ models:
         description: The listed candidates, `|`-separated, exactly as asked.
       - name: decided_at
         description: When the answer was recorded (UTC).
+  - name: stg_llm__calls
+    description: Language-model HTTP attempts from the call ledger (ADR-101); no prompts, no answers.
+    columns:
+      - name: call_at
+        description: When the attempt ended (UTC).
+      - name: call_date
+        description: UTC date of the attempt.
+      - name: feature
+        description: Feature that made the call (config/llm.yml).
+      - name: provider
+        description: Provider of the model (groq or openrouter).
+      - name: model
+        description: Model identifier.
+      - name: outcome
+        description: ok, rate_limited, transport, http_error, empty, no_key, unlisted or would_cost.
+      - name: http_status
+        description: HTTP status; null when no request was answered.
+      - name: prompt_tokens
+        description: Input tokens reported by the provider.
+      - name: completion_tokens
+        description: Output tokens reported by the provider.
+      - name: total_tokens
+        description: Input plus output tokens.
+      - name: latency_ms
+        description: Request time in milliseconds.
+      - name: input_sha256
+        description: SHA-256 of the feature, prompt and schema (never the prompt itself).
+      - name: ledger
+        description: main (the publish run's ledger) or eval (the eval workflow's ledger).
+      - name: source_file
+        description: Ledger file the row was read from.
+      - name: source_line
+        description: Line in the ledger file.
+  - name: stg_llm__eval_items
+    description: Eval results per run, golden item, variant and model (ADR-101).
+    columns:
+      - name: run_id
+        description: Pipeline run id of the eval run.
+      - name: run_at
+        description: When the run started (UTC).
+      - name: suite
+        description: Golden suite (folder under evals/).
+      - name: eval_slice
+        description: full, daily (a seventh of the suite) or probe (one model alone).
+      - name: item_id
+        description: Golden item id.
+      - name: variant
+        description: 0 for the question, n for paraphrase n.
+      - name: expect
+        description: What a correct run does (answer, refuse, reject, block).
+      - name: got
+        description: What the run did; null when no response came back.
+      - name: status
+        description: pass, fail, skipped (every call rate limited, or no key) or error.
+      - name: is_pass
+        description: True when status is pass.
+      - name: detail
+        description: Reason written by code (never model text).
+      - name: model
+        description: Model of the last call; null when none was made.
+      - name: cached
+        description: True when every output came from the (model, prompt) cache.
+      - name: calls
+        description: Model calls the item made.
+      - name: tokens
+        description: Tokens the item spent (0 when cached).
+      - name: input_sha256
+        description: Ledger input hash of the last call (joins stg_llm__calls).
+      - name: prompt_version
+        description: Version of the scorer's prompt.
+      - name: golden_sha256
+        description: SHA-256 of the suite's golden files at run time.

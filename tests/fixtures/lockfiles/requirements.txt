@@ -1,0 +1,7 @@
+# fixture: keystone-check demo (synthetic package names)
+Keystone_Fixture.Thin==1.4.0 \
+    --hash=sha256:0000000000000000000000000000000000000000000000000000000000000000
+keystone-fixture-steady[extra]==2.0.1 ; python_version >= "3.10"
+keystone-fixture-unknown>=0.3  # not in the pack
+-r other.txt
+--index-url https://pypi.org/simple
