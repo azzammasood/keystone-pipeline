@@ -115,6 +115,42 @@ jobs:
           jq -e '.produced_by.fallback and .status.state == "skipped"' ci-site/brief.json
           jq -e '.produced_by.profile == "free" and .row_count >= 9' ci-site/index.json
 
+  keystone-check:
+    # ADR-095: the dependency gate's Action on this repository's own lockfile. A dry run over
+    # every dependency of uv.lock (published pack), the fixture demo (synthetic names, asserts
+    # the policy), and on a same-repository pull request the real comment mode.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write  # the comment; a fork's token is read-only and the script skips it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Dry run on uv.lock (published query pack, job summary only)
+        uses: ./actions/keystone-check # zizmor: ignore[self-repository] the checked-out commit is the code under test
+        with:
+          lockfiles: uv.lock
+          full: "true"
+          comment: "false"
+      - name: Fixture demo (fixture pack and lockfiles, synthetic names)
+        id: fixture
+        uses: ./actions/keystone-check # zizmor: ignore[self-repository] the checked-out commit is the code under test
+        with:
+          lockfiles: |
+            tests/fixtures/lockfiles/requirements.txt
+            tests/fixtures/lockfiles/package-lock.json
+          full: "true"
+          pack-dir: tests/fixtures/querypack/pack
+          comment: "false"
+      - name: The fixture policy flags exactly the two expected packages
+        run: test "$FLAGGED" = "2"
+        env:
+          FLAGGED: ${{ steps.fixture.outputs.flagged }}
+      - name: Pull request mode (changed lockfiles only; comments on same-repository PRs)
+        if: github.event_name == 'pull_request'
+        uses: ./actions/keystone-check # zizmor: ignore[self-repository] the checked-out commit is the code under test
+
   security:
     runs-on: ubuntu-latest
     steps:

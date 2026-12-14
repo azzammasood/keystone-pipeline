@@ -80,6 +80,8 @@ uv run keystone metrics emit ; uv run keystone metrics check-grafana   # pipelin
 # Env: OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318, OPENLINEAGE_URL=http://127.0.0.1:5000,
 #      KEYSTONE_RUN_ID=<uuid> groups stages into one pipeline run
 uv run keystone profile check [--run] [--want free] [--root DIR]  # probe full; run rollup, fall back to free
+uv run keystone mcp serve --pack DIR ; uv run keystone mcp fetch-pack [--out DIR]  # F1 gate (ADR-095)
+uv run keystone mcp check LOCKFILE... (--base REF | --full) [--pack DIR]   # keystone-check table
 uv run keystone cloud databricks run|keepalive ; uv run keystone cloud bigquery run  # cloud.yml (ADR-067/068)
 uv run python -m keystone.export.schemas  # JSON Schemas + examples (CI)
 uv run pytest                             # network tests skip unless KEYSTONE_NETWORK_TESTS=1
@@ -100,8 +102,10 @@ src/keystone/            cli.py (Typer), paths.py, policy.py, machine.py
   export/                catalog metadata, generated contracts, static metadata export (Phase 6);
                          export envelope + schema check (Phase 10)
   profile/               full health probes, fallback to free, produced_by (Phase 10)
+  gate/                  dependency gate: lockfiles, pack queries, MCP server, check (ADR-095)
   planned subpackages:   eras resolve metrics score backtest bench
                          narrate (created when a phase needs them)
+actions/keystone-check/  composite Action (lockfile PR table; policy in .keystone.yml)
 config/                  policy.yml (UA, limits, disk budget), sources.yml, metadata.yml (catalog)
 contracts/               ODCS contracts (*.odcs.yaml), drift/gharchive.yml, avro/ (event topic schema)
 compose/                 docker-compose.yml (profiles), flink/ + spark/ Dockerfiles (pinned jars),
