@@ -246,15 +246,18 @@ models:
         data_tests: [not_null]
       - name: prompt_version
         description: Version of the labelling prompt and checks.
+        data_tests: [not_null]
       - name: outcome
         description: labelled (both models agreed and the span was found) or unlabelled.
         data_tests:
+          - not_null
           - accepted_values:
               arguments:
                 values: [labelled, unlabelled]
       - name: reason
         description: agreed, unclear, unparseable, span_not_found or disagreement.
         data_tests:
+          - not_null
           - accepted_values:
               arguments:
                 values: [agreed, unclear, unparseable, span_not_found, disagreement]
@@ -292,6 +295,7 @@ models:
         description: OSV modified time of the record labelled (UTC).
       - name: labelled_at
         description: When the decision was recorded (UTC).
+        data_tests: [not_null]
       - name: source_file
         description: URL of the OSV record (or zip member) read.
       - name: source_sha256

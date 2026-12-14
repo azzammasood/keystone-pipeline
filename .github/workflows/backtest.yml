@@ -73,9 +73,17 @@ jobs:
           uv run keystone score backtest --rollup data/backtest --warehouse data/backtest-inputs/score-inputs.duckdb \
             --out data/score/backtest.json --report data/score/backtest.md
           cat data/score/backtest.md >> "$GITHUB_STEP_SUMMARY"
+          # v2 (ADR-096): every labelled repo-level incident in the score-inputs asset; v1 above
+          # is unchanged. Without labels the report says nothing is scored.
+          uv run keystone score backtest --version v2 --rollup data/backtest \
+            --warehouse data/backtest-inputs/score-inputs.duckdb \
+            --out data/score/backtest-v2.json --report data/score/backtest-v2.md
+          cat data/score/backtest-v2.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backtest-report
           path: |
             data/score/backtest.json
             data/score/backtest.md
+            data/score/backtest-v2.json
+            data/score/backtest-v2.md

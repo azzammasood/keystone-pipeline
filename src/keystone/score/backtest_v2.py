@@ -6,13 +6,20 @@ advisories that the labeller classified as account takeover, maintainer handover
 or malicious release (two models agreeing, evidence found by code). The package, its mapped
 repositories and the date come from OSV and the mapping, never from the model.
 
-- Cut: the first instant of the month the advisory was published (UTC), as in v1, so nothing
-  from the disclosure month is read. Incidents whose cut is before the rollup's first month are
-  counted as before the data and not scored.
-- Each cut is scored once for all its incidents, with v1's rules: the coverage gate, the active
-  reference set, the 90th-percentile flag and the runtime leakage check (every row at or after
-  the cut removed must give identical signals).
-- Per class: the share flagged, a 95% Wilson interval, the chance rate (10%) and the
+- Incidents, not records: one incident often has several OSV records (a GHSA and a later
+  `MAL-*` import, or one record per affected version range). Labelled advisories of the same
+  class that share a mapped repository are one incident, and its cut comes from the earliest
+  of them, so a record published long after the event does not move the cut past it.
+  Withdrawn advisories are left out.
+- Cut: the first instant of that earliest publication month (UTC), as in v1, so nothing from
+  the disclosure month is read. With no rollup data every incident is pending; incidents whose
+  cut is before the rollup's first month are counted as before the data and not scored.
+- Each cut is scored once with v1's rules: the coverage gate, the 90th-percentile flag and the
+  runtime leakage check (every row at or after the cut removed must give identical signals).
+  Each incident is ranked within the active repositories plus its own repositories, as in v1.
+- Chance: an incident with k scored repositories is flagged by chance with probability
+  1 - 0.9^k (any of them in the top 10%), so the tail is an exact Poisson-binomial one.
+- Per class: the share flagged, a 95% Wilson interval, the expected flags by chance and the
   probability of at least as many flags by chance.
 
 Wording: signals, not predictions; a miss is reported as a miss.
@@ -37,10 +44,14 @@ Z95 = 1.959964
 
 @dataclass(frozen=True)
 class LabelledIncident:
-    vuln_id: str
+    vuln_ids: tuple[str, ...]  # earliest first
     incident_class: str
-    published_at: datetime
+    published_at: datetime  # earliest publication among its records
     repo_ids: tuple[int, ...]
+
+    @property
+    def vuln_id(self) -> str:
+        return self.vuln_ids[0]
 
     @property
     def cut(self) -> datetime:
@@ -53,8 +64,9 @@ def has_labels(inp: Inputs) -> bool:
     return "marts.fct_incident_label" in signals._tables(inp.con, "w")
 
 
-def load(inp: Inputs) -> list[LabelledIncident]:
-    """Repository-level labelled incidents with at least one mapped repository."""
+def advisories(inp: Inputs) -> list[tuple[str, str, datetime, tuple[int, ...]]]:
+    """(vuln_id, class, published, mapped repositories) of every repository-level labelled
+    advisory that is not withdrawn and maps to at least one repository."""
     if not has_labels(inp):
         return []
     rows = inp.con.execute(
@@ -64,12 +76,46 @@ def load(inp: Inputs) -> list[LabelledIncident]:
         "JOIN w.marts.fct_vuln AS v USING (vuln_id) "
         "JOIN mapped AS m USING (package_key) "
         "WHERE l.is_repo_level AND v.published_at IS NOT NULL "
-        "GROUP BY l.vuln_id ORDER BY l.vuln_id"
+        "GROUP BY l.vuln_id HAVING BOOL_AND(v.withdrawn_at IS NULL) ORDER BY l.vuln_id"
     ).fetchall()
-    return [
-        LabelledIncident(str(r[0]), str(r[1]), r[2].astimezone(UTC), tuple(int(x) for x in r[3]))
-        for r in rows
-    ]
+    return [(str(r[0]), str(r[1]), r[2].astimezone(UTC), tuple(int(x) for x in r[3])) for r in rows]
+
+
+def group(rows: list[tuple[str, str, datetime, tuple[int, ...]]]) -> list[LabelledIncident]:
+    """Advisories of one class sharing a repository (transitively) are one incident."""
+    parent = list(range(len(rows)))
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    seen: dict[tuple[str, int], int] = {}
+    for i, (_, cls, _, repos) in enumerate(rows):
+        for rid in repos:
+            j = seen.setdefault((cls, rid), i)
+            parent[root(i)] = root(j)
+    members: dict[int, list[int]] = defaultdict(list)
+    for i in range(len(rows)):
+        members[root(i)].append(i)
+    out = []
+    for idx in members.values():
+        part = sorted((rows[i] for i in idx), key=lambda r: (r[2], r[0]))
+        out.append(
+            LabelledIncident(
+                tuple(r[0] for r in part),
+                part[0][1],
+                part[0][2],
+                tuple(sorted({x for r in part for x in r[3]})),
+            )
+        )
+    return sorted(out, key=lambda i: (i.published_at, i.vuln_id))
+
+
+def load(inp: Inputs) -> list[LabelledIncident]:
+    """Repository-level labelled incidents (see the module docstring)."""
+    return group(advisories(inp))
 
 
 def data_start(inp: Inputs) -> datetime | None:
@@ -87,8 +133,21 @@ def wilson(hits: int, n: int, z: float = Z95) -> tuple[float, float] | None:
     return round(max(0.0, mid - half), 4), round(min(1.0, mid + half), 4)
 
 
-def _tail(hits: int, n: int, p: float) -> float:
-    return sum(math.comb(n, k) * p**k * (1 - p) ** (n - k) for k in range(hits, n + 1))
+def chance_of_flag(k: int) -> float:
+    """Probability that at least one of k repositories is in the top share by chance."""
+    return 1 - (v1.FLAG_PERCENTILE / 100) ** k
+
+
+def tail(hits: int, probs: list[float]) -> float:
+    """P(at least `hits` successes) of independent trials with `probs` (Poisson-binomial)."""
+    dist = [1.0]
+    for p in probs:
+        nxt = [0.0] * (len(dist) + 1)
+        for k, q in enumerate(dist):
+            nxt[k] += q * (1 - p)
+            nxt[k + 1] += q * p
+        dist = nxt
+    return min(1.0, sum(dist[hits:]))
 
 
 def score_cut(
@@ -102,10 +161,18 @@ def score_cut(
         return [{**_head(i), **base, "outcome": status, "repos": []} for i in incs]
     found = sorted({r for i in incs for r in i.repo_ids})
     sig = signals.compute(inp, w, min_human_events=v1.ACTIVE_EVENTS, keep=found)
-    pop = list(v1._reference(sig, rules, found).values())
+    # Active repositories only, then each incident adds its own (v1's reference per incident).
+    active = {r: s for r, s in sig.items() if s.get("human_events", 0) >= v1.ACTIVE_EVENTS}
+    active_ref = v1._reference(active, rules)
     leak = "pass" if v1.leakage_check(inp, w, found) else "FAIL"
     out = []
     for i in incs:
+        own: dict[int, dict[str, Any]] = {r: sig[r] for r in i.repo_ids if r in sig}
+        ref: dict[int, float] = {
+            **active_ref,
+            **v1._reference(own, rules, i.repo_ids),
+        }
+        pop = list(ref.values())
         repos = []
         for rid in i.repo_ids:
             if rid not in sig:
@@ -132,6 +199,9 @@ def score_cut(
                 **base,
                 "outcome": outcome,
                 "reference_size": len(pop),
+                "chance_of_flag": round(
+                    chance_of_flag(sum(r.get("percentile") is not None for r in repos)), 4
+                ),
                 "leakage_check": leak,
                 "repos": repos,
             }
@@ -142,6 +212,8 @@ def score_cut(
 def _head(i: LabelledIncident) -> dict[str, Any]:
     return {
         "vuln_id": i.vuln_id,
+        "vuln_ids": list(i.vuln_ids),
+        "cut_basis": "earliest publication among the incident's labelled records",
         "incident_class": i.incident_class,
         "published_at": i.published_at.isoformat(),
         "source": f"https://osv.dev/vulnerability/{i.vuln_id}",
@@ -150,7 +222,7 @@ def _head(i: LabelledIncident) -> dict[str, Any]:
 
 def evaluation(results: list[dict[str, Any]]) -> dict[str, Any]:
     chance = 1 - v1.FLAG_PERCENTILE / 100
-    out: dict[str, Any] = {"chance_flag_rate": round(chance, 4), "per_class": {}}
+    out: dict[str, Any] = {"chance_flag_rate_per_repo": round(chance, 4), "per_class": {}}
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for r in results:
         groups[r["incident_class"]].append(r)
@@ -159,13 +231,15 @@ def evaluation(results: list[dict[str, Any]]) -> dict[str, Any]:
         rs = groups.get(cls, [])
         scored = [r for r in rs if r["outcome"] in ("flagged", "miss")]
         n, hits = len(scored), sum(r["outcome"] == "flagged" for r in scored)
+        probs = [r["chance_of_flag"] for r in scored]
         out["per_class"][cls] = {
             "incidents": len(rs),
             "scored": n,
             "flagged": hits,
             "hit_rate": round(hits / n, 4) if n else None,
             "interval_95": wilson(hits, n),
-            "p_at_least_as_many_flags_by_chance": round(_tail(hits, n, chance), 4) if n else None,
+            "expected_flags_by_chance": round(sum(probs), 4) if n else None,
+            "p_at_least_as_many_flags_by_chance": round(tail(hits, probs), 4) if n else None,
             "not_scored": dict(
                 sorted(
                     {
@@ -182,14 +256,22 @@ def run(
     inp: Inputs, incidents: list[LabelledIncident], rules: model.Rules = model.RULES
 ) -> dict[str, Any]:
     start = data_start(inp)
-    before = [i for i in incidents if start is None or i.cut < start]
-    by_cut: dict[datetime, list[LabelledIncident]] = defaultdict(list)
-    for i in incidents:
-        if start is not None and i.cut >= start:
-            by_cut[i.cut].append(i)
     results: list[dict[str, Any]] = []
-    for cut in sorted(by_cut):
-        results.extend(score_cut(inp, cut, by_cut[cut], rules))
+    if start is None:  # no rollup rows at all: every incident waits for data
+        before: list[LabelledIncident] = []
+        results = [
+            {**_head(i), "cut": i.cut.isoformat(), "hour_coverage": 0.0,
+             "outcome": "pending data", "repos": []}
+            for i in incidents
+        ]  # fmt: skip
+    else:
+        before = [i for i in incidents if i.cut < start]
+        by_cut: dict[datetime, list[LabelledIncident]] = defaultdict(list)
+        for i in incidents:
+            if i.cut >= start:
+                by_cut[i.cut].append(i)
+        for cut in sorted(by_cut):
+            results.extend(score_cut(inp, cut, by_cut[cut], rules))
     return {
         "backtest_version": VERSION,
         "score_version": model.SCORE_VERSION,
@@ -235,18 +317,23 @@ def report_md(res: dict[str, Any]) -> str:
         f"{'yes' if res['labels_available'] else 'no'}.",
         "",
         f"A repository is flagged at a cut when its fragility is at or above the "
-        f"{res['rules']['flag_percentile']:.0f}th percentile of active repositories; chance "
-        f"rate {res['evaluation']['chance_flag_rate']:.0%}.",
+        f"{res['rules']['flag_percentile']:.0f}th percentile of active repositories; by chance "
+        f"each repository is flagged with probability "
+        f"{res['evaluation']['chance_flag_rate_per_repo']:.0%}, an incident with k repositories "
+        "with 1 - 0.9^k. Records of one class that share a repository are one incident, cut at "
+        "the earliest of them.",
         "",
-        "| Class | Incidents | Scored | Flagged | Hit rate | 95% interval | P(chance >= flags) |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| Class | Incidents | Scored | Flagged | Hit rate | 95% interval | Expected by chance "
+        "| P(chance >= flags) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for cls, s in res["evaluation"]["per_class"].items():
         hr = "n/a" if s["hit_rate"] is None else f"{s['hit_rate']:.2f}"
-        pt = s["p_at_least_as_many_flags_by_chance"]
+        pt, ex = s["p_at_least_as_many_flags_by_chance"], s["expected_flags_by_chance"]
         lines.append(
             f"| {cls} | {s['incidents']} | {s['scored']} | {s['flagged']} | {hr} | "
-            f"{_iv(s['interval_95'])} | {'n/a' if pt is None else f'{pt:.2f}'} |"
+            f"{_iv(s['interval_95'])} | {'n/a' if ex is None else f'{ex:.2f}'} | "
+            f"{'n/a' if pt is None else f'{pt:.2f}'} |"
         )
     if res["incidents"]:
         lines += ["", "| Advisory | Class | Cut | Outcome | Hours covered | Leakage check |"]

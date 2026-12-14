@@ -58,7 +58,7 @@ features:
     enabled: true
     tokens_per_day: 40000
     requests_per_run: 30
-  incident_label:  # F2 Incident Atlas (ADR-096): two answers per advisory, about 1.5K tokens each
-    enabled: true
-    tokens_per_day: 100000
-    requests_per_run: 120
+  incident_label:  # F2 Incident Atlas (ADR-096): two answers per advisory, about 1.5K tokens
+    enabled: true   # each (estimate; to be measured from the ledger after the first live run)
+    tokens_per_day: 40000
+    requests_per_run: 60

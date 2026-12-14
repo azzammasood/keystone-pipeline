@@ -15,7 +15,6 @@
 
 import asyncio
 import hashlib
-import json
 import zipfile
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
@@ -26,6 +25,7 @@ from typing import Any, Literal
 import duckdb
 import pyarrow.parquet as pq
 
+from keystone import jsonio
 from keystone.atlas import label as lb
 from keystone.llm.chain import Chain, Completion, Exhausted, OverBudget
 from keystone.llm.prompt import data_block
@@ -88,6 +88,20 @@ def decided(root: Path) -> set[tuple[str, str, datetime]]:
     }
 
 
+class UnusableRecord(ValueError):
+    """An OSV record without a readable modified time or text: skipped before any request."""
+
+
+class NoSecondModel(RuntimeError):
+    """The chain has no model of another family to answer independently."""
+
+
+def family(model: str) -> str:
+    """The model's vendor (`openai/gpt-oss-20b` -> `openai`): two answers from one vendor's
+    models are not treated as independent."""
+    return model.removesuffix(":free").split("/", 1)[0].lower()
+
+
 @dataclass(frozen=True)
 class Candidate:
     vuln_id: str
@@ -142,7 +156,7 @@ class Record:
 
 def _record(vuln_id: str, raw: bytes, source: str, at: datetime) -> Record | None:
     try:
-        data = json.loads(raw)
+        data = jsonio.loads(raw)  # third-party input: strict (ADR-102)
     except ValueError:
         return None
     if not isinstance(data, dict) or data.get("id") != vuln_id:
@@ -203,9 +217,12 @@ class Labeller:
     clock: Callable[[], datetime] = field(default_factory=lambda: lambda: datetime.now(UTC))
 
     def _second(self, first_model: str) -> Chain:
-        """The same chain without `first_model`, sharing budgets, pacing and checked prices."""
+        """The same chain without `first_model`'s family (its vendor), sharing budgets, pacing
+        and checked prices, so the second answer is independent of the first."""
         c = self.chain
-        rest = [link for link in c.cfg.chain if link.model != first_model]
+        rest = [link for link in c.cfg.chain if family(link.model) != family(first_model)]
+        if not rest:
+            raise NoSecondModel(f"no model of another family than {first_model} in the chain")
         other = Chain(
             c.feature,
             c.root,
@@ -235,14 +252,19 @@ class Labeller:
         return first, second
 
     def label(self, rec: Record) -> IncidentLabelRow:
+        try:  # checked before any request: a record without it is skipped, not paid for
+            modified = parse_ts(rec.data.get("modified"))
+        except ValueError:
+            modified = None
+        if modified is None:
+            raise UnusableRecord(f"{rec.vuln_id}: record has no readable modified time")
         text = lb.advisory_text(rec.data)
+        if not text:
+            raise UnusableRecord(f"{rec.vuln_id}: record has no summary or details")
         first, second = self.ask(rec.vuln_id, text)
         d = lb.decide(
             lb.check(first.text, text, first.model), lb.check(second.text, text, second.model)
         )
-        modified = parse_ts(rec.data.get("modified"))
-        if modified is None:
-            raise ValueError(f"{rec.vuln_id}: record has no modified time")
         span = d.span
         return IncidentLabelRow(
             source_file=rec.source_file,
@@ -288,7 +310,10 @@ def label_records(
         except Exhausted as exc:
             res.stopped = f"no model answered: {exc}" if exc.configured else "no key set"
             break
-        except ValueError:
+        except NoSecondModel as exc:
+            res.stopped = str(exc)
+            break
+        except UnusableRecord:
             res.skipped_no_record.append(rec.vuln_id)
     if res.rows:
         res.dest = labels_dir(root) / f"labels-{stamp}.parquet"
@@ -297,9 +322,15 @@ def label_records(
 
 
 def pending(cands: Sequence[Candidate], done: set[tuple[str, str, datetime]]) -> list[Candidate]:
-    """Candidates without a decision under this prompt version and OSV modified time."""
+    """Candidates without a decision under this prompt version on a record at least as new as
+    the warehouse's (the bucket can be ahead of the warehouse: that decision still counts)."""
+    latest: dict[str, datetime] = {}
+    for vid, version, modified in done:
+        if version == lb.PROMPT_VERSION and (vid not in latest or modified > latest[vid]):
+            latest[vid] = modified
     return [
         c
         for c in cands
-        if c.modified_at is None or (c.vuln_id, lb.PROMPT_VERSION, c.modified_at) not in done
+        if c.vuln_id not in latest
+        or (c.modified_at is not None and c.modified_at > latest[c.vuln_id])
     ]

@@ -95,14 +95,17 @@ def find_span(text: str, evidence: str) -> tuple[int, int] | None:
     """Offsets of `evidence` in `text`: exact, or with runs of whitespace allowed to differ.
     None when it does not occur or is outside the allowed length."""
     quote = evidence.strip()
-    if not MIN_SPAN <= len(quote) <= MAX_SPAN:
+    if not quote:
         return None
     at = text.find(quote)
     if at >= 0:
-        return at, at + len(quote)
-    words = quote.split()
-    match = re.search(r"\s+".join(re.escape(w) for w in words), text)
-    return (match.start(), match.end()) if match else None
+        span = (at, at + len(quote))
+    else:
+        match = re.search(r"\s+".join(re.escape(w) for w in quote.split()), text)
+        if match is None:
+            return None
+        span = (match.start(), match.end())
+    return span if MIN_SPAN <= span[1] - span[0] <= MAX_SPAN else None
 
 
 Reason = Literal[
@@ -111,6 +114,7 @@ Reason = Literal[
     "unparseable",
     "span_not_found",
     "disagreement",
+    "passed",  # one vote passed its checks; `agreed` is only for a decision
 ]
 
 
@@ -141,7 +145,7 @@ def check(answer: str, text: str, model: str) -> Vote:
     span = find_span(text, evidence)
     if span is None:
         return Vote(model, cls, None, None, "span_not_found")
-    return Vote(model, cls, cls, span, "agreed")
+    return Vote(model, cls, cls, span, "passed")
 
 
 @dataclass(frozen=True)

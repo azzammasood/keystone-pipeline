@@ -543,3 +543,127 @@ def test_data_cache_roundtrip_and_tamper(tmp_path: Path) -> None:
     (tmp_path / "data-cache" / "data.tar.gz.enc.hmac").unlink()
     untagged = sh("unpack", check=False)
     assert untagged.returncode != 0 and "no integrity tag" in untagged.stderr
+
+
+def _labels(wh: Path) -> None:
+    """Incident Atlas labels (ADR-096): two scoreable incidents at the 2022-01 cut; a takeover
+    from 2019 whose second record was published in 2022 (one incident, cut 2019, before the
+    data); and an ordinary vulnerability (not repository-level)."""
+    con = duckdb.connect(str(wh))
+    con.execute("SET TimeZone = 'UTC'")
+    con.executemany(
+        "INSERT INTO marts.fct_vuln VALUES (?, ?, ?, NULL, NULL, false)",
+        [
+            ("GHSA-x", "npm/p1", "2022-01-10"),
+            ("GHSA-y", "npm/p2", "2022-01-20"),
+            ("GHSA-z", "npm/p1", "2019-05-01"),
+            ("MAL-late", "npm/p1", "2022-01-15"),  # a late record of the 2019 incident
+            ("GHSA-o", "npm/p2", "2022-01-05"),
+        ],
+    )
+    con.execute(
+        "CREATE TABLE marts.fct_incident_label AS SELECT * FROM (VALUES "
+        "('GHSA-x', 'malicious_release', true, 'incident_label.v1'), "
+        "('MAL-late', 'account_takeover', true, 'incident_label.v1'), "
+        "('GHSA-y', 'protestware', true, 'incident_label.v1'), "
+        "('GHSA-z', 'account_takeover', true, 'incident_label.v1'), "
+        "('GHSA-o', 'ordinary_vulnerability', false, 'incident_label.v1')) "
+        "t(vuln_id, incident_class, is_repo_level, prompt_version)"
+    )
+    con.close()
+
+
+def test_backtest_v2_scores_labelled_incidents_per_class(
+    data: dict[str, Path], tmp_path: Path
+) -> None:
+    from keystone.score import backtest_v2 as bt2
+
+    _labels(data["clean_wh"])
+    inp = signals.open_inputs(data["clean"], data["clean_wh"])
+    try:
+        incs = bt2.load(inp)
+        res = bt2.run(inp, incs)
+    finally:
+        inp.close()
+    # ordinary left out; the late MAL record joins the 2019 incident instead of a 2022 cut
+    assert [i.vuln_ids for i in incs] == [("GHSA-z", "MAL-late"), ("GHSA-x",), ("GHSA-y",)]
+    assert incs[0].cut == datetime(2019, 5, 1, tzinfo=UTC)
+    assert res["before_data_start"] == 1 and res["data_start"].startswith("2021-01-01")
+    by = {i["vuln_id"]: i for i in res["incidents"]}
+    assert by["GHSA-x"]["outcome"] == "flagged" and by["GHSA-y"]["outcome"] == "miss"
+    assert {i["leakage_check"] for i in res["incidents"]} == {"pass"}
+    pc = res["evaluation"]["per_class"]
+    assert (pc["malicious_release"]["scored"], pc["malicious_release"]["flagged"]) == (1, 1)
+    assert pc["account_takeover"]["incidents"] == 0  # before the data: not scored, not counted
+    assert by["GHSA-x"]["chance_of_flag"] == 0.1  # one scored repository
+    assert pc["all"]["expected_flags_by_chance"] == 0.2
+    assert pc["all"]["p_at_least_as_many_flags_by_chance"] == 0.19  # 1 - 0.9^2
+    assert (pc["protestware"]["scored"], pc["protestware"]["flagged"]) == (1, 0)
+    assert pc["all"]["hit_rate"] == 0.5 and pc["maintainer_handover"]["hit_rate"] is None
+    lo, hi = pc["all"]["interval_95"]
+    assert 0 < lo < 0.5 < hi < 1
+    md = bt2.report_md(res)
+    assert "GHSA-x" in md and "v1 (`backtest.md`) is unchanged" in md
+
+
+def test_backtest_v2_without_labels_reports_nothing_scored(data: dict[str, Path]) -> None:
+    from keystone.score import backtest_v2 as bt2
+
+    inp = signals.open_inputs(data["clean"], data["clean_wh"])
+    try:
+        res = bt2.run(inp, bt2.load(inp))
+    finally:
+        inp.close()
+    assert not res["labels_available"] and res["incidents"] == []
+    assert "nothing is scored" in bt2.report_md(res)
+
+
+def test_poisson_binomial_tail_and_grouping() -> None:
+    from keystone.score import backtest_v2 as bt2
+
+    assert bt2.tail(0, [0.1, 0.5]) == 1.0
+    assert abs(bt2.tail(2, [0.1, 0.5]) - 0.05) < 1e-12
+    assert abs(bt2.chance_of_flag(3) - 0.271) < 1e-12
+    t = datetime(2022, 3, 9, tzinfo=UTC)
+    rows = [
+        ("A", "protestware", t, (1, 2)),
+        ("B", "protestware", t.replace(year=2021), (2, 3)),  # shares repo 2 with A
+        ("C", "account_takeover", t, (1,)),  # other class: its own incident
+        ("D", "protestware", t, (9,)),
+    ]
+    got = {i.vuln_ids: (i.repo_ids, i.cut.year) for i in bt2.group(rows)}
+    assert got == {("B", "A"): ((1, 2, 3), 2021), ("C",): ((1,), 2022), ("D",): ((9,), 2022)}
+
+
+def test_wilson_interval() -> None:
+    from keystone.score import backtest_v2 as bt2
+
+    assert bt2.wilson(0, 0) is None
+    lo, hi = bt2.wilson(0, 10) or (1.0, 0.0)
+    assert lo == 0.0 and 0.27 < hi < 0.28  # known value 0.2775
+    lo, hi = bt2.wilson(5, 10) or (0.0, 0.0)
+    assert abs(lo - 0.2366) < 1e-3 and abs(hi - 0.7634) < 1e-3
+
+
+def test_cli_backtest_v2_writes_its_own_report(data: dict[str, Path], tmp_path: Path) -> None:
+    _labels(data["clean_wh"])
+    out, md = tmp_path / "v2.json", tmp_path / "v2.md"
+    res = CliRunner().invoke(
+        app,
+        [
+            "score", "backtest", "--version", "v2", "--rollup", str(data["clean"]),
+            "--warehouse", str(data["clean_wh"]), "--out", str(out), "--report", str(md),
+        ],
+    )  # fmt: skip
+    assert res.exit_code == 0, res.output
+    assert out.exists() and md.read_text("utf-8").startswith("# Backtest v2 report")
+    bad = CliRunner().invoke(app, ["score", "backtest", "--version", "v3"])
+    assert bad.exit_code != 0
+
+
+def test_score_inputs_carry_incident_labels_when_present(
+    data: dict[str, Path], tmp_path: Path
+) -> None:
+    _labels(data["clean_wh"])
+    counts = signals.export_inputs(data["clean_wh"], tmp_path / "si.duckdb")
+    assert counts["marts.fct_incident_label"] == 5
