@@ -308,6 +308,13 @@ Newest first. Each entry: context, options, choice, why, date. Scope changes are
   query timeout and loose narration wording were fixed and tested; narration also rejects
   judgement words and capitalised words outside the blanks (possible names). Questions are
   capped at 500 characters.
+- **F7 suite** (added after F7 merged): `evals/ask/suite.yml` runs the same golden set
+  through `keystone eval run --suite ask` (scorer `keystone.ask.suite`), so the daily and
+  weekly schedule and the health score cover it. The planner is asked through the runner's
+  `Llm` (cache, call rows, all-429 items `skipped`); narration and the Prompt Guard model are
+  not asked, since neither changes the outcome or the rows scored. Rows compare as sorted
+  value tuples on both sides, as in `ask-eval`. Floor 0.8: about half the items are decided
+  by code; offline with recorded plans every phrasing passes.
 - **Not done here:** caching plans, struct-field access on the radar, a live-chain score
   (needs `GROQ_API_KEY`; F7 schedules it).
 

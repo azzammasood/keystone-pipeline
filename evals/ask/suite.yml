@@ -1,0 +1,6 @@
+# Ask the radar (F3, ADR-097) as an F7 suite (ADR-101): golden.yml through keystone.ask.engine
+# over the fixture pack (evals/ask/fixture/), the planner asked through the eval chain. About
+# half the items are decided by code (router and guards), so the floor sits well above that.
+scorer: keystone.ask.suite:scorer
+floor: 0.8
+description: Text-to-SQL over the query pack with Keystone's router and guards; rows compared, not SQL.
