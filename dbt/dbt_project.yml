@@ -53,6 +53,8 @@ models:
       stg_registry__packages: {+meta: {domain: packages, freshness_sla_hours: 192}}
       stg_registry__repo_names: {+meta: {domain: packages, freshness_sla_hours: 192}}
       stg_resolve__llm_choices: {+meta: {domain: packages, freshness_sla_hours: 8760}}
+      stg_llm__calls: {+meta: {domain: operations, freshness_sla_hours: 48}}
+      stg_llm__eval_items: {+meta: {domain: operations, freshness_sla_hours: 192}}
     intermediate:
       +schema: intermediate
       +materialized: table
@@ -70,6 +72,8 @@ models:
       bridge_package_repo: {+meta: {domain: packages, freshness_sla_hours: 48}}
       fct_vuln: {+meta: {domain: vulnerabilities, freshness_sla_hours: 48}}
       map_package_repo: {+meta: {domain: packages, freshness_sla_hours: 48}}
+      fct_llm_call: {+meta: {domain: operations, freshness_sla_hours: 48}}  # ADR-101
+      fct_llm_eval_item: {+meta: {domain: operations, freshness_sla_hours: 192}}
     metrics:
       +schema: metrics
       +materialized: table
