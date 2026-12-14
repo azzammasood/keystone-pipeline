@@ -1497,6 +1497,10 @@ from keystone.llm.cli import llm_app  # noqa: E402
 
 app.add_typer(llm_app, name="llm")  # shared language-model chain (keystone/llm, ADR-094)
 
+from keystone.gate.cli import mcp_app  # noqa: E402
+
+app.add_typer(mcp_app, name="mcp")  # dependency gate: MCP server and keystone-check (ADR-095)
+
 from keystone.ask.cli import register as register_ask  # noqa: E402
 
 register_ask(app)  # ask the radar: ask, ask-check, ask-eval (keystone/ask, ADR-097)

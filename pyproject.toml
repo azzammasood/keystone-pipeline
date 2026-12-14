@@ -9,6 +9,7 @@ dependencies = [
     "duckdb>=1.5.6",
     "httpx>=0.28",
     "jsonschema>=4.26",
+    "mcp>=1.20",
     "openlineage-python>=1.54",
     "opentelemetry-exporter-otlp-proto-http>=1.45",
     "opentelemetry-sdk>=1.45",
@@ -87,6 +88,7 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "PTH"]
 "src/keystone/narrate/cli.py" = ["B008"]
 "src/keystone/llm/cli.py" = ["B008"]
 "src/keystone/cloud/cli.py" = ["B008"]
+"src/keystone/gate/cli.py" = ["B008"]
 "src/keystone/ask/cli.py" = ["B008"]
 
 [tool.mypy]
