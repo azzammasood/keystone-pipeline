@@ -67,11 +67,15 @@ def test_pnpm_v5_and_v6_keys() -> None:
     assert [(d.name, d.version) for d in lockfiles.parse(v6)] == [("@scope/a", "1.0.0")]
 
 
-def test_gosum_keeps_every_listed_version() -> None:
-    assert _deps("go.sum") == {
-        ("Go", "github.com/keystone-fixture/steady", "v1.2.0"),
-        ("Go", "golang.org/x/text", "v0.3.0"),
-    }
+def test_gosum_skips_go_mod_only_lines() -> None:
+    # golang.org/x/text has only a /go.mod hash: its graph was read, its code not used
+    assert _deps("go.sum") == {("Go", "github.com/keystone-fixture/steady", "v1.2.0")}
+
+
+def test_requirements_edge_cases() -> None:
+    text = "\ufeffa==1.0\t# tab comment\nb==1.*\nc===2.0\n"
+    got = {(d.name, d.version) for d in lockfiles.parse(text, "requirements")}
+    assert got == {("a", "1.0"), ("b", None), ("c", "2.0")}
 
 
 @pytest.mark.parametrize(
@@ -128,6 +132,8 @@ def test_parse_package_forms() -> None:
     assert parse_package("pkg:npm/%40keystone-fixture/mid@3.1.0") == "npm/@keystone-fixture/mid"
     assert parse_package("pkg:golang/github.com/x/y@v1") == "Go/github.com/x/y"
     assert parse_package("NPM:left-pad") == "npm/left-pad"
+    assert parse_package("npm:@scope/pkg") == "npm/@scope/pkg"
+    assert parse_package("golang/github.com/x/y") == "Go/github.com/x/y"
     with pytest.raises(ValueError):
         parse_package("left-pad")
 
@@ -194,7 +200,7 @@ def test_policy_findings_and_modes(pack: Pack) -> None:
     by_key = {r["package_key"]: r for r in res.rows}
     assert by_key["PyPI/keystone-fixture-thin"]["findings"] == [
         "fragility at the 100th percentile (policy: >= 90)",
-        "1 open critical advisory",
+        "1 critical advisory with no fix listed",
     ]
     assert by_key["PyPI/keystone-fixture-steady"]["findings"] == []
     assert by_key["PyPI/keystone-fixture-unknown"]["in_pack"] is False
@@ -204,6 +210,8 @@ def test_policy_findings_and_modes(pack: Pack) -> None:
     assert check.run(pairs, pack, check.Policy(mode="fail")).exit_code == 1
     with pytest.raises(ValueError):
         check.Policy.model_validate({"warn": {"fragility_percentle": 80}})  # typo refused
+    with pytest.raises(ValueError):
+        check.Policy.model_validate({"ignore": ["no-ecosystem"]})
 
 
 def test_markdown_table_escapes_and_says_signals(pack: Pack) -> None:
@@ -211,13 +219,14 @@ def test_markdown_table_escapes_and_says_signals(pack: Pack) -> None:
     res = check.run(pairs, pack, check.Policy())
     text = check.markdown(res)
     assert text.startswith(check.MARKER)
-    assert "| `npm/@keystone-fixture/mid` | added 3.1.0 |" in text
+    assert "| npm/\\@keystone-fixture/mid | added 3.1.0 |" in text
     assert "malicious-package report" in text
     assert "Signals, not predictions" in text
     assert "will be abandoned" not in text.replace("never that a project will be abandoned", "")
-    hostile = {"package_key": "x|y<script>", "change": "added", "new": [], "findings": []}
-    res.rows = [hostile]
-    assert "x\\|y&lt;script>" in check.markdown(res)
+    hostile = {"package_key": "x|y<script>", "change": "added", "new": ["@team [a](b)"]}
+    res.rows = [{**hostile, "findings": []}]
+    out = check.markdown(res)
+    assert "x\\|y\\<script\\>" in out and "\\@team \\[a\\]\\(b\\)" in out
 
 
 def test_cli_check_full_and_base(tmp_path: Path) -> None:
@@ -242,10 +251,7 @@ def test_cli_check_full_and_base(tmp_path: Path) -> None:
     )
     assert got.exit_code == 0, got.output
     doc = json.loads(js.read_text("utf-8"))
-    assert {r["package_key"] for r in doc["rows"]} == {
-        "Go/github.com/keystone-fixture/steady",
-        "Go/golang.org/x/text",
-    }
+    assert {r["package_key"] for r in doc["rows"]} == {"Go/github.com/keystone-fixture/steady"}
     assert "Pack as of 2025-11-28" in md.read_text("utf-8")
     # no pack at all: the changes are listed without signals, and the note says why
     got = runner.invoke(
@@ -254,3 +260,12 @@ def test_cli_check_full_and_base(tmp_path: Path) -> None:
     assert got.exit_code == 0 and "No query pack available" in got.output
     got = runner.invoke(app, ["mcp", "check", str(LOCKS / "uv.lock")])
     assert got.exit_code != 0  # neither --base nor --full
+    got = runner.invoke(app, ["mcp", "check", str(LOCKS / "uv.lock"), "--base", "no-such-ref"])
+    assert got.exit_code != 0  # a base that is not here is an error, never "all added"
+
+
+def test_check_against_a_git_base() -> None:
+    runner = CliRunner()
+    got = runner.invoke(app, ["mcp", "check", "uv.lock", "--base", "HEAD", "--pack", str(PACK)])
+    assert got.exit_code == 0, got.output
+    assert "0 added or changed dependencies in uv.lock" in got.output  # HEAD vs itself

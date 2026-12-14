@@ -44,11 +44,21 @@ def mcp_fetch_pack(
     )
 
 
+def _git(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8")
+
+
 def _git_show(ref: str, path: str) -> str:
-    done = subprocess.run(
-        ["git", "show", f"{ref}:{path}"], capture_output=True, text=True, encoding="utf-8"
-    )
-    return done.stdout if done.returncode == 0 else ""  # a lockfile new in this change
+    """The file at `ref`; "" only when the file did not exist there (new in this change). A
+    missing ref is an error: listing every dependency as added would be wrong."""
+    if _git("rev-parse", "--verify", f"{ref}^{{commit}}").returncode:
+        raise typer.BadParameter(f"base {ref!r} is not a commit here (fetch it first)")
+    if _git("cat-file", "-e", f"{ref}:{path}").returncode:
+        return ""
+    done = _git("show", f"{ref}:{path}")
+    if done.returncode:
+        raise typer.BadParameter(f"git show {ref}:{path} failed: {done.stderr.strip()}")
+    return done.stdout
 
 
 @mcp_app.command("check")
@@ -73,14 +83,15 @@ def mcp_check(
     pairs = []
     for f in lockfiles:
         old = "" if full or base is None else _git_show(base, f.as_posix())
-        pairs.append((f.as_posix(), old, f.read_text("utf-8")))
+        pairs.append((f.as_posix(), old, f.read_text("utf-8-sig")))
     opened = None
     note = pack_note
     if pack is not None:
         try:
             opened = Pack(pack)
         except PackError as exc:
-            note = f"No query pack available ({exc}); the table lists the changes without signals."
+            typer.echo(f"no usable pack: {exc}", err=True)
+            note = note or "No query pack available; the table lists the changes without signals."
     try:
         res = check.run(pairs, opened, pol)
     finally:

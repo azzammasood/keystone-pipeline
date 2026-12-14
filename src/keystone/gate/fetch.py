@@ -11,12 +11,12 @@ matches the manifest, so a failed fetch never leaves a mixed pack.
 
 import asyncio
 import hashlib
-import json
 import os
 import shutil
 from pathlib import Path
 from typing import Any
 
+from keystone import jsonio
 from keystone.fetch.client import FetchError, PoliteClient
 from keystone.policy import Policy, load_policy
 
@@ -77,6 +77,11 @@ async def fetch(
     client: PoliteClient | None = None,
 ) -> dict[str, Any]:
     """Fetch the pack into `out`; return a summary (as-of, tables, bytes, files reused)."""
+    out = out.resolve()  # `--out .` has a real name to stage beside
+    if out.exists() and (
+        not out.is_dir() or (any(out.iterdir()) and not (out / "querypack.json").exists())
+    ):
+        raise FetchError(f"{out} exists and is not a query pack: refusing to replace it")
     own = client is None
     c = client or PoliteClient(policy or load_policy())
     staging = out.with_name(out.name + ".staging")
@@ -92,12 +97,12 @@ async def fetch(
                 raise NoPack(f"{repo} has no release {tag}")
             if response.status_code != 200:
                 raise FetchError(f"release {tag}: HTTP {response.status_code}")
-            release = json.loads(await response.aread())
+            release = jsonio.loads(await response.aread())
         assets = {a["name"]: a["url"] for a in release.get("assets", [])}
         if MANIFEST_ASSET not in assets:
             raise NoPack(f"release {tag} of {repo} has no query pack yet ({MANIFEST_ASSET})")
         manifest_path = await _asset(c, assets[MANIFEST_ASSET], staging / "querypack.json", token)
-        manifest = json.loads(manifest_path.read_text("utf-8"))
+        manifest = jsonio.loads(manifest_path.read_bytes())
         if manifest.get("dataset") != "querypack":
             raise FetchError(f"{MANIFEST_ASSET} is not a query pack manifest")
         reused = 0

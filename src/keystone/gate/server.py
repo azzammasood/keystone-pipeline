@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import duckdb
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
@@ -133,12 +134,12 @@ def build(pack_dir: Path) -> MCPServer:
     def scan_lockfile(text: str, kind: str | None = None) -> dict[str, Any]:
         """Parse a lockfile locally (requirements, poetry, uv, npm, pnpm, gosum; sniffed when
         kind is omitted) and return one signal summary per dependency."""
-        deps = lockfiles.parse(text, kind)
-        keys = sorted({d.key for d in deps})
+        keys = sorted({d.key for d in _safe_parse(text, kind)})
+        rows = _safe(lambda: {"rows": [pack.summary(k) for k in keys]})["rows"]
         return {
             "kind": kind or lockfiles.sniff(text),
             "dependencies": len(keys),
-            **pack.envelope([pack.summary(k) for k in keys], *_gosum_note(kind, text)),
+            **pack.envelope(rows, *_gosum_note(kind, text)),
         }
 
     @server.tool(annotations=READ_ONLY)
@@ -146,13 +147,16 @@ def build(pack_dir: Path) -> MCPServer:
         """Compare two versions of one lockfile and return signals for the added or changed
         dependencies only (removed ones are not listed)."""
         k = kind or lockfiles.sniff(new)
-        changes = lockfiles.diff(
-            lockfiles.parse(old, k) if old.strip() else [], lockfiles.parse(new, k)
-        )
-        rows = [
-            {"change": c.change, "old": list(c.old), "new": list(c.new), **pack.summary(c.key)}
-            for c in changes
-        ]
+        changes = lockfiles.diff(_safe_parse(old, k) if old.strip() else [], _safe_parse(new, k))
+        rows = _safe(
+            lambda: {
+                "rows": [
+                    {"change": c.change, "old": list(c.old), "new": list(c.new)}
+                    | pack.summary(c.key)
+                    for c in changes
+                ]
+            }
+        )["rows"]
         return {"kind": k, **pack.envelope(rows, *_gosum_note(k, new))}
 
     @server.tool(annotations=READ_ONLY)
@@ -186,14 +190,23 @@ def _safe(call: Any) -> dict[str, Any]:
     """Bad input becomes a clean tool error with the reason, not a crash."""
     try:
         result: dict[str, Any] = call()
-    except (ValueError, lockfiles.LockfileError) as exc:
+    except (ValueError, duckdb.Error) as exc:  # LockfileError is a ValueError
         raise ToolError(str(exc)) from exc
     return result
 
 
+def _safe_parse(text: str, kind: str | None) -> list[lockfiles.Dep]:
+    try:
+        return lockfiles.parse(text, kind)
+    except lockfiles.LockfileError as exc:
+        raise ToolError(str(exc)) from exc
+
+
 def _gosum_note(kind: str | None, text: str) -> list[str]:
     if (kind or lockfiles.sniff(text)) == "gosum":
-        return ["go.sum lists every module version Go considered, not only the selected one."]
+        return [
+            "go.sum lists every module version whose code Go downloaded, not only the selected one."
+        ]
     return []
 
 

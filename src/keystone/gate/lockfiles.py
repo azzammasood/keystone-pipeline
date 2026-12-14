@@ -8,7 +8,6 @@ requirements line without `==` has no version, and the project's own entry in a 
 skipped. Text that does not parse raises `LockfileError` with the reason; nothing is guessed.
 """
 
-import json
 import re
 import tomllib
 from collections.abc import Iterable
@@ -16,6 +15,8 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 import yaml
+
+from keystone import jsonio
 
 Kind = Literal["requirements", "poetry", "uv", "npm", "pnpm", "gosum"]
 KINDS: tuple[Kind, ...] = ("requirements", "poetry", "uv", "npm", "pnpm", "gosum")
@@ -98,6 +99,7 @@ def sniff(text: str) -> Kind:
 
 def parse(text: str, kind: str | None = None) -> list[Dep]:
     """Sorted, de-duplicated dependencies of one lockfile."""
+    text = text.removeprefix("\ufeff")  # a byte-order mark is not part of the first line
     if len(text.encode("utf-8", errors="replace")) > MAX_TEXT:
         raise LockfileError(f"lockfile over {MAX_TEXT} bytes")
     k: Kind
@@ -116,7 +118,7 @@ def parse(text: str, kind: str | None = None) -> list[Dep]:
 def _requirements(text: str) -> Iterable[Dep]:
     joined = re.sub(r"\\\r?\n", " ", text)  # line continuations (hashes)
     for raw in joined.splitlines():
-        line = raw.split(" #", 1)[0].strip()
+        line = re.split(r"\s#", raw, maxsplit=1)[0].strip()
         if not line or line.startswith(("#", "-", "git+", "http:", "https:", "file:", ".", "/")):
             continue  # comments, options (-r, -e, --hash, --index-url), bare URLs and paths
         line = line.split(";", 1)[0].strip()  # environment markers
@@ -125,7 +127,8 @@ def _requirements(text: str) -> Iterable[Dep]:
             raise LockfileError(f"requirements line not understood: {raw.strip()[:80]!r}")
         rest = re.sub(r"\s--hash=\S+", "", " " + m.group(3)).strip()
         pin = _PINNED.match(rest)
-        yield Dep("PyPI", m.group(1), pin.group(1) if pin else None)
+        exact = pin.group(1) if pin and "*" not in pin.group(1) else None  # ==1.* is a range
+        yield Dep("PyPI", m.group(1), exact)
 
 
 def _toml_packages(text: str, what: str) -> list[dict[str, Any]]:
@@ -165,8 +168,8 @@ def _uv(text: str) -> Iterable[Dep]:
 
 def _npm(text: str) -> Iterable[Dep]:
     try:
-        doc = json.loads(text)
-    except json.JSONDecodeError as exc:
+        doc = jsonio.loads(text)
+    except jsonio.JSONDecodeError as exc:
         raise LockfileError(f"package-lock.json: not valid JSON ({exc})") from exc
     if not isinstance(doc, dict):
         raise LockfileError("package-lock.json: not a JSON object")
@@ -242,6 +245,8 @@ def _gosum(text: str) -> Iterable[Dep]:
         m = _GOSUM.match(line)
         if not m:
             raise LockfileError(f"go.sum line not understood: {line[:80]!r}")
+        if m.group(3):
+            continue  # a /go.mod hash: the module graph was read, the code is not used
         yield Dep("Go", m.group(1), m.group(2))
 
 

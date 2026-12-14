@@ -12,6 +12,7 @@ Repository and package level only: the pack holds nothing per person.
 import hashlib
 import json
 import re
+import threading
 from collections.abc import Sequence
 from datetime import date, datetime
 from pathlib import Path
@@ -35,6 +36,7 @@ RECENT_MONTHS = 6
 # OSV ecosystem names, matched case-insensitively ("pypi" -> "PyPI")
 ECOSYSTEMS = ["PyPI", "npm", "Go", "crates.io", "Maven", "NuGet", "RubyGems", "Packagist"]
 
+_ALIASES = {"golang": "Go", "cargo": "crates.io", "pip": "PyPI", "python": "PyPI"}
 _NORM_SQL = (
     "CASE WHEN ecosystem = 'PyPI' THEN 'PyPI/' || lower(regexp_replace(package_name, "
     "'[-_.]+', '-', 'g')) WHEN ecosystem = 'NuGet' THEN 'NuGet/' || lower(package_name) "
@@ -45,6 +47,9 @@ _KEY_NORM_SQL = (
     "substr(package_key, 6), '[-_.]+', '-', 'g')) WHEN split_part(package_key, '/', 1) = 'NuGet' "
     "THEN 'NuGet/' || lower(substr(package_key, 7)) ELSE package_key END"
 )
+
+
+_DERIVED = {"pkg", "bridge", "vuln", "radar_pct"}  # views this module adds
 
 
 class PackError(RuntimeError):
@@ -70,7 +75,8 @@ def _plain(value: Any) -> Any:
 
 
 def canonical(ecosystem: str, name: str) -> str:
-    eco = next((e for e in ECOSYSTEMS if e.lower() == ecosystem.strip().lower()), ecosystem)
+    e = _ALIASES.get(ecosystem.strip().lower(), ecosystem.strip())
+    eco = next((x for x in ECOSYSTEMS if x.lower() == e.lower()), e)
     return f"{eco}/{normalise(eco, name.strip())}"
 
 
@@ -87,10 +93,9 @@ def parse_package(package: str) -> str:
             typ.lower(), typ
         )
         return canonical(eco, rest.replace("%40", "@"))
-    for sep in ("/", ":"):
-        if sep in p:
-            eco, _, name = p.partition(sep)
-            return canonical(eco, name)
+    cut = min((i for i in (p.find("/"), p.find(":")) if i > 0), default=-1)
+    if cut > 0:  # whichever separator comes first: npm:@scope/pkg, PyPI/requests
+        return canonical(p[:cut], p[cut + 1 :])
     raise ValueError(f"package {package!r}: give it as ecosystem/name, e.g. PyPI/requests")
 
 
@@ -105,6 +110,7 @@ class Pack:
             raise PackError(f"{manifest} is not a query pack manifest")
         self.tables: dict[str, dict[str, Any]] = {r["table"]: r for r in self.manifest["rows"]}
         self.con = duckdb.connect()
+        self._lock = threading.Lock()
         self.con.execute("SET TimeZone = 'UTC'")
         for name, row in self.tables.items():
             path = root / Path(row["path"]).name
@@ -112,7 +118,7 @@ class Pack:
                 raise PackError(f"pack table {name} missing: {path}")
             if verify and (path.stat().st_size != row["bytes"] or _sha(path) != row["sha256"]):
                 raise PackError(f"pack table {name} does not match querypack.json (size or hash)")
-            if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
+            if not re.fullmatch(r"[a-z][a-z0-9_]*", name) or name in _DERIVED:
                 raise PackError(f"pack table name not allowed: {name!r}")
             literal = path.resolve().as_posix().replace("'", "''")
             self.con.execute(f"CREATE VIEW {name} AS SELECT * FROM read_parquet('{literal}')")
@@ -173,9 +179,11 @@ class Pack:
 
     # -- queries ----------------------------------------------------------------------------
     def _rows(self, sql: str, params: Sequence[Any] = ()) -> list[dict[str, Any]]:
-        cur = self.con.execute(sql, list(params))
-        cols = [d[0] for d in cur.description]
-        return [_plain(dict(zip(cols, r, strict=True))) for r in cur.fetchall()]
+        with self._lock:  # tools run in worker threads; one connection, one query at a time
+            cur = self.con.execute(sql, list(params))
+            cols = [d[0] for d in cur.description]
+            rows = cur.fetchall()
+        return [_plain(dict(zip(cols, r, strict=True))) for r in rows]
 
     def envelope(self, rows: Any, *extra: str) -> dict[str, Any]:
         return {
@@ -221,6 +229,10 @@ class Pack:
             "SELECT count(*) AS open_advisories, "
             "count(*) FILTER (WHERE upper(severity_label) = 'CRITICAL') AS critical, "
             "count(*) FILTER (WHERE upper(severity_label) = 'HIGH') AS high, "
+            "count(*) FILTER (WHERE upper(severity_label) = 'CRITICAL' "
+            "AND NOT coalesce(has_fixed, false)) AS critical_without_fix, "
+            "count(*) FILTER (WHERE upper(severity_label) = 'HIGH' "
+            "AND NOT coalesce(has_fixed, false)) AS high_without_fix, "
             "count(*) FILTER (WHERE is_malicious) AS malicious, "
             "count(*) FILTER (WHERE NOT coalesce(has_fixed, false)) AS without_fix "
             "FROM vuln WHERE norm_key = ? AND withdrawn_at IS NULL",
@@ -309,7 +321,8 @@ class Pack:
         return self.envelope(
             {"package_key": key, "open_advisories": rows},
             VERSIONS_NOTE,
-            "Open means not withdrawn in OSV; severity is the database's own label, if any.",
+            "Open means not withdrawn in OSV, not unfixed: has_fixed says whether a fix release "
+            "is named. Severity is the database's own label, if any.",
         )
 
     def summary(self, key: str) -> dict[str, Any]:

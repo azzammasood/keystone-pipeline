@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from keystone.gate import lockfiles
 from keystone.gate.pack import METHOD_URL, SIGNALS_NOTE, VERSIONS_NOTE, Pack, parse_package
@@ -38,6 +38,13 @@ class Policy(BaseModel):
     warn: Rules = Rules()
     ignore: list[str] = []
 
+    @field_validator("ignore")
+    @classmethod
+    def _keys(cls, value: list[str]) -> list[str]:
+        for p in value:
+            parse_package(p)  # ValueError -> a validation error naming the entry
+        return value
+
 
 def load_policy(path: Path | None) -> Policy:
     if path is None or not path.exists():
@@ -60,10 +67,10 @@ def findings(row: dict[str, Any], rules: Rules) -> list[str]:
     if rules.risk is not None and risk is not None and risk >= rules.risk:
         out.append(f"risk {risk:g} (policy: >= {rules.risk:g})")
     wanted = {s.upper() for s in rules.open_severities}
-    for sev in ("CRITICAL", "HIGH"):
-        n = row.get(sev.lower()) or 0
+    for sev in ("CRITICAL", "HIGH"):  # only advisories that name no fix release
+        n = row.get(f"{sev.lower()}_without_fix") or 0
         if sev in wanted and n:
-            out.append(f"{n} open {sev.lower()} advisor{'y' if n == 1 else 'ies'}")
+            out.append(f"{n} {sev.lower()} advisor{'y' if n == 1 else 'ies'} with no fix listed")
     if rules.malicious and (row.get("malicious") or 0):
         out.append(f"{row['malicious']} malicious-package report(s) in OSV")
     if rules.not_in_pack and not row.get("in_pack"):
@@ -120,8 +127,10 @@ def run(pairs: list[tuple[str, str, str]], pack: Pack | None, policy: Policy) ->
 
 
 def _cell(value: Any) -> str:
-    text = "" if value is None else str(value)
-    return text.replace("|", "\\|").replace("\n", " ").replace("<", "&lt;")[:120] or "-"
+    text = "" if value is None else str(value)[:120]
+    for ch in "\\`*_[]()!@#|<>":  # lockfile text is the PR author's: no mentions, links, HTML
+        text = text.replace(ch, "\\" + ch)
+    return text.replace("\n", " ").replace("\r", " ") or "-"
 
 
 def _num(value: Any) -> str:
@@ -136,12 +145,12 @@ def markdown(res: Result, *, pack_note: str | None = None) -> str:
         f"{len(res.rows)} added or changed dependencies in "
         f"{', '.join(res.files) or 'no lockfile'}; "
         f"{res.flagged} match a rule in `.keystone.yml` (mode: **{res.mode}**). "
-        f"Pack as of {res.as_of or 'unknown'}."
+        f"Pack as of {(res.as_of or 'unknown')[:10]}."
     )
     lines.append("")
     if res.rows:
         lines += [
-            "| Package | Change | Repository | Fragility (percentile) | Risk | Open advisories "
+            "| Package | Change | Repository | Fragility (percentile) | Risk | Advisories "
             "| Top signals | Policy |",
             "| --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
@@ -158,12 +167,13 @@ def markdown(res: Result, *, pack_note: str | None = None) -> str:
                     else "not scored"
                 )
             )
-            adv = r.get("open_advisories")
+            adv = r.get("open_advisories") if r.get("in_pack") else None
             adv_text = (
                 "-"
                 if adv is None
                 else (
-                    f"{adv} ({r.get('critical', 0)} critical, {r.get('high', 0)} high)"
+                    f"{adv} ({r.get('critical', 0)} critical, {r.get('high', 0)} high; "
+                    f"{r.get('without_fix', 0)} with no fix listed)"
                     if adv
                     else "0"
                 )
@@ -172,7 +182,7 @@ def markdown(res: Result, *, pack_note: str | None = None) -> str:
                 "| "
                 + " | ".join(
                     [
-                        f"`{_cell(r['package_key'])}`",
+                        _cell(r["package_key"]),
                         _cell(change),
                         _cell(", ".join(r.get("repositories") or [])),
                         frag,
