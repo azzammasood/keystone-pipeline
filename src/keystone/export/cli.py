@@ -23,10 +23,27 @@ def export_site(
     warehouse: Path = typer.Option(site.WAREHOUSE, help="Warehouse DuckDB (names, packages)."),
     metrics: Path = typer.Option(site.METRICS, help="pipeline_metrics.json."),
     metadata_dir: Path = typer.Option(METADATA_DIR, help="Static metadata export directory."),
+    previous_pages: Path = typer.Option(
+        site.PREVIOUS_PAGES, help="Last published project_pages.json (movement; optional)."
+    ),
 ) -> None:
     """Radar, project pages, backtests, benchmarks, pipeline_metrics.json and the metadata
-    export, each validated by its JSON Schema, plus index.json with checksums."""
+    export, each validated by its JSON Schema, plus index.json with checksums. Explanations
+    are worded by the free model chain (feature `explain`) when a key is set, else by the
+    template (ADR-098)."""
     from keystone.lineage import datasets as lds
+    from keystone.llm.chain import Chain, WouldCost
+    from keystone.score import explain_prose as ep
+
+    chain = Chain("explain", root)
+    narrator = ep.Narrator()
+    if not chain.cfg.feature("explain").enabled:
+        narrator.skip_reason = "the explainer is switched off in config/llm.yml"
+    elif not chain.configured():
+        narrator.skip_reason = "no language-model key is set (GROQ_API_KEY, OPENROUTER_API_KEY)"
+    else:
+        ask, who = ep.chain_ask(chain)
+        narrator = ep.Narrator(ask, who, chain.fingerprint, root / "explain" / "cache")
 
     with Stage(
         root,
@@ -36,14 +53,29 @@ def export_site(
         inputs=lds.site_inputs(),
         outputs=lds.site_outputs(),
     ) as st:
-        index = site.build(
-            out,
-            root=root,
-            score_dir=score_dir,
-            warehouse=warehouse,
-            metrics=metrics,
-            metadata_dir=metadata_dir,
-        )
+        try:
+            index = site.build(
+                out,
+                root=root,
+                score_dir=score_dir,
+                warehouse=warehouse,
+                metrics=metrics,
+                metadata_dir=metadata_dir,
+                previous_pages=previous_pages,
+                narrator=narrator,
+            )
+        except WouldCost as exc:  # $0 is a hard stop: fail the stage loudly
+            typer.echo(f"hard stop ($0 only): {exc}", err=True)
+            raise typer.Exit(1) from exc
+        if narrator.models:  # credited in engines[] only when a model text was published
+            st.detail["services"] = {
+                **st.detail.get("services", {}),
+                "keystone-llm": narrator.models[-1],
+            }
+        st.detail["explain"] = {
+            "model_texts": len(narrator.models),
+            "requests": chain.requests,
+        }
         st.records_out = len(index)
         st.bytes_out = sum(r["bytes"] for r in index)
     for r in index:

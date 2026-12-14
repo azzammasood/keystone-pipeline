@@ -7,6 +7,11 @@ Inputs are files the pipeline already wrote: `keystone score live|backtest` outp
 warehouse (names and mapped packages, optional), `docs/benchmarks.md` (the measured ladder) and
 `keystone metrics emit` output. Nothing is computed here that a measured file does not hold.
 Component `raw` values stay internal: pages carry each signal's value and its reason.
+
+Explanations (F4, ADR-098): every scored project page and backtest repository carries the
+signal explainer's exact shares, counterfactuals and movement (`score/explain.py`) and its
+sentences (`score/explain_prose.py`: the template, or the free model's wording when configured).
+A page's movement compares with the previous cut's published page, when one is given.
 """
 
 import hashlib
@@ -23,6 +28,8 @@ import jsonschema
 
 from keystone.export import envelope
 from keystone.paths import CONTRACTS_DIR, DATA_DIR, DOCS_DIR, METADATA_DIR
+from keystone.score import explain as ex
+from keystone.score.explain_prose import Narrator
 from keystone.telemetry import metrics as tm
 
 SCORE_DIR = DATA_DIR / "score"
@@ -30,6 +37,7 @@ WAREHOUSE = DATA_DIR / "warehouse" / "keystone.duckdb"
 BENCHMARKS_MD = DOCS_DIR / "benchmarks.md"
 METRICS = DATA_DIR / "metrics" / "pipeline_metrics.json"
 OUT = DATA_DIR / "publish" / "site"
+PREVIOUS_PAGES = SCORE_DIR / "previous" / "project_pages.json"  # the last published pages
 
 SCORE_SOURCES = [
     {"name": "GH Archive", "url": "https://www.gharchive.org/"},
@@ -44,6 +52,8 @@ BENCH_SOURCES = [
 ]
 SIGNAL_KEYS = ("name", "available", "sub", "weight", "reason")
 VERSION = "v1"
+PAGES_VERSION = "v2"  # v2: optional `explanation` (ADR-098); v1 rows still validate
+BACKTEST_VERSION = "v2"  # v2: optional `explanation` per scored repository (ADR-098)
 # Shown by the site next to the data (envelope 1.2, ADR-091).
 SCORE_LIMITATIONS = (
     "Signals, not predictions: a high fragility does not mean a project will fail or be "
@@ -147,20 +157,58 @@ def _status(note: str, scored: int, repos: int, mapped: int | None) -> tuple[str
     )
 
 
+def previous_scores(doc: dict[str, Any] | None, cut: str) -> dict[int, dict[str, Any]]:
+    """Per repository, the latest scored cut before `cut` in a published project_pages
+    document: its own row when its cut is earlier, else the previous cut its movement kept."""
+    out: dict[int, dict[str, Any]] = {}
+    for r in (doc or {}).get("rows") or []:
+        prev: dict[str, Any] | None = r
+        if str(r.get("cut")) >= cut:
+            prev = ex.previous_from_movement(
+                (r.get("explanation") or {}).get("movement"), r.get("score_version")
+            )
+        if prev is not None and prev.get("fragility") is not None and str(prev["cut"]) < cut:
+            out[int(r["repo_id"])] = prev
+    return out
+
+
+def explanations(
+    live: dict[str, Any],
+    repos: dict[int, Repo],
+    previous: dict[int, dict[str, Any]],
+    narrator: Narrator,
+) -> dict[int, dict[str, Any]]:
+    """Every scored repository's explanation at the live cut; the model's wording (when
+    configured) goes to the highest fragilities first."""
+    scored = [s for s in live["scores"] if s["fragility"] is not None]
+    pop = [float(s["fragility"]) for s in scored]
+    out = {}
+    for s in sorted(scored, key=lambda s: (-float(s["fragility"]), int(s["repo_id"]))):
+        rid = int(s["repo_id"])
+        e = ex.explain(s, pop, previous.get(rid))
+        if e is not None:
+            e["text"] = narrator(e, repos.get(rid, Repo(None, [])).name)
+            out[rid] = e
+    return out
+
+
 def radar_and_pages(
-    live: dict[str, Any], repos: dict[int, Repo]
+    live: dict[str, Any],
+    repos: dict[int, Repo],
+    explained: dict[int, dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     radar, pages = [], []
     for s in live["scores"]:
         base = _score_row(s, repos.get(int(s["repo_id"]), Repo(None, [])))
         radar.append({**base, "top_signals": top_signals(s["components"])})
-        pages.append(
-            {
-                **base,
-                "components": _signals(s["components"]),
-                "criticality_inputs": dict(s.get("criticality_inputs") or {}),
-            }
-        )
+        page = {
+            **base,
+            "components": _signals(s["components"]),
+            "criticality_inputs": dict(s.get("criticality_inputs") or {}),
+        }
+        if explained is not None:
+            page["explanation"] = explained.get(int(s["repo_id"]))
+        pages.append(page)
     radar.sort(key=_rank)
     # Scored rows (a fragility) are ranked 1..N in that order; the rest carry the reason
     # instead (radar v2, ADR-084), so "N scored of M" reads straight from the rows.
@@ -178,14 +226,19 @@ POINT_KEYS = ("cut", "hour_coverage", "status", "reference_size", "leakage_check
 REPO_KEYS = ("name", "repo_id", "status", "fragility", "percentile", "flagged")
 
 
-def _point(p: dict[str, Any]) -> dict[str, Any]:
-    """An allow-list projection: each scored repository keeps its signals (no `raw`)."""
+def _point(p: dict[str, Any], narrator: Narrator | None = None) -> dict[str, Any]:
+    """An allow-list projection: each scored repository keeps its signals (no `raw`) and,
+    when `score backtest` explained it, its explanation: what the radar showed at that cut."""
     repos = []
     for r in p.get("repos") or []:
         row = {k: r.get(k) for k in REPO_KEYS if k in r}
         score = r.get("score")
         if score:
             row["signals"] = _signals(score["components"])
+        if r.get("explanation") is not None and narrator is not None:
+            e = dict(r["explanation"])
+            e["text"] = narrator(e, r.get("name"))
+            row["explanation"] = e
         repos.append(row)
     return {**{k: p.get(k) for k in POINT_KEYS}, "repos": repos}
 
@@ -202,12 +255,12 @@ def _sensitivity(s: dict[str, Any] | None) -> dict[str, Any] | None:
     }
 
 
-def backtest_rows(bt: dict[str, Any]) -> list[dict[str, Any]]:
+def backtest_rows(bt: dict[str, Any], narrator: Narrator | None = None) -> list[dict[str, Any]]:
     keys = ("id", "month", "cut", "summary", "sources", "outcome")
     return [
         {
             **{k: i.get(k) for k in keys},
-            "points": [_point(p) for p in i["points"]],
+            "points": [_point(p, narrator) for p in i["points"]],
             "sensitivity": _sensitivity(i.get("sensitivity")),
         }
         for i in bt["incidents"]
@@ -305,18 +358,32 @@ def build(
     benchmarks_md: Path = BENCHMARKS_MD,
     metrics: Path = METRICS,
     metadata_dir: Path = METADATA_DIR,
+    previous_pages: Path | None = PREVIOUS_PAGES,
+    narrator: Narrator | None = None,
     now: datetime | None = None,
 ) -> list[dict[str, Any]]:
     """Write every site export under `out` and return the index rows. Raises when the run log
-    has no profile decision (envelope.NoProfileRecorded) or any document fails its schema."""
+    has no profile decision (envelope.NoProfileRecorded) or any document fails its schema.
+
+    `previous_pages` is the last published project_pages.json (absent: no movement);
+    `narrator` writes the explanations' sentences (default: the template only)."""
     now = now or datetime.now(UTC)
+    narrator = narrator or Narrator()
     produced = envelope.recorded_profile(root)
     if out.exists():  # a fresh directory: nothing stale is indexed or uploaded again
         shutil.rmtree(out)
     live = json.loads((score_dir / "live.json").read_text("utf-8"))
     bt = json.loads((score_dir / "backtest.json").read_text("utf-8"))
     ids = sorted({int(s["repo_id"]) for s in live["scores"]})
-    radar, pages = radar_and_pages(live, repo_facts(warehouse, ids))
+    facts = repo_facts(warehouse, ids)
+    bt_rows = backtest_rows(bt, narrator)  # incidents first: they get the model's wording
+    prev_doc = (
+        json.loads(previous_pages.read_text("utf-8"))
+        if previous_pages is not None and previous_pages.exists()
+        else None
+    )
+    explained = explanations(live, facts, previous_scores(prev_doc, live["cut"]), narrator)
+    radar, pages = radar_and_pages(live, facts, explained)
     cut = datetime.fromisoformat(live["cut"])
     start = cut.replace(year=cut.year - 1)  # cuts are month starts: never 29 February
     status = _status(live["note"], int(live["scored"]), int(live["repos"]), live.get("mapped"))
@@ -335,7 +402,7 @@ def build(
         ),
         "project_pages.json": envelope.wrap(
             "project_page",
-            VERSION,
+            PAGES_VERSION,
             pages,
             sources=SCORE_SOURCES,
             window_start=start,
@@ -345,11 +412,10 @@ def build(
             **common,
         ),
     }
-    bt_rows = backtest_rows(bt)
     pending = [r["id"] for r in bt_rows if r["outcome"] == "pending data"]
     docs["backtests.json"] = envelope.wrap(
         "backtest",
-        VERSION,
+        BACKTEST_VERSION,
         bt_rows,
         sources=SCORE_SOURCES,
         status=("pending data", f"windows not loaded: {', '.join(pending)}")

@@ -161,7 +161,19 @@ jobs:
           GH_REPO: ${{ github.repository }}
       - run: uv run keystone metrics emit --metadata-dir data/publish/metadata
       - run: uv run python -m keystone.export.schemas
-      - run: uv run keystone export site --metadata-dir data/publish/metadata
+      - name: Last published project pages (explainer movement, ADR-098)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p data/score/previous
+          gh release download site-data -p project_pages.json -D data/score/previous --clobber \
+            || echo "no published project pages yet: no movement"
+      - name: Site exports (explanations worded by the free chain when a key is set, ADR-098)
+        run: uv run keystone export site --metadata-dir data/publish/metadata
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       - name: Query pack (public marts as Parquet, ADR-094)
         # the site still publishes when the pack fails (e.g. over its size budget); the step
         # shows as failed in the run, and no partial pack is written
