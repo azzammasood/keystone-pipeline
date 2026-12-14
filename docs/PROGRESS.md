@@ -3,6 +3,36 @@
 Resume point for any new session. Updated at every gate and before long runs.
 
 ## Now
+**2026-12-14: AI features F1 to F7 merged (`docs/ai-plan.md` rungs 1 to 6, ADR-094 to
+ADR-102).** They were built in parallel sessions, one PR each, and each was reviewed
+independently (`docs/reviews/ai-step-1.md`, `ai-f1.md` to `ai-f7.md`).
+- **Merged:**
+  - shared chain and query pack (#31);
+  - F1 MCP server and `keystone-check` Action (#35);
+  - F2 Incident Atlas and backtest v2 (#38);
+  - F3 `keystone ask` (#33);
+  - F4 signal explainer (#32);
+  - F5 on-call copilot (#34);
+  - F6 drift triage (#36);
+  - F7 evals, `fct_llm_call` and `fct_llm_eval_item` (#37). #39 moved those two tables to a
+    `telemetry` schema outside the Iceberg publish, because Trino and Flink parity failed on
+    the empty tables.
+  - orjson was dropped (ADR-102) after pip-audit flagged PYSEC-2026-4403.
+- **Open:** #40 runs the ask golden set in `keystone eval` (floor 0.8).
+- **Measured so far:** mocked models only. Golden set 66/66 phrasings; on-call 17/17 past
+  runs (not independent: the catalog was written from them), 21/21 synthetic; drift chaos
+  9/9 renames with a correct mock, plus 2 wrong aliases accepted with a confusing mock (hence
+  review). No live-model accuracy numbers yet.
+- **Not measured yet:** the query pack's real size (on the next publish run), Prompt Guard
+  2's live output format, and the parse rate after the move from orjson to stdlib JSON.
+- **Owner:**
+  - repo secret `GROQ_API_KEY`, from a Free-plan Groq account with no payment method;
+  - confirm F2's gold labels (`evals/incident_label/gold.yml`, drafted by Claude);
+  - whether to publish the `keystone-check` Action outside this repo;
+  - the site design (rung 7).
+- **Next:** with the key set, run the evals live and record the scores. A recorded MCP agent
+  session (F1 evidence) is still to do.
+
 **2026-12-13: AI features, step 1 of `docs/ai-plan.md` (ADR-094; branch
 `claude/ai-step1-llm-base`).**
 - Done: `src/keystone/llm/` (Groq, then OpenRouter `:free` chain; budgets and kill switches
