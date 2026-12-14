@@ -1496,3 +1496,7 @@ app.add_typer(narrate_app, name="narrate")  # Phase 10 weekly brief (keystone/na
 from keystone.llm.cli import llm_app  # noqa: E402
 
 app.add_typer(llm_app, name="llm")  # shared language-model chain (keystone/llm, ADR-094)
+
+from keystone.oncall.cli import oncall_app  # noqa: E402
+
+app.add_typer(oncall_app, name="oncall")  # on-call copilot, F5 (keystone/oncall, ADR-099)

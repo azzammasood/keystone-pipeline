@@ -1,0 +1,160 @@
+publish	UNKNOWN STEP	2026-10-29T17:38:12.9192735Z ##[group]Run uv run keystone warehouse build
+publish	UNKNOWN STEP	2026-10-29T17:38:12.9193138Z ^[[36;1muv run keystone warehouse build^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:12.9213509Z shell: /usr/bin/bash -e {0}
+publish	UNKNOWN STEP	2026-10-29T17:38:12.9213776Z env:
+publish	UNKNOWN STEP	2026-10-29T17:38:12.9214079Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+publish	UNKNOWN STEP	2026-10-29T17:38:12.9214486Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+publish	UNKNOWN STEP	2026-10-29T17:38:12.9214865Z   KEYSTONE_RUN_ID: a72feed2-6fa5-47ac-b91a-df0cb6c2b598
+publish	UNKNOWN STEP	2026-10-29T17:38:12.9215194Z ##[endgroup]
+publish	UNKNOWN STEP	2026-10-29T17:38:26.9441536Z ^[[0m17:38:26  68 of 123 PASS not_null_fct_repo_day_repo_id ................................... [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:26.9471422Z ^[[0m17:38:26  69 of 123 START test unique_combination_fct_repo_day_activity_date__repo_id__era__completeness_period  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:27.1672423Z ^[[0m17:38:27  69 of 123 PASS unique_combination_fct_repo_day_activity_date__repo_id__era__completeness_period  [^[[32mPASS^[[0m in 0.22s]
+publish	UNKNOWN STEP	2026-10-29T17:38:27.1701175Z ^[[0m17:38:27  70 of 123 START sql table model marts.bridge_package_repo ...................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:27.6162078Z ^[[0m17:38:27  65 of 123 PASS assert_fct_repo_day_conserves_events ............................ [^[[32mPASS^[[0m in 0.76s]
+publish	UNKNOWN STEP	2026-10-29T17:38:27.6191432Z ^[[0m17:38:27  71 of 123 START sql table model marts.dim_repo ................................. [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:27.7112063Z ^[[0m17:38:27  70 of 123 OK created sql table model marts.bridge_package_repo ................. [^[[32mOK^[[0m in 0.54s]
+publish	UNKNOWN STEP	2026-10-29T17:38:27.7141586Z ^[[0m17:38:27  72 of 123 START sql table model marts.dim_repo_rename .......................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:27.9432028Z ^[[0m17:38:27  72 of 123 OK created sql table model marts.dim_repo_rename ..................... [^[[32mOK^[[0m in 0.23s]
+publish	UNKNOWN STEP	2026-10-29T17:38:27.9492266Z ^[[0m17:38:27  81 of 123 START unit_test map_repo_name_id::repo_name_id_rules ................. [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.3432323Z ^[[0m17:38:28  81 of 123 PASS map_repo_name_id::repo_name_id_rules ............................ [^[[32mPASS^[[0m in 0.39s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.3461144Z ^[[0m17:38:28  86 of 123 START sql table model marts.map_repo_name_id ......................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.4332085Z ^[[0m17:38:28  71 of 123 OK created sql table model marts.dim_repo ............................ [^[[32mOK^[[0m in 0.81s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.4377655Z ^[[0m17:38:28  73 of 123 START sql table model metrics.metric_maint_v1_repo_day ............... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.4802166Z ^[[0m17:38:28  73 of 123 OK created sql table model metrics.metric_maint_v1_repo_day .......... [^[[32mOK^[[0m in 0.04s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.4821602Z ^[[0m17:38:28  74 of 123 START sql table model metrics.metric_maint_v2_repo_day ............... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.5912500Z ^[[0m17:38:28  86 of 123 OK created sql table model marts.map_repo_name_id .................... [^[[32mOK^[[0m in 0.24s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.5941755Z ^[[0m17:38:28  75 of 123 START sql table model metrics.metric_release_v1_repo_day ............. [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.6645580Z ^[[0m17:38:28  75 of 123 OK created sql table model metrics.metric_release_v1_repo_day ........ [^[[32mOK^[[0m in 0.07s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.6681587Z ^[[0m17:38:28  76 of 123 START test accepted_values_bridge_package_repo_confidence__high__medium__low  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.6921932Z ^[[0m17:38:28  76 of 123 PASS accepted_values_bridge_package_repo_confidence__high__medium__low  [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.6951419Z ^[[0m17:38:28  77 of 123 START test accepted_values_bridge_package_repo_repo_match__unique_name__ambiguous_name__not_seen__not_github  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.7162081Z ^[[0m17:38:28  77 of 123 PASS accepted_values_bridge_package_repo_repo_match__unique_name__ambiguous_name__not_seen__not_github  [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.7191210Z ^[[0m17:38:28  78 of 123 START test not_null_bridge_package_repo_package_key .................. [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.7402140Z ^[[0m17:38:28  78 of 123 PASS not_null_bridge_package_repo_package_key ........................ [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.7421619Z ^[[0m17:38:28  79 of 123 START test relationships_bridge_package_repo_package_key__package_key__ref_dim_package_  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.7772001Z ^[[0m17:38:28  79 of 123 PASS relationships_bridge_package_repo_package_key__package_key__ref_dim_package_  [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.7787984Z ^[[0m17:38:28  80 of 123 START test unique_combination_bridge_package_repo_package_key__repo_host__repo_full_name  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.7969634Z ^[[0m17:38:28  80 of 123 PASS unique_combination_bridge_package_repo_package_key__repo_host__repo_full_name  [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.7985560Z ^[[0m17:38:28  82 of 123 START test accepted_values_dim_repo_rename_status__auto_exact__accepted  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.8240813Z ^[[0m17:38:28  82 of 123 PASS accepted_values_dim_repo_rename_status__auto_exact__accepted .... [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.8262921Z ^[[0m17:38:28  83 of 123 START test assert_rename_changes_the_name ............................ [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.8312831Z ^[[0m17:38:28  74 of 123 OK created sql table model metrics.metric_maint_v2_repo_day .......... [^[[32mOK^[[0m in 0.35s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.8330820Z ^[[0m17:38:28  84 of 123 START test not_null_dim_repo_rename_repo_id .......................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.8558441Z ^[[0m17:38:28  83 of 123 PASS assert_rename_changes_the_name .................................. [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.8581156Z ^[[0m17:38:28  84 of 123 PASS not_null_dim_repo_rename_repo_id ................................ [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.8587407Z ^[[0m17:38:28  85 of 123 START test unique_combination_dim_repo_rename_repo_id__from_name__to_name__renamed_before  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.8615039Z ^[[0m17:38:28  87 of 123 START test not_null_dim_repo_repo_id ................................. [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.8906264Z ^[[0m17:38:28  85 of 123 PASS unique_combination_dim_repo_rename_repo_id__from_name__to_name__renamed_before  [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.8928400Z ^[[0m17:38:28  87 of 123 PASS not_null_dim_repo_repo_id ....................................... [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.8934627Z ^[[0m17:38:28  88 of 123 START test not_null_dim_repo_repo_name ............................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.8961487Z ^[[0m17:38:28  89 of 123 START test relationships_bridge_package_repo_repo_id__repo_id__ref_dim_repo_  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.9351355Z ^[[0m17:38:28  88 of 123 PASS not_null_dim_repo_repo_name ..................................... [^[[32mPASS^[[0m in 0.04s]
+publish	UNKNOWN STEP	2026-10-29T17:38:28.9361517Z ^[[0m17:38:28  90 of 123 START test relationships_dim_repo_name_history_repo_id__repo_id__ref_dim_repo_  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.0912065Z ^[[0m17:38:29  89 of 123 PASS relationships_bridge_package_repo_repo_id__repo_id__ref_dim_repo_  [^[[32mPASS^[[0m in 0.19s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.0943256Z ^[[0m17:38:29  91 of 123 START test relationships_fct_repo_day_repo_id__repo_id__ref_dim_repo_  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.1804951Z ^[[0m17:38:29  90 of 123 PASS relationships_dim_repo_name_history_repo_id__repo_id__ref_dim_repo_  [^[[32mPASS^[[0m in 0.24s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.1841778Z ^[[0m17:38:29  92 of 123 START test unique_dim_repo_repo_id ................................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.1970519Z ^[[0m17:38:29  91 of 123 PASS relationships_fct_repo_day_repo_id__repo_id__ref_dim_repo_ ...... [^[[32mPASS^[[0m in 0.10s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.1985299Z ^[[0m17:38:29  93 of 123 START test accepted_values_metric_maint_v1_repo_day_era__E1__E2 ...... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.2242212Z ^[[0m17:38:29  93 of 123 PASS accepted_values_metric_maint_v1_repo_day_era__E1__E2 ............ [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.2292929Z ^[[0m17:38:29  94 of 123 START test not_null_metric_maint_v1_repo_day_repo_id ................. [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.2457708Z ^[[0m17:38:29  94 of 123 PASS not_null_metric_maint_v1_repo_day_repo_id ....................... [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.2488250Z ^[[0m17:38:29  95 of 123 START test unique_combination_metric_maint_v1_repo_day_activity_date__repo_id__era__completeness_period  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.2569983Z ^[[0m17:38:29  92 of 123 PASS unique_dim_repo_repo_id ......................................... [^[[32mPASS^[[0m in 0.07s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.2585581Z ^[[0m17:38:29  96 of 123 START test accepted_values_map_repo_name_id_rule__review__spell_covers__unique_name_near__unique_name_id_existed__unique_name_far__several_ids  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.2813757Z ^[[0m17:38:29  95 of 123 PASS unique_combination_metric_maint_v1_repo_day_activity_date__repo_id__era__completeness_period  [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.2835666Z ^[[0m17:38:29  97 of 123 START test accepted_values_map_repo_name_id_status__auto_exact__accepted__suggested__rejected  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.2849483Z ^[[0m17:38:29  96 of 123 PASS accepted_values_map_repo_name_id_rule__review__spell_covers__unique_name_near__unique_name_id_existed__unique_name_far__several_ids  [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.2923844Z ^[[0m17:38:29  98 of 123 START test not_null_map_repo_name_id_repo_name_lower ................. [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.3134160Z ^[[0m17:38:29  98 of 123 PASS not_null_map_repo_name_id_repo_name_lower ....................... [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.3164164Z ^[[0m17:38:29  99 of 123 START test unique_combination_map_repo_name_id_repo_name_lower__event_hour  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.3243946Z ^[[0m17:38:29  97 of 123 PASS accepted_values_map_repo_name_id_status__auto_exact__accepted__suggested__rejected  [^[[32mPASS^[[0m in 0.04s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.3259853Z ^[[0m17:38:29  100 of 123 START test accepted_values_metric_release_v1_repo_day_era__E1__E2__E3  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.3464556Z ^[[0m17:38:29  99 of 123 PASS unique_combination_map_repo_name_id_repo_name_lower__event_hour . [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.3494008Z ^[[0m17:38:29  101 of 123 START test not_null_metric_release_v1_repo_day_repo_id .............. [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.3573841Z ^[[0m17:38:29  100 of 123 PASS accepted_values_metric_release_v1_repo_day_era__E1__E2__E3 ..... [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.3590516Z ^[[0m17:38:29  102 of 123 START test unique_combination_metric_release_v1_repo_day_activity_date__repo_id__era__completeness_period  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.3808442Z ^[[0m17:38:29  101 of 123 PASS not_null_metric_release_v1_repo_day_repo_id .................... [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.3825458Z ^[[0m17:38:29  103 of 123 START test accepted_values_metric_maint_v2_repo_day_era__E3 ......... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.3901188Z ^[[0m17:38:29  102 of 123 PASS unique_combination_metric_release_v1_repo_day_activity_date__repo_id__era__completeness_period  [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.3928844Z ^[[0m17:38:29  104 of 123 START test not_null_metric_maint_v2_repo_day_repo_id ................ [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.4160539Z ^[[0m17:38:29  104 of 123 PASS not_null_metric_maint_v2_repo_day_repo_id ...................... [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.4176883Z ^[[0m17:38:29  105 of 123 START test unique_combination_metric_maint_v2_repo_day_activity_date__repo_id__era__completeness_period  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.4254890Z ^[[0m17:38:29  103 of 123 PASS accepted_values_metric_maint_v2_repo_day_era__E3 ............... [^[[32mPASS^[[0m in 0.04s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.4272429Z ^[[0m17:38:29  106 of 123 START sql table model intermediate.int_repo_identity ................ [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.5290467Z ^[[0m17:38:29  105 of 123 PASS unique_combination_metric_maint_v2_repo_day_activity_date__repo_id__era__completeness_period  [^[[32mPASS^[[0m in 0.11s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.6971549Z ^[[0m17:38:29  106 of 123 OK created sql table model intermediate.int_repo_identity ........... [^[[32mOK^[[0m in 0.27s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.6999771Z ^[[0m17:38:29  107 of 123 START test accepted_values_int_repo_identity_id_rule__ecosystems_current__ecosystems_previous_name__gharchive_unique_name__gharchive_latest_holder__ambiguous__not_seen  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.7005455Z ^[[0m17:38:29  108 of 123 START test not_null_int_repo_identity_repo_name_lower ............... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.7301765Z ^[[0m17:38:29  108 of 123 PASS not_null_int_repo_identity_repo_name_lower ..................... [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.7318500Z ^[[0m17:38:29  109 of 123 START test unique_int_repo_identity_repo_name_lower ................. [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.7394873Z ^[[0m17:38:29  107 of 123 PASS accepted_values_int_repo_identity_id_rule__ecosystems_current__ecosystems_previous_name__gharchive_unique_name__gharchive_latest_holder__ambiguous__not_seen  [^[[32mPASS^[[0m in 0.04s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.7497272Z ^[[0m17:38:29  109 of 123 PASS unique_int_repo_identity_repo_name_lower ....................... [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:29.7517939Z ^[[0m17:38:29  110 of 123 START unit_test map_package_repo::package_repo_rules ................ [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.0423861Z ^[[0m17:38:30  110 of 123 PASS map_package_repo::package_repo_rules ........................... [^[[32mPASS^[[0m in 0.29s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.0439302Z ^[[0m17:38:30  111 of 123 START sql table model marts.map_package_repo ........................ [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.1198823Z ^[[0m17:38:30  111 of 123 OK created sql table model marts.map_package_repo ................... [^[[32mOK^[[0m in 0.08s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.1230495Z ^[[0m17:38:30  112 of 123 START test accepted_values_map_package_repo_confidence__high__medium__low  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.1236026Z ^[[0m17:38:30  113 of 123 START test accepted_values_map_package_repo_rule__review__sources_agree__contested__single_source__single_source_unverified__most_sources__llm__tie__outvoted__fix_reference_only  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.1531012Z ^[[0m17:38:30  112 of 123 PASS accepted_values_map_package_repo_confidence__high__medium__low . [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.1553627Z ^[[0m17:38:30  114 of 123 START test accepted_values_map_package_repo_status__auto_exact__accepted__suggested__rejected  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.1567363Z ^[[0m17:38:30  113 of 123 PASS accepted_values_map_package_repo_rule__review__sources_agree__contested__single_source__single_source_unverified__most_sources__llm__tie__outvoted__fix_reference_only  [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.1643811Z ^[[0m17:38:30  115 of 123 START test assert_auto_exact_is_exact ............................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.1816362Z ^[[0m17:38:30  114 of 123 PASS accepted_values_map_package_repo_status__auto_exact__accepted__suggested__rejected  [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.1850433Z ^[[0m17:38:30  116 of 123 START test assert_llm_choices_were_listed ........................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.1892895Z ^[[0m17:38:30  115 of 123 PASS assert_auto_exact_is_exact ..................................... [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.1908966Z ^[[0m17:38:30  117 of 123 START test assert_one_decided_repo_per_package ...................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.2105524Z ^[[0m17:38:30  116 of 123 PASS assert_llm_choices_were_listed ................................. [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.2126073Z ^[[0m17:38:30  118 of 123 START test assert_review_decisions_still_apply ...................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.2138749Z ^[[0m17:38:30  117 of 123 PASS assert_one_decided_repo_per_package ............................ [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.2190055Z ^[[0m17:38:30  119 of 123 START test not_null_map_package_repo_package_key .................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.2417088Z ^[[0m17:38:30  119 of 123 PASS not_null_map_package_repo_package_key .......................... [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.2438495Z ^[[0m17:38:30  120 of 123 START test not_null_map_package_repo_repo_key ....................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.2581204Z ^[[0m17:38:30  118 of 123 FAIL 22 assert_review_decisions_still_apply ......................... [^[[31mFAIL 22^[[0m in 0.04s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.2598752Z ^[[0m17:38:30  121 of 123 START test not_null_map_package_repo_status ......................... [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.2762796Z ^[[0m17:38:30  120 of 123 PASS not_null_map_package_repo_repo_key ............................. [^[[32mPASS^[[0m in 0.03s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.2780761Z ^[[0m17:38:30  122 of 123 START test relationships_map_package_repo_package_key__package_key__ref_int_package_universe_  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.2970611Z ^[[0m17:38:30  121 of 123 PASS not_null_map_package_repo_status ............................... [^[[32mPASS^[[0m in 0.04s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.2992926Z ^[[0m17:38:30  123 of 123 START test unique_combination_map_package_repo_package_key__repo_key  [RUN]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.3195469Z ^[[0m17:38:30  122 of 123 PASS relationships_map_package_repo_package_key__package_key__ref_int_package_universe_  [^[[32mPASS^[[0m in 0.04s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.3215551Z ^[[0m17:38:30  123 of 123 PASS unique_combination_map_package_repo_package_key__repo_key ...... [^[[32mPASS^[[0m in 0.02s]
+publish	UNKNOWN STEP	2026-10-29T17:38:30.3293889Z ^[[0m17:38:30
+publish	UNKNOWN STEP	2026-10-29T17:38:30.3299111Z ^[[0m17:38:30  Finished running 3 seeds, 17 table models, 89 data tests, 5 unit tests, 9 view models in 0 hours 0 minutes and 10.60 seconds (10.60s).
+publish	UNKNOWN STEP	2026-10-29T17:38:30.4157920Z ^[[0m17:38:30
+publish	UNKNOWN STEP	2026-10-29T17:38:30.4162258Z ^[[0m17:38:30  ^[[31mCompleted with 1 error, 0 partial successes, and 0 warnings:^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.4166063Z ^[[0m17:38:30
+publish	UNKNOWN STEP	2026-10-29T17:38:30.4171765Z ^[[0m17:38:30  [^[[31mERROR^[[0m]: in test assert_review_decisions_still_apply (tests/assert_review_decisions_still_apply.sql)
+publish	UNKNOWN STEP	2026-10-29T17:38:30.4175808Z ^[[0m17:38:30    Got 22 results, configured to fail if != 0
+publish	UNKNOWN STEP	2026-10-29T17:38:30.4179380Z ^[[0m17:38:30
+publish	UNKNOWN STEP	2026-10-29T17:38:30.4185453Z ^[[0m17:38:30    compiled code at /home/runner/work/keystone-pipeline/keystone-pipeline/data/warehouse/dbt-target/compiled/keystone/tests/assert_review_decisions_still_apply.sql
+publish	UNKNOWN STEP	2026-10-29T17:38:30.4188627Z ^[[0m17:38:30
+publish	UNKNOWN STEP	2026-10-29T17:38:30.4193912Z ^[[0m17:38:30  Done. PASS=122 WARN=0 ERROR=1 SKIP=0 NO-OP=0 REUSED=0 TOTAL=123
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6379803Z ^[[31m╭─^[[0m^[[31m────────────────────^[[0m^[[31m ^[[0m^[[1;31mTraceback ^[[0m^[[1;2;31m(most recent call last)^[[0m^[[31m ^[[0m^[[31m─────────────────────^[[0m^[[31m─╮^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6381556Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/src/keystone/^[[0m^[[1mcli.py^[[0m:76 ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6382658Z ^[[31m│^[[0m 8 in warehouse_build                                                         ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6383469Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6384334Z ^[[31m│^[[0m   ^[[2m 765 ^[[0m^[[2m│   │   │   ^[[0mtarget=target,                                            ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6385261Z ^[[31m│^[[0m   ^[[2m 766 ^[[0m^[[2m│   │   ^[[0m)                                                             ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6386324Z ^[[31m│^[[0m   ^[[2m 767 ^[[0m^[[2m│   │   ^[[0m^[[94mif^[[0m ^[[95mnot^[[0m ok:                                                    ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6388160Z ^[[31m│^[[0m ^[[31m❱ ^[[0m 768 ^[[2m│   │   │   ^[[0m^[[94mfor^[[0m line ^[[95min^[[0m ^[[1;4mwhdbt.failed_test_rows(paths)^[[0m:                ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6389267Z ^[[31m│^[[0m   ^[[2m 769 ^[[0m^[[2m│   │   │   │   ^[[0mtyper.echo(line, err=^[[94mTrue^[[0m)                            ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6390040Z ^[[31m│^[[0m   ^[[2m 770 ^[[0m^[[2m│   │   │   ^[[0m^[[94mraise^[[0m typer.Exit(^[[94m1^[[0m)                                       ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6391275Z ^[[31m│^[[0m   ^[[2m 771 ^[[0m^[[2m│   │   ^[[0m^[[2m# `docs generate` rewrites run_results.json; keep the build's^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6392000Z ^[[31m│^[[0m        ^[[2m(dbt-ol and metrics read it).^[[0m                                         ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6392588Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6393264Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/src/keystone/warehouse^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6394028Z ^[[31m│^[[0m ^[[2m/^[[0m^[[1mdbt.py^[[0m:139 in failed_test_rows                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6394613Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6395594Z ^[[31m│^[[0m   ^[[2m136 ^[[0m^[[2m│   ^[[0mout: ^[[96mlist^[[0m[^[[96mstr^[[0m] = []                                                ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6396807Z ^[[31m│^[[0m   ^[[2m137 ^[[0m^[[2m│   ^[[0m^[[94mif^[[0m ^[[95mnot^[[0m failed:                                                     ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6397938Z ^[[31m│^[[0m   ^[[2m138 ^[[0m^[[2m│   │   ^[[0m^[[94mreturn^[[0m out                                                     ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6399471Z ^[[31m│^[[0m ^[[31m❱ ^[[0m139 ^[[2m│   ^[[0mcon = ^[[1;4mduckdb.connect(^[[0m^[[1;4;96mstr^[[0m^[[1;4m(paths.warehouse_db), read_only=^[[0m^[[1;4;94mTrue^[[0m^[[1;4m)^[[0m      ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6401363Z ^[[31m│^[[0m   ^[[2m140 ^[[0m^[[2m│   ^[[0m^[[94mtry^[[0m:                                                               ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6402904Z ^[[31m│^[[0m   ^[[2m141 ^[[0m^[[2m│   │   ^[[0mcon.execute(^[[33m"^[[0m^[[33mSET TimeZone = ^[[0m^[[33m'^[[0m^[[33mUTC^[[0m^[[33m'^[[0m^[[33m"^[[0m)                            ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6404672Z ^[[31m│^[[0m   ^[[2m142 ^[[0m^[[2m│   │   ^[[0mcon.execute(^[[33mf^[[0m^[[33m"^[[0m^[[33mATTACH ^[[0m^[[33m'^[[0m^[[33m{^[[0mpaths.rollup_db.resolve().as_posix()^[[33m}^[[0m^[[33m'^[[0m^[[33m ^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6406211Z ^[[31m│^[[0m       ^[[33mAS rollup (READ_ONLY)^[[0m^[[33m"^[[0m)                                                ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6407320Z ^[[31m╰──────────────────────────────────────────────────────────────────────────────╯^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6408397Z ^[[1;91mConnectionException: ^[[0mConnection Error: Can't open a connection to same database
+publish	UNKNOWN STEP	2026-10-29T17:38:30.6409339Z file with a different configuration than existing connections
+publish	UNKNOWN STEP	2026-10-29T17:38:32.6953626Z ##[error]Process completed with exit code 1.
+publish	UNKNOWN STEP	2026-10-29T17:38:32.7062881Z ##[group]Run bash .github/scripts/failure-issue.sh

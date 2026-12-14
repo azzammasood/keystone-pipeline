@@ -1,0 +1,120 @@
+2026-12-13T04:42:56.4911768Z   KEYSTONE_RUN_ID: 62ab2c54-30ae-4be8-b8df-5701ab0caad1
+2026-12-13T04:42:56.4912040Z   START: 2026-12-11T03
+2026-12-13T04:42:56.4912240Z   END: 2026-12-13T03
+2026-12-13T04:42:56.4912434Z ##[endgroup]
+2026-12-13T04:42:56.9774415Z findings=0
+2026-12-13T04:42:57.0707469Z ##[group]Run uv run keystone rollup retire --older-than-days 7
+2026-12-13T04:42:57.0707878Z [36;1muv run keystone rollup retire --older-than-days 7[0m
+2026-12-13T04:42:57.0737608Z shell: /usr/bin/bash -e {0}
+2026-12-13T04:42:57.0737839Z env:
+2026-12-13T04:42:57.0738230Z   KEYSTONE_ACTOR_SALT: ***
+2026-12-13T04:42:57.0738630Z   KEYSTONE_ACTOR_DATA_KEY: ***
+2026-12-13T04:42:57.0738852Z   HOURS: 48
+2026-12-13T04:42:57.0739099Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-13T04:42:57.0739442Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-13T04:42:57.0739756Z   KEYSTONE_RUN_ID: 62ab2c54-30ae-4be8-b8df-5701ab0caad1
+2026-12-13T04:42:57.0740023Z   START: 2026-12-11T03
+2026-12-13T04:42:57.0740226Z   END: 2026-12-13T03
+2026-12-13T04:42:57.0740418Z ##[endgroup]
+2026-12-13T04:42:59.8424137Z cutoff=2026-12-06T00:00Z retired=24 retired_late_skipped=0 events=150026 kept_unrolled=0 kept_unresolved=0 deleted_files=48 deleted_bytes=11826666
+2026-12-13T04:42:59.8425454Z retired_hours=1000 retired_events=8260168 late_skipped_hours=0 name_runs=2333544
+2026-12-13T04:42:59.9316023Z ##[group]Run du -sh data/* 2>/dev/null || true
+2026-12-13T04:42:59.9316516Z [36;1mdu -sh data/* 2>/dev/null || true[0m
+2026-12-13T04:42:59.9356055Z shell: /usr/bin/bash -e {0}
+2026-12-13T04:42:59.9356311Z env:
+2026-12-13T04:42:59.9356713Z   KEYSTONE_ACTOR_SALT: ***
+2026-12-13T04:42:59.9357102Z   KEYSTONE_ACTOR_DATA_KEY: ***
+2026-12-13T04:42:59.9357332Z   HOURS: 48
+2026-12-13T04:42:59.9357579Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-13T04:42:59.9357911Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-13T04:42:59.9358216Z   KEYSTONE_RUN_ID: 62ab2c54-30ae-4be8-b8df-5701ab0caad1
+2026-12-13T04:42:59.9358492Z   START: 2026-12-11T03
+2026-12-13T04:42:59.9358688Z   END: 2026-12-13T03
+2026-12-13T04:42:59.9358890Z ##[endgroup]
+2026-12-13T04:42:59.9440572Z 17M	data/backfill
+2026-12-13T04:42:59.9441543Z 312K	data/lineage
+2026-12-13T04:42:59.9442097Z 2.6M	data/manifest
+2026-12-13T04:42:59.9442373Z 28K	data/metrics
+2026-12-13T04:42:59.9443999Z 164K	data/narrate
+2026-12-13T04:42:59.9446168Z 24M	data/publish
+2026-12-13T04:42:59.9447570Z 208K	data/quarantine
+2026-12-13T04:42:59.9448345Z 24K	data/raw
+2026-12-13T04:42:59.9448772Z 140K	data/resolve
+2026-12-13T04:42:59.9449028Z 281M	data/rollup
+2026-12-13T04:42:59.9449258Z 21M	data/score
+2026-12-13T04:42:59.9534802Z 108M	data/silver
+2026-12-13T04:42:59.9535165Z 344K	data/telemetry
+2026-12-13T04:42:59.9567188Z ##[group]Run bash .github/scripts/data-cache.sh pack
+2026-12-13T04:42:59.9567529Z [36;1mbash .github/scripts/data-cache.sh pack[0m
+2026-12-13T04:42:59.9595717Z shell: /usr/bin/bash -e {0}
+2026-12-13T04:42:59.9595947Z env:
+2026-12-13T04:42:59.9596329Z   KEYSTONE_ACTOR_SALT: ***
+2026-12-13T04:42:59.9596704Z   KEYSTONE_ACTOR_DATA_KEY: ***
+2026-12-13T04:42:59.9596926Z   HOURS: 48
+2026-12-13T04:42:59.9597181Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-13T04:42:59.9597512Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-13T04:42:59.9597838Z   KEYSTONE_RUN_ID: 62ab2c54-30ae-4be8-b8df-5701ab0caad1
+2026-12-13T04:42:59.9598104Z   START: 2026-12-11T03
+2026-12-13T04:42:59.9598304Z   END: 2026-12-13T03
+2026-12-13T04:42:59.9598497Z ##[endgroup]
+2026-12-13T04:43:13.0361643Z packed 307336896 bytes
+2026-12-13T04:43:13.0412360Z ##[group]Run actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+2026-12-13T04:43:13.0412694Z with:
+2026-12-13T04:43:13.0412886Z   path: data-cache
+2026-12-13T04:43:13.0413097Z   key: keystone-data-49067917802
+2026-12-13T04:43:13.0413339Z   enableCrossOsArchive: false
+2026-12-13T04:43:13.0413556Z env:
+2026-12-13T04:43:13.0413910Z   KEYSTONE_ACTOR_SALT: ***
+2026-12-13T04:43:13.0414264Z   KEYSTONE_ACTOR_DATA_KEY: ***
+2026-12-13T04:43:13.0414783Z   HOURS: 48
+2026-12-13T04:43:13.0415044Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-13T04:43:13.0415386Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-13T04:43:13.0415716Z   KEYSTONE_RUN_ID: 62ab2c54-30ae-4be8-b8df-5701ab0caad1
+2026-12-13T04:43:13.0415987Z   START: 2026-12-11T03
+2026-12-13T04:43:13.0416181Z   END: 2026-12-13T03
+2026-12-13T04:43:13.0416385Z ##[endgroup]
+2026-12-13T04:43:13.1583929Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/keystone-pipeline/keystone-pipeline --files-from manifest.txt --use-compress-program zstdmt
+2026-12-13T04:43:14.7086778Z Sent 0 of 307347090 (0.0%), 0.0 MBs/sec
+2026-12-13T04:43:15.7061109Z Sent 173129362 of 307347090 (56.3%), 82.6 MBs/sec
+2026-12-13T04:43:15.9054481Z Sent 307347090 of 307347090 (100.0%), 133.2 MBs/sec
+2026-12-13T04:43:16.2052967Z Cache saved with key: keystone-data-49067917802
+2026-12-13T04:43:16.2171092Z ##[group]Run bash .github/scripts/cache-prune.sh 2
+2026-12-13T04:43:16.2171439Z [36;1mbash .github/scripts/cache-prune.sh 2[0m
+2026-12-13T04:43:16.2200774Z shell: /usr/bin/bash -e {0}
+2026-12-13T04:43:16.2201008Z env:
+2026-12-13T04:43:16.2201414Z   KEYSTONE_ACTOR_SALT: ***
+2026-12-13T04:43:16.2201810Z   KEYSTONE_ACTOR_DATA_KEY: ***
+2026-12-13T04:43:16.2202043Z   HOURS: 48
+2026-12-13T04:43:16.2202293Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-13T04:43:16.2202632Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-13T04:43:16.2202956Z   KEYSTONE_RUN_ID: 62ab2c54-30ae-4be8-b8df-5701ab0caad1
+2026-12-13T04:43:16.2203225Z   START: 2026-12-11T03
+2026-12-13T04:43:16.2203431Z   END: 2026-12-13T03
+2026-12-13T04:43:16.2205773Z   GH_TOKEN: ***
+2026-12-13T04:43:16.2206016Z   GH_REPO: azzammasood/keystone-pipeline
+2026-12-13T04:43:16.2206270Z ##[endgroup]
+2026-12-13T04:43:16.2265385Z data cache entries before pruning:
+2026-12-13T04:43:16.5488707Z   keystone-data-49067917802 307347090 bytes 2026-12-13T04:43:16.143299Z
+2026-12-13T04:43:16.5489150Z   keystone-data-49012548153 314566527 bytes 2026-12-12T19:18:03.429785Z
+2026-12-13T04:43:16.5489564Z   keystone-data-48959478935 313909644 bytes 2026-12-12T09:47:21.871826Z
+2026-12-13T04:43:17.5399524Z data cache after pruning: 2 entries, 621913617 bytes
+2026-12-13T04:43:17.7705804Z Post job cleanup.
+2026-12-13T04:43:17.8683295Z UV_CACHE_DIR is already set to /home/runner/work/_temp/setup-uv-cache
+2026-12-13T04:43:17.8687583Z UV_PYTHON_INSTALL_DIR is already set to /home/runner/work/_temp/uv-python-dir
+2026-12-13T04:43:17.8689674Z Cache hit occurred on key setup-uv-2-x86_64-unknown-linux-gnu-ubuntu-26.04-unknown-6989ad5a0a7ef05d9b3af342ed7f746776cefd92e250f08386611da5314ef650, not saving cache.
+2026-12-13T04:43:17.9823238Z Post job cleanup.
+2026-12-13T04:43:18.0544163Z [command]/usr/bin/git version
+2026-12-13T04:43:18.0592886Z git version 2.56.1
+2026-12-13T04:43:18.0625397Z Temporarily overriding HOME='/home/runner/work/_temp/3d8dddc1-11fd-4b6b-8abb-ed3e25fbc1a7' before making global git config changes
+2026-12-13T04:43:18.0626525Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-13T04:43:18.0629646Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/keystone-pipeline/keystone-pipeline
+2026-12-13T04:43:18.0663736Z Removing SSH command configuration
+2026-12-13T04:43:18.0669378Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-13T04:43:18.0703566Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-13T04:43:18.0995840Z Removing HTTP extra header
+2026-12-13T04:43:18.1005642Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-13T04:43:18.1046199Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-13T04:43:18.1319109Z Removing includeIf entries pointing to credentials config files
+2026-12-13T04:43:18.1326762Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-13T04:43:18.1368721Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-13T04:43:18.1749870Z Cleaning up orphan processes

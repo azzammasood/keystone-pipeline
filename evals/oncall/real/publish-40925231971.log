@@ -1,0 +1,160 @@
+publish	UNKNOWN STEP	2026-10-29T17:52:26.1166257Z ##[group]Run uv run keystone resolve fetch
+publish	UNKNOWN STEP	2026-10-29T17:52:26.1166919Z ^[[36;1muv run keystone resolve fetch^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:26.1188875Z shell: /usr/bin/bash -e {0}
+publish	UNKNOWN STEP	2026-10-29T17:52:26.1206030Z env:
+publish	UNKNOWN STEP	2026-10-29T17:52:26.1206408Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+publish	UNKNOWN STEP	2026-10-29T17:52:26.1207075Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+publish	UNKNOWN STEP	2026-10-29T17:52:26.1207533Z   KEYSTONE_RUN_ID: 716af805-0efe-4de4-83bf-b2f91da06f09
+publish	UNKNOWN STEP	2026-10-29T17:52:26.1207922Z ##[endgroup]
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7330019Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7330702Z ^[[31m│^[[0m   ^[[2m192 ^[[0m^[[2m│   │   │   ^[[0m^[[33m"^[[0m^[[33masyncio.run() cannot be called from a running event ^[[0m      ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7331434Z ^[[31m│^[[0m       ^[[33mloop^[[0m^[[33m"^[[0m)                                                                 ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7332044Z ^[[31m│^[[0m   ^[[2m193 ^[[0m^[[2m│   ^[[0m                                                                   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7332790Z ^[[31m│^[[0m   ^[[2m194 ^[[0m^[[2m│   ^[[0m^[[94mwith^[[0m Runner(debug=debug, loop_factory=loop_factory) ^[[94mas^[[0m runner:     ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7333639Z ^[[31m│^[[0m ^[[31m❱ ^[[0m195 ^[[2m│   │   ^[[0m^[[94mreturn^[[0m ^[[1;4mrunner.run(main)^[[0m                                        ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7334335Z ^[[31m│^[[0m   ^[[2m196 ^[[0m                                                                       ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7334889Z ^[[31m│^[[0m   ^[[2m197 ^[[0m                                                                       ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7335592Z ^[[31m│^[[0m   ^[[2m198 ^[[0m^[[94mdef^[[0m^[[90m ^[[0m^[[92m_cancel_all_tasks^[[0m(loop):                                           ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7336261Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7336958Z ^[[31m│^[[0m ^[[2m/home/runner/work/_temp/uv-python-dir/cpython-3.12.16-linux-x86_64-gnu/lib/p^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7337726Z ^[[31m│^[[0m ^[[2mython3.12/asyncio/^[[0m^[[1mrunners.py^[[0m:118 in run                                      ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7338609Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7339174Z ^[[31m│^[[0m   ^[[2m115 ^[[0m^[[2m│   │   ^[[0m                                                               ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7339902Z ^[[31m│^[[0m   ^[[2m116 ^[[0m^[[2m│   │   ^[[0m^[[96mself^[[0m._interrupt_count = ^[[94m0^[[0m                                      ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7340643Z ^[[31m│^[[0m   ^[[2m117 ^[[0m^[[2m│   │   ^[[0m^[[94mtry^[[0m:                                                           ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7341414Z ^[[31m│^[[0m ^[[31m❱ ^[[0m118 ^[[2m│   │   │   ^[[0m^[[94mreturn^[[0m ^[[96mself^[[0m._loop.run_until_complete(task)                 ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7342236Z ^[[31m│^[[0m   ^[[2m119 ^[[0m^[[2m│   │   ^[[0m^[[94mexcept^[[0m exceptions.CancelledError:                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7343077Z ^[[31m│^[[0m   ^[[2m120 ^[[0m^[[2m│   │   │   ^[[0m^[[94mif^[[0m ^[[96mself^[[0m._interrupt_count > ^[[94m0^[[0m:                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7344015Z ^[[31m│^[[0m   ^[[2m121 ^[[0m^[[2m│   │   │   │   ^[[0muncancel = ^[[96mgetattr^[[0m(task, ^[[33m"^[[0m^[[33muncancel^[[0m^[[33m"^[[0m, ^[[94mNone^[[0m)             ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7344744Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7345388Z ^[[31m│^[[0m ^[[2m/home/runner/work/_temp/uv-python-dir/cpython-3.12.16-linux-x86_64-gnu/lib/p^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7346172Z ^[[31m│^[[0m ^[[2mython3.12/asyncio/^[[0m^[[1mbase_events.py^[[0m:691 in run_until_complete                   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7346985Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7347830Z ^[[31m│^[[0m   ^[[2m 688 ^[[0m^[[2m│   │   ^[[0m^[[94mif^[[0m ^[[95mnot^[[0m future.done():                                         ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7348850Z ^[[31m│^[[0m   ^[[2m 689 ^[[0m^[[2m│   │   │   ^[[0m^[[94mraise^[[0m ^[[96mRuntimeError^[[0m(^[[33m'^[[0m^[[33mEvent loop stopped before Future ^[[0m     ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7349644Z ^[[31m│^[[0m        ^[[33mcompleted.^[[0m^[[33m'^[[0m)                                                          ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7350273Z ^[[31m│^[[0m   ^[[2m 690 ^[[0m^[[2m│   │   ^[[0m                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7350979Z ^[[31m│^[[0m ^[[31m❱ ^[[0m 691 ^[[2m│   │   ^[[0m^[[94mreturn^[[0m ^[[1;4mfuture.result()^[[0m                                        ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7351676Z ^[[31m│^[[0m   ^[[2m 692 ^[[0m^[[2m│   ^[[0m                                                                  ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7352409Z ^[[31m│^[[0m   ^[[2m 693 ^[[0m^[[2m│   ^[[0m^[[94mdef^[[0m^[[90m ^[[0m^[[92mstop^[[0m(^[[96mself^[[0m):                                                   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7353223Z ^[[31m│^[[0m   ^[[2m 694 ^[[0m^[[2;90m│   │   ^[[0m^[[33m"""Stop running the event loop.^[[0m                               ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7353849Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7354536Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/src/keystone/sources/^[[0m^[[1mr^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7355275Z ^[[31m│^[[0m ^[[1megistry.py^[[0m:540 in go                                                         ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7355824Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7356386Z ^[[31m│^[[0m   ^[[2m537 ^[[0m) -> FetchStats:                                                       ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7357164Z ^[[31m│^[[0m   ^[[2m538 ^[[0m^[[2m│   ^[[0m^[[94masync^[[0m ^[[94mdef^[[0m^[[90m ^[[0m^[[92mgo^[[0m() -> FetchStats:                                      ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7358280Z ^[[31m│^[[0m   ^[[2m539 ^[[0m^[[2m│   │   ^[[0m^[[94masync^[[0m ^[[94mwith^[[0m client_factory() ^[[94mas^[[0m client:                         ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7359248Z ^[[31m│^[[0m ^[[31m❱ ^[[0m540 ^[[2m│   │   │   ^[[0mstats: FetchStats = ^[[1;4;94mawait^[[0m^[[1;4m fetch(client, paths, ^[[0m            ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7360010Z ^[[31m│^[[0m       ^[[1;4mwarehouse_db, **kw)^[[0m                                                    ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7360689Z ^[[31m│^[[0m   ^[[2m541 ^[[0m^[[2m│   │   │   ^[[0mstats.requests = client.requests                           ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7361400Z ^[[31m│^[[0m   ^[[2m542 ^[[0m^[[2m│   │   │   ^[[0mstats.quota_left, stats.quota_limit =                      ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7362185Z ^[[31m│^[[0m       client.quota(^[[33m"^[[0m^[[33mpackages.ecosyste.ms^[[0m^[[33m"^[[0m)                                   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7362943Z ^[[31m│^[[0m   ^[[2m543 ^[[0m^[[2m│   │   │   ^[[0m^[[94mreturn^[[0m stats                                               ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7363561Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7364243Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/src/keystone/sources/^[[0m^[[1mr^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7364986Z ^[[31m│^[[0m ^[[1megistry.py^[[0m:513 in fetch                                                      ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7365549Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7366172Z ^[[31m│^[[0m   ^[[2m510 ^[[0m^[[2m│   │   ^[[0mwanted = universe(warehouse_db, critical)                      ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7367152Z ^[[31m│^[[0m   ^[[2m511 ^[[0m^[[2m│   │   ^[[0m^[[94mif^[[0m limit ^[[95mis^[[0m ^[[95mnot^[[0m ^[[94mNone^[[0m:                                          ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7367916Z ^[[31m│^[[0m   ^[[2m512 ^[[0m^[[2m│   │   │   ^[[0mwanted = wanted[:limit]                                    ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7369150Z ^[[31m│^[[0m ^[[31m❱ ^[[0m513 ^[[2m│   │   ^[[0m^[[94mawait^[[0m bulk_lookup(client, stale(^[[33m"^[[0m^[[33mecosystems^[[0m^[[33m"^[[0m, wanted), stats,  ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7369911Z ^[[31m│^[[0m       write_batch)                                                           ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7370541Z ^[[31m│^[[0m   ^[[2m514 ^[[0m^[[2m│   │   ^[[0m^[[94mif^[[0m npm:                                                        ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7371413Z ^[[31m│^[[0m   ^[[2m515 ^[[0m^[[2m│   │   │   ^[[0mnpm_wanted = [w ^[[94mfor^[[0m w ^[[95min^[[0m wanted ^[[94mif^[[0m w.ecosystem == ^[[33m"^[[0m^[[33mnpm^[[0m^[[33m"^[[0m]   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7372377Z ^[[31m│^[[0m   ^[[2m516 ^[[0m^[[2m│   │   │   ^[[0mtodo = stale(^[[33m"^[[0m^[[33mnpm_registry^[[0m^[[33m"^[[0m, npm_wanted)                   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7373087Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7373779Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/src/keystone/sources/^[[0m^[[1mr^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7374535Z ^[[31m│^[[0m ^[[1megistry.py^[[0m:277 in bulk_lookup                                                ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7375105Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7375788Z ^[[31m│^[[0m   ^[[2m274 ^[[0m^[[2m│   │   ^[[0m^[[94masync^[[0m ^[[94mwith^[[0m client.request(                                     ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7376771Z ^[[31m│^[[0m   ^[[2m275 ^[[0m^[[2m│   │   │   ^[[0m^[[33m"^[[0m^[[33mPOST^[[0m^[[33m"^[[0m, url, json_body={^[[33m"^[[0m^[[33mpurls^[[0m^[[33m"^[[0m: [w.purl ^[[94mfor^[[0m w ^[[95min^[[0m batch]}  ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7377661Z ^[[31m│^[[0m   ^[[2m276 ^[[0m^[[2m│   │   ^[[0m) ^[[94mas^[[0m response:                                                 ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7378594Z ^[[31m│^[[0m ^[[31m❱ ^[[0m277 ^[[2m│   │   │   ^[[0mbody = ^[[1;4;94mawait^[[0m^[[1;4m response.aread()^[[0m                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7379377Z ^[[31m│^[[0m   ^[[2m278 ^[[0m^[[2m│   │   │   ^[[0mstatus = response.status_code                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7380145Z ^[[31m│^[[0m   ^[[2m279 ^[[0m^[[2m│   │   ^[[0mstats.requests += ^[[94m1^[[0m                                            ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7380882Z ^[[31m│^[[0m   ^[[2m280 ^[[0m^[[2m│   │   ^[[0mstats.bytes += ^[[96mlen^[[0m(body)                                       ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7381504Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7382162Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/.venv/lib/python3.12/s^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7382956Z ^[[31m│^[[0m ^[[2mite-packages/httpx/^[[0m^[[1m_models.py^[[0m:979 in aread                                   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7383578Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7384240Z ^[[31m│^[[0m   ^[[2m 976 ^[[0m^[[2;33m│   │   ^[[0m^[[33mRead and return the response content.^[[0m                         ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7384966Z ^[[31m│^[[0m   ^[[2m 977 ^[[0m^[[2;33m│   │   ^[[0m^[[33m"""^[[0m                                                           ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7385831Z ^[[31m│^[[0m   ^[[2m 978 ^[[0m^[[2m│   │   ^[[0m^[[94mif^[[0m ^[[95mnot^[[0m ^[[96mhasattr^[[0m(^[[96mself^[[0m, ^[[33m"^[[0m^[[33m_content^[[0m^[[33m"^[[0m):                             ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7387055Z ^[[31m│^[[0m ^[[31m❱ ^[[0m 979 ^[[2m│   │   │   ^[[0m^[[96mself^[[0m._content = ^[[33mb^[[0m^[[33m"^[[0m^[[33m"^[[0m.join(^[[1;4m[part ^[[0m^[[1;4;94masync^[[0m^[[1;4m ^[[0m^[[1;4;94mfor^[[0m^[[1;4m part ^[[0m^[[1;4;95min^[[0m^[[1;4m ^[[0m         ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7388362Z ^[[31m│^[[0m        ^[[1;4;96mself^[[0m^[[1;4m.aiter_bytes()]^[[0m)                                                  ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7389246Z ^[[31m│^[[0m   ^[[2m 980 ^[[0m^[[2m│   │   ^[[0m^[[94mreturn^[[0m ^[[96mself^[[0m._content                                          ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7389946Z ^[[31m│^[[0m   ^[[2m 981 ^[[0m^[[2m│   ^[[0m                                                                  ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7390682Z ^[[31m│^[[0m   ^[[2m 982 ^[[0m^[[2m│   ^[[0m^[[94masync^[[0m ^[[94mdef^[[0m^[[90m ^[[0m^[[92maiter_bytes^[[0m(                                            ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7391370Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7392019Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/.venv/lib/python3.12/s^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7392809Z ^[[31m│^[[0m ^[[2mite-packages/httpx/^[[0m^[[1m_models.py^[[0m:997 in aiter_bytes                             ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7393439Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7394078Z ^[[31m│^[[0m   ^[[2m 994 ^[[0m^[[2m│   │   │   ^[[0mdecoder = ^[[96mself^[[0m._get_content_decoder()                     ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7394821Z ^[[31m│^[[0m   ^[[2m 995 ^[[0m^[[2m│   │   │   ^[[0mchunker = ByteChunker(chunk_size=chunk_size)              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7395587Z ^[[31m│^[[0m   ^[[2m 996 ^[[0m^[[2m│   │   │   ^[[0m^[[94mwith^[[0m request_context(request=^[[96mself^[[0m._request):              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7396503Z ^[[31m│^[[0m ^[[31m❱ ^[[0m 997 ^[[2m│   │   │   │   ^[[0m^[[94masync^[[0m ^[[94mfor^[[0m raw_bytes ^[[95min^[[0m ^[[1;4;96mself^[[0m^[[1;4m.aiter_raw()^[[0m:              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7397318Z ^[[31m│^[[0m   ^[[2m 998 ^[[0m^[[2m│   │   │   │   │   ^[[0mdecoded = decoder.decode(raw_bytes)               ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7398304Z ^[[31m│^[[0m   ^[[2m 999 ^[[0m^[[2m│   │   │   │   │   ^[[0m^[[94mfor^[[0m chunk ^[[95min^[[0m chunker.decode(decoded):             ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7399132Z ^[[31m│^[[0m   ^[[2m1000 ^[[0m^[[2m│   │   │   │   │   │   ^[[0m^[[94myield^[[0m chunk                                   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7399761Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7400430Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/.venv/lib/python3.12/s^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7401211Z ^[[31m│^[[0m ^[[2mite-packages/httpx/^[[0m^[[1m_models.py^[[0m:1055 in aiter_raw                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7401838Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7402451Z ^[[31m│^[[0m   ^[[2m1052 ^[[0m^[[2m│   │   ^[[0mchunker = ByteChunker(chunk_size=chunk_size)                  ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7403110Z ^[[31m│^[[0m   ^[[2m1053 ^[[0m^[[2m│   │   ^[[0m                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7403999Z ^[[31m│^[[0m   ^[[2m1054 ^[[0m^[[2m│   │   ^[[0m^[[94mwith^[[0m request_context(request=^[[96mself^[[0m._request):                  ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7405092Z ^[[31m│^[[0m ^[[31m❱ ^[[0m1055 ^[[2m│   │   │   ^[[0m^[[94masync^[[0m ^[[94mfor^[[0m raw_stream_bytes ^[[95min^[[0m ^[[1;4;96mself^[[0m^[[1;4m.stream^[[0m:                ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7406052Z ^[[31m│^[[0m   ^[[2m1056 ^[[0m^[[2m│   │   │   │   ^[[0m^[[96mself^[[0m._num_bytes_downloaded += ^[[96mlen^[[0m(raw_stream_bytes)   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7406871Z ^[[31m│^[[0m   ^[[2m1057 ^[[0m^[[2m│   │   │   │   ^[[0m^[[94mfor^[[0m chunk ^[[95min^[[0m chunker.decode(raw_stream_bytes):        ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7407689Z ^[[31m│^[[0m   ^[[2m1058 ^[[0m^[[2m│   │   │   │   │   ^[[0m^[[94myield^[[0m chunk                                       ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7408542Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7409253Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/.venv/lib/python3.12/s^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7410051Z ^[[31m│^[[0m ^[[2mite-packages/httpx/^[[0m^[[1m_client.py^[[0m:176 in __aiter__                               ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7410706Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7411340Z ^[[31m│^[[0m   ^[[2m 173 ^[[0m^[[2m│   │   ^[[0m^[[96mself^[[0m._start = start                                           ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7411990Z ^[[31m│^[[0m   ^[[2m 174 ^[[0m^[[2m│   ^[[0m                                                                  ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7412855Z ^[[31m│^[[0m   ^[[2m 175 ^[[0m^[[2m│   ^[[0m^[[94masync^[[0m ^[[94mdef^[[0m^[[90m ^[[0m^[[92m__aiter__^[[0m(^[[96mself^[[0m) -> typing.AsyncIterator[^[[96mbytes^[[0m]:         ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7413879Z ^[[31m│^[[0m ^[[31m❱ ^[[0m 176 ^[[2m│   │   ^[[0m^[[94masync^[[0m ^[[94mfor^[[0m chunk ^[[95min^[[0m ^[[1;4;96mself^[[0m^[[1;4m._stream^[[0m:                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7414736Z ^[[31m│^[[0m   ^[[2m 177 ^[[0m^[[2m│   │   │   ^[[0m^[[94myield^[[0m chunk                                               ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7415389Z ^[[31m│^[[0m   ^[[2m 178 ^[[0m^[[2m│   ^[[0m                                                                  ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7416202Z ^[[31m│^[[0m   ^[[2m 179 ^[[0m^[[2m│   ^[[0m^[[94masync^[[0m ^[[94mdef^[[0m^[[90m ^[[0m^[[92maclose^[[0m(^[[96mself^[[0m) -> ^[[94mNone^[[0m:                                   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7416941Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7417599Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/.venv/lib/python3.12/s^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7418655Z ^[[31m│^[[0m ^[[2mite-packages/httpx/_transports/^[[0m^[[1mdefault.py^[[0m:270 in __aiter__                   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7419311Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7419984Z ^[[31m│^[[0m   ^[[2m267 ^[[0m^[[2m│   │   ^[[0m^[[96mself^[[0m._httpcore_stream = httpcore_stream                        ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7420671Z ^[[31m│^[[0m   ^[[2m268 ^[[0m^[[2m│   ^[[0m                                                                   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7421524Z ^[[31m│^[[0m   ^[[2m269 ^[[0m^[[2m│   ^[[0m^[[94masync^[[0m ^[[94mdef^[[0m^[[90m ^[[0m^[[92m__aiter__^[[0m(^[[96mself^[[0m) -> typing.AsyncIterator[^[[96mbytes^[[0m]:          ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7422467Z ^[[31m│^[[0m ^[[31m❱ ^[[0m270 ^[[2m│   │   ^[[0m^[[94mwith^[[0m ^[[1;4mmap_httpcore_exceptions()^[[0m:                                ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7423347Z ^[[31m│^[[0m   ^[[2m271 ^[[0m^[[2m│   │   │   ^[[0m^[[94masync^[[0m ^[[94mfor^[[0m part ^[[95min^[[0m ^[[96mself^[[0m._httpcore_stream:                   ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7424150Z ^[[31m│^[[0m   ^[[2m272 ^[[0m^[[2m│   │   │   │   ^[[0m^[[94myield^[[0m part                                             ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7424942Z ^[[31m│^[[0m   ^[[2m273 ^[[0m                                                                       ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7425471Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7426242Z ^[[31m│^[[0m ^[[2m/home/runner/work/_temp/uv-python-dir/cpython-3.12.16-linux-x86_64-gnu/lib/p^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7427016Z ^[[31m│^[[0m ^[[2mython3.12/^[[0m^[[1mcontextlib.py^[[0m:158 in __exit__                                      ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7427629Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7428379Z ^[[31m│^[[0m   ^[[2m155 ^[[0m^[[2m│   │   │   │   ^[[0m^[[2m# tell if we get the same exception back^[[0m               ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7429068Z ^[[31m│^[[0m   ^[[2m156 ^[[0m^[[2m│   │   │   │   ^[[0mvalue = typ()                                          ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7429734Z ^[[31m│^[[0m   ^[[2m157 ^[[0m^[[2m│   │   │   ^[[0m^[[94mtry^[[0m:                                                       ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7430443Z ^[[31m│^[[0m ^[[31m❱ ^[[0m158 ^[[2m│   │   │   │   ^[[0m^[[96mself^[[0m.gen.throw(value)                                  ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7431265Z ^[[31m│^[[0m   ^[[2m159 ^[[0m^[[2m│   │   │   ^[[0m^[[94mexcept^[[0m ^[[96mStopIteration^[[0m ^[[94mas^[[0m exc:                               ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7432077Z ^[[31m│^[[0m   ^[[2m160 ^[[0m^[[2m│   │   │   │   ^[[0m^[[2m# Suppress StopIteration *unless* it's the same ^[[0m       ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7432760Z ^[[31m│^[[0m       ^[[2mexception that^[[0m                                                         ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7433433Z ^[[31m│^[[0m   ^[[2m161 ^[[0m^[[2m│   │   │   │   ^[[0m^[[2m# was passed to throw().  This prevents a ^[[0m             ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7434101Z ^[[31m│^[[0m       ^[[2mStopIteration^[[0m                                                          ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7434665Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7435319Z ^[[31m│^[[0m ^[[2m/home/runner/work/keystone-pipeline/keystone-pipeline/.venv/lib/python3.12/s^[[0m ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7436132Z ^[[31m│^[[0m ^[[2mite-packages/httpx/_transports/^[[0m^[[1mdefault.py^[[0m:118 in map_httpcore_exceptions     ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7436835Z ^[[31m│^[[0m                                                                              ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7437426Z ^[[31m│^[[0m   ^[[2m115 ^[[0m^[[2m│   │   │   ^[[0m^[[94mraise^[[0m                                                      ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7438289Z ^[[31m│^[[0m   ^[[2m116 ^[[0m^[[2m│   │   ^[[0m                                                               ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7438997Z ^[[31m│^[[0m   ^[[2m117 ^[[0m^[[2m│   │   ^[[0mmessage = ^[[96mstr^[[0m(exc)                                             ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7439946Z ^[[31m│^[[0m ^[[31m❱ ^[[0m118 ^[[2m│   │   ^[[0m^[[1;4;94mraise^[[0m^[[1;4m mapped_exc(message) ^[[0m^[[1;4;94mfrom^[[0m^[[1;4;90m ^[[0m^[[1;4;96mexc^[[0m                             ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7440739Z ^[[31m│^[[0m   ^[[2m119 ^[[0m                                                                       ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7441304Z ^[[31m│^[[0m   ^[[2m120 ^[[0m                                                                       ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7442038Z ^[[31m│^[[0m   ^[[2m121 ^[[0m^[[94mclass^[[0m^[[90m ^[[0m^[[4;92mResponseStream^[[0m(SyncByteStream):                                  ^[[31m│^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7442772Z ^[[31m╰──────────────────────────────────────────────────────────────────────────────╯^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.7443180Z ^[[1;91mReadError^[[0m
+publish	UNKNOWN STEP	2026-10-29T17:52:48.9163999Z ##[error]Process completed with exit code 1.
+publish	UNKNOWN STEP	2026-10-29T17:52:48.9281557Z ##[group]Run bash .github/scripts/failure-issue.sh

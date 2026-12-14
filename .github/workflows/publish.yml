@@ -240,6 +240,32 @@ jobs:
           path: data/publish/site
           retention-days: 7
       - if: failure()
-        run: bash .github/scripts/failure-issue.sh
+        run: |
+          uv run --no-sync keystone oncall stage || true  # failing stage, one line (ADR-099)
+          bash .github/scripts/failure-issue.sh
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # On-call triage (F5, ADR-099): classifies each failed job against config/oncall_causes.yml
+  # and comments on the failure issue. Best effort: continue-on-error, never changes the result.
+  oncall:
+    needs: [guard, publish]
+    if: failure() && (github.event_name == 'workflow_dispatch' || vars.KEYSTONE_SCHEDULES == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read  # the failed job's log
+      issues: write  # one comment on the failure issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - run: uv sync --frozen
+      - run: bash .github/scripts/oncall-triage.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

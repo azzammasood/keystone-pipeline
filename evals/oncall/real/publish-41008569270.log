@@ -1,0 +1,159 @@
+publish	Run uv run keystone warehouse build	﻿2026-10-30T06:04:10.6255323Z ##[group]Run uv run keystone warehouse build
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:10.6255909Z ^[[36;1muv run keystone warehouse build^[[0m
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:10.6274567Z shell: /usr/bin/bash -e {0}
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:10.6274802Z env:
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:10.6275047Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:10.6275370Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:10.6275915Z   KEYSTONE_RUN_ID: b2c553ba-6970-4922-ac57-2cc226409977
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:10.6276183Z ##[endgroup]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:19.7296722Z ^[[0m06:04:19  62 of 123 START test not_null_dim_repo_name_history_repo_id .................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:19.7491308Z ^[[0m06:04:19  62 of 123 PASS not_null_dim_repo_name_history_repo_id .......................... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:19.7537370Z ^[[0m06:04:19  63 of 123 START test unique_combination_dim_repo_name_history_repo_id__name_seq  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:19.8467419Z ^[[0m06:04:19  63 of 123 PASS unique_combination_dim_repo_name_history_repo_id__name_seq ...... [^[[32mPASS^[[0m in 0.09s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:19.8497035Z ^[[0m06:04:19  64 of 123 START sql table model marts.bridge_package_repo ...................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:20.1017853Z ^[[0m06:04:20  60 of 123 OK created sql table model marts.fct_repo_day ........................ [^[[32mOK^[[0m in 1.70s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:20.1024770Z ^[[0m06:04:20  64 of 123 OK created sql table model marts.bridge_package_repo ................. [^[[32mOK^[[0m in 0.25s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:20.1047308Z ^[[0m06:04:20  65 of 123 START sql table model marts.dim_repo ................................. [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:20.1067770Z ^[[0m06:04:20  66 of 123 START sql table model marts.dim_repo_rename .......................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:20.3556440Z ^[[0m06:04:20  66 of 123 OK created sql table model marts.dim_repo_rename ..................... [^[[32mOK^[[0m in 0.25s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:20.3569924Z ^[[0m06:04:20  78 of 123 START unit_test map_repo_name_id::repo_name_id_rules ................. [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:20.5067601Z ^[[0m06:04:20  78 of 123 PASS map_repo_name_id::repo_name_id_rules ............................ [^[[32mPASS^[[0m in 0.15s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:20.5126927Z ^[[0m06:04:20  83 of 123 START sql table model marts.map_repo_name_id ......................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:20.9072914Z ^[[0m06:04:20  83 of 123 OK created sql table model marts.map_repo_name_id .................... [^[[32mOK^[[0m in 0.40s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:20.9101607Z ^[[0m06:04:20  67 of 123 START test accepted_values_fct_repo_day_era__E0__E1__E2__E3 .......... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:20.9373754Z ^[[0m06:04:20  67 of 123 PASS accepted_values_fct_repo_day_era__E0__E1__E2__E3 ................ [^[[32mPASS^[[0m in 0.03s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:20.9383746Z ^[[0m06:04:20  68 of 123 START test assert_fct_repo_day_conserves_events ...................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.1209863Z ^[[0m06:04:21  65 of 123 OK created sql table model marts.dim_repo ............................ [^[[32mOK^[[0m in 1.01s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.1236311Z ^[[0m06:04:21  69 of 123 START test not_null_fct_repo_day_activity_date ....................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.1386475Z ^[[0m06:04:21  69 of 123 PASS not_null_fct_repo_day_activity_date ............................. [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.1399046Z ^[[0m06:04:21  70 of 123 START test not_null_fct_repo_day_completeness_period ................. [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.1566759Z ^[[0m06:04:21  70 of 123 PASS not_null_fct_repo_day_completeness_period ....................... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.1596355Z ^[[0m06:04:21  71 of 123 START test not_null_fct_repo_day_repo_id ............................. [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.1746663Z ^[[0m06:04:21  71 of 123 PASS not_null_fct_repo_day_repo_id ................................... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.1776717Z ^[[0m06:04:21  72 of 123 START test unique_combination_fct_repo_day_activity_date__repo_id__era__completeness_period  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.3557642Z ^[[0m06:04:21  72 of 123 PASS unique_combination_fct_repo_day_activity_date__repo_id__era__completeness_period  [^[[32mPASS^[[0m in 0.18s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.3576552Z ^[[0m06:04:21  73 of 123 START test accepted_values_bridge_package_repo_confidence__high__medium__low  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.4207406Z ^[[0m06:04:21  73 of 123 PASS accepted_values_bridge_package_repo_confidence__high__medium__low  [^[[32mPASS^[[0m in 0.06s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.4236655Z ^[[0m06:04:21  74 of 123 START test accepted_values_bridge_package_repo_repo_match__unique_name__ambiguous_name__not_seen__not_github  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.4917274Z ^[[0m06:04:21  74 of 123 PASS accepted_values_bridge_package_repo_repo_match__unique_name__ambiguous_name__not_seen__not_github  [^[[32mPASS^[[0m in 0.07s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.4953878Z ^[[0m06:04:21  75 of 123 START test not_null_bridge_package_repo_package_key .................. [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.5297000Z ^[[0m06:04:21  75 of 123 PASS not_null_bridge_package_repo_package_key ........................ [^[[32mPASS^[[0m in 0.03s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.5336631Z ^[[0m06:04:21  76 of 123 START test relationships_bridge_package_repo_package_key__package_key__ref_dim_package_  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.5950570Z ^[[0m06:04:21  76 of 123 PASS relationships_bridge_package_repo_package_key__package_key__ref_dim_package_  [^[[32mPASS^[[0m in 0.06s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.5967053Z ^[[0m06:04:21  77 of 123 START test unique_combination_bridge_package_repo_package_key__repo_host__repo_full_name  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.6159352Z ^[[0m06:04:21  77 of 123 PASS unique_combination_bridge_package_repo_package_key__repo_host__repo_full_name  [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.6175849Z ^[[0m06:04:21  79 of 123 START test accepted_values_dim_repo_rename_status__auto_exact__accepted  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.6294130Z ^[[0m06:04:21  68 of 123 PASS assert_fct_repo_day_conserves_events ............................ [^[[32mPASS^[[0m in 0.69s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.6304262Z ^[[0m06:04:21  80 of 123 START test assert_rename_changes_the_name ............................ [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.6415728Z ^[[0m06:04:21  79 of 123 PASS accepted_values_dim_repo_rename_status__auto_exact__accepted .... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.6427753Z ^[[0m06:04:21  81 of 123 START test not_null_dim_repo_rename_repo_id .......................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.6505944Z ^[[0m06:04:21  80 of 123 PASS assert_rename_changes_the_name .................................. [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.6533037Z ^[[0m06:04:21  82 of 123 START test unique_combination_dim_repo_rename_repo_id__from_name__to_name__renamed_before  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.6830935Z ^[[0m06:04:21  81 of 123 PASS not_null_dim_repo_rename_repo_id ................................ [^[[32mPASS^[[0m in 0.04s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.6843928Z ^[[0m06:04:21  82 of 123 PASS unique_combination_dim_repo_rename_repo_id__from_name__to_name__renamed_before  [^[[32mPASS^[[0m in 0.03s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.6857656Z ^[[0m06:04:21  84 of 123 START test accepted_values_map_repo_name_id_rule__review__spell_covers__unique_name_near__unique_name_id_existed__unique_name_far__several_ids  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.6868965Z ^[[0m06:04:21  85 of 123 START test accepted_values_map_repo_name_id_status__auto_exact__accepted__suggested__rejected  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.7249370Z ^[[0m06:04:21  85 of 123 PASS accepted_values_map_repo_name_id_status__auto_exact__accepted__suggested__rejected  [^[[32mPASS^[[0m in 0.04s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.7271104Z ^[[0m06:04:21  86 of 123 START test not_null_map_repo_name_id_repo_name_lower ................. [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.7330850Z ^[[0m06:04:21  84 of 123 PASS accepted_values_map_repo_name_id_rule__review__spell_covers__unique_name_near__unique_name_id_existed__unique_name_far__several_ids  [^[[32mPASS^[[0m in 0.05s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.7343018Z ^[[0m06:04:21  87 of 123 START test unique_combination_map_repo_name_id_repo_name_lower__event_hour  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.7548623Z ^[[0m06:04:21  86 of 123 PASS not_null_map_repo_name_id_repo_name_lower ....................... [^[[32mPASS^[[0m in 0.03s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.7564112Z ^[[0m06:04:21  88 of 123 START test not_null_dim_repo_repo_id ................................. [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.7570431Z ^[[0m06:04:21  87 of 123 PASS unique_combination_map_repo_name_id_repo_name_lower__event_hour . [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.7630327Z ^[[0m06:04:21  89 of 123 START test not_null_dim_repo_repo_name ............................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.7792953Z ^[[0m06:04:21  88 of 123 PASS not_null_dim_repo_repo_id ....................................... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.7807247Z ^[[0m06:04:21  90 of 123 START test relationships_bridge_package_repo_repo_id__repo_id__ref_dim_repo_  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.7812491Z ^[[0m06:04:21  89 of 123 PASS not_null_dim_repo_repo_name ..................................... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.7896349Z ^[[0m06:04:21  91 of 123 START test relationships_dim_repo_name_history_repo_id__repo_id__ref_dim_repo_  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.8100210Z ^[[0m06:04:21  90 of 123 PASS relationships_bridge_package_repo_repo_id__repo_id__ref_dim_repo_  [^[[32mPASS^[[0m in 0.03s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.8111416Z ^[[0m06:04:21  92 of 123 START test relationships_fct_repo_day_repo_id__repo_id__ref_dim_repo_  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.8625967Z ^[[0m06:04:21  91 of 123 PASS relationships_dim_repo_name_history_repo_id__repo_id__ref_dim_repo_  [^[[32mPASS^[[0m in 0.07s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.8634743Z ^[[0m06:04:21  93 of 123 START test unique_dim_repo_repo_id ................................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.9048011Z ^[[0m06:04:21  92 of 123 PASS relationships_fct_repo_day_repo_id__repo_id__ref_dim_repo_ ...... [^[[32mPASS^[[0m in 0.09s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.9080765Z ^[[0m06:04:21  94 of 123 START sql table model metrics.metric_maint_v1_repo_day ............... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.9154004Z ^[[0m06:04:21  93 of 123 PASS unique_dim_repo_repo_id ......................................... [^[[32mPASS^[[0m in 0.05s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.9180349Z ^[[0m06:04:21  95 of 123 START sql table model metrics.metric_maint_v2_repo_day ............... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.9767196Z ^[[0m06:04:21  94 of 123 OK created sql table model metrics.metric_maint_v1_repo_day .......... [^[[32mOK^[[0m in 0.06s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:21.9795634Z ^[[0m06:04:21  96 of 123 START sql table model metrics.metric_release_v1_repo_day ............. [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.0667534Z ^[[0m06:04:22  96 of 123 OK created sql table model metrics.metric_release_v1_repo_day ........ [^[[32mOK^[[0m in 0.09s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.0682432Z ^[[0m06:04:22  97 of 123 START sql table model intermediate.int_repo_identity ................. [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.2172386Z ^[[0m06:04:22  95 of 123 OK created sql table model metrics.metric_maint_v2_repo_day .......... [^[[32mOK^[[0m in 0.30s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.2196878Z ^[[0m06:04:22  98 of 123 START test accepted_values_metric_maint_v1_repo_day_era__E1__E2 ...... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.2657428Z ^[[0m06:04:22  98 of 123 PASS accepted_values_metric_maint_v1_repo_day_era__E1__E2 ............ [^[[32mPASS^[[0m in 0.04s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.2686375Z ^[[0m06:04:22  99 of 123 START test not_null_metric_maint_v1_repo_day_repo_id ................. [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.2957073Z ^[[0m06:04:22  99 of 123 PASS not_null_metric_maint_v1_repo_day_repo_id ....................... [^[[32mPASS^[[0m in 0.03s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.2986545Z ^[[0m06:04:22  100 of 123 START test unique_combination_metric_maint_v1_repo_day_activity_date__repo_id__era__completeness_period  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.3177435Z ^[[0m06:04:22  100 of 123 PASS unique_combination_metric_maint_v1_repo_day_activity_date__repo_id__era__completeness_period  [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.3236930Z ^[[0m06:04:22  101 of 123 START test accepted_values_metric_release_v1_repo_day_era__E1__E2__E3  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.3522277Z ^[[0m06:04:22  101 of 123 PASS accepted_values_metric_release_v1_repo_day_era__E1__E2__E3 ..... [^[[32mPASS^[[0m in 0.03s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.3534521Z ^[[0m06:04:22  102 of 123 START test not_null_metric_release_v1_repo_day_repo_id .............. [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.3716060Z ^[[0m06:04:22  102 of 123 PASS not_null_metric_release_v1_repo_day_repo_id .................... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.3733959Z ^[[0m06:04:22  103 of 123 START test unique_combination_metric_release_v1_repo_day_activity_date__repo_id__era__completeness_period  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.3903677Z ^[[0m06:04:22  103 of 123 PASS unique_combination_metric_release_v1_repo_day_activity_date__repo_id__era__completeness_period  [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.3919059Z ^[[0m06:04:22  104 of 123 START test accepted_values_metric_maint_v2_repo_day_era__E3 ......... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.4170858Z ^[[0m06:04:22  97 of 123 OK created sql table model intermediate.int_repo_identity ............ [^[[32mOK^[[0m in 0.35s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.4175737Z ^[[0m06:04:22  104 of 123 PASS accepted_values_metric_maint_v2_repo_day_era__E3 ............... [^[[32mPASS^[[0m in 0.03s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.4197337Z ^[[0m06:04:22  105 of 123 START test not_null_metric_maint_v2_repo_day_repo_id ................ [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.4201747Z ^[[0m06:04:22  106 of 123 START test unique_combination_metric_maint_v2_repo_day_activity_date__repo_id__era__completeness_period  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.4436883Z ^[[0m06:04:22  105 of 123 PASS not_null_metric_maint_v2_repo_day_repo_id ...................... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.4456782Z ^[[0m06:04:22  107 of 123 START test accepted_values_int_repo_identity_id_rule__ecosystems_current__ecosystems_previous_name__gharchive_unique_name__gharchive_latest_holder__ambiguous__not_seen  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.4807919Z ^[[0m06:04:22  107 of 123 PASS accepted_values_int_repo_identity_id_rule__ecosystems_current__ecosystems_previous_name__gharchive_unique_name__gharchive_latest_holder__ambiguous__not_seen  [^[[32mPASS^[[0m in 0.03s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.4838839Z ^[[0m06:04:22  108 of 123 START test not_null_int_repo_identity_repo_name_lower ............... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.4932423Z ^[[0m06:04:22  106 of 123 PASS unique_combination_metric_maint_v2_repo_day_activity_date__repo_id__era__completeness_period  [^[[32mPASS^[[0m in 0.07s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.4944831Z ^[[0m06:04:22  109 of 123 START test unique_int_repo_identity_repo_name_lower ................. [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.5062857Z ^[[0m06:04:22  108 of 123 PASS not_null_int_repo_identity_repo_name_lower ..................... [^[[32mPASS^[[0m in 0.03s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.5119798Z ^[[0m06:04:22  109 of 123 PASS unique_int_repo_identity_repo_name_lower ....................... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.5134757Z ^[[0m06:04:22  110 of 123 START unit_test map_package_repo::package_repo_rules ................ [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.7213176Z ^[[0m06:04:22  110 of 123 PASS map_package_repo::package_repo_rules ........................... [^[[32mPASS^[[0m in 0.21s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:22.7224610Z ^[[0m06:04:22  111 of 123 START sql table model marts.map_package_repo ........................ [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.1659273Z ^[[0m06:04:23  111 of 123 OK created sql table model marts.map_package_repo ................... [^[[32mOK^[[0m in 0.44s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.1679676Z ^[[0m06:04:23  112 of 123 START test accepted_values_map_package_repo_confidence__high__medium__low  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.1684178Z ^[[0m06:04:23  113 of 123 START test accepted_values_map_package_repo_rule__review__sources_agree__contested__single_source__single_source_unverified__most_sources__llm__tie__outvoted__fix_reference_only  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.3363910Z ^[[0m06:04:23  112 of 123 PASS accepted_values_map_package_repo_confidence__high__medium__low . [^[[32mPASS^[[0m in 0.17s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.3375635Z ^[[0m06:04:23  114 of 123 START test accepted_values_map_package_repo_status__auto_exact__accepted__suggested__rejected  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.3389627Z ^[[0m06:04:23  113 of 123 PASS accepted_values_map_package_repo_rule__review__sources_agree__contested__single_source__single_source_unverified__most_sources__llm__tie__outvoted__fix_reference_only  [^[[32mPASS^[[0m in 0.17s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.3447898Z ^[[0m06:04:23  115 of 123 START test assert_auto_exact_is_exact ............................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.3580917Z ^[[0m06:04:23  114 of 123 PASS accepted_values_map_package_repo_status__auto_exact__accepted__suggested__rejected  [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.3593974Z ^[[0m06:04:23  116 of 123 START test assert_llm_choices_were_listed ........................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.3655618Z ^[[0m06:04:23  115 of 123 PASS assert_auto_exact_is_exact ..................................... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.3665987Z ^[[0m06:04:23  117 of 123 START test assert_one_decided_repo_per_package ...................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.3775891Z ^[[0m06:04:23  116 of 123 PASS assert_llm_choices_were_listed ................................. [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.3787283Z ^[[0m06:04:23  118 of 123 START test assert_review_decisions_still_apply ...................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.3861628Z ^[[0m06:04:23  117 of 123 PASS assert_one_decided_repo_per_package ............................ [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.3872456Z ^[[0m06:04:23  119 of 123 START test not_null_map_package_repo_package_key .................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.4033198Z ^[[0m06:04:23  119 of 123 PASS not_null_map_package_repo_package_key .......................... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.4051147Z ^[[0m06:04:23  120 of 123 START test not_null_map_package_repo_repo_key ....................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.4155669Z ^[[0m06:04:23  118 of 123 FAIL 3 assert_review_decisions_still_apply .......................... [^[[31mFAIL 3^[[0m in 0.04s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.4176381Z ^[[0m06:04:23  121 of 123 START test not_null_map_package_repo_status ......................... [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.4293003Z ^[[0m06:04:23  120 of 123 PASS not_null_map_package_repo_repo_key ............................. [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.4310149Z ^[[0m06:04:23  122 of 123 START test relationships_map_package_repo_package_key__package_key__ref_int_package_universe_  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.4436950Z ^[[0m06:04:23  121 of 123 PASS not_null_map_package_repo_status ............................... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.4448088Z ^[[0m06:04:23  123 of 123 START test unique_combination_map_package_repo_package_key__repo_key  [RUN]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.4659965Z ^[[0m06:04:23  123 of 123 PASS unique_combination_map_package_repo_package_key__repo_key ...... [^[[32mPASS^[[0m in 0.02s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.4699836Z ^[[0m06:04:23  122 of 123 PASS relationships_map_package_repo_package_key__package_key__ref_int_package_universe_  [^[[32mPASS^[[0m in 0.04s]
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.4766840Z ^[[0m06:04:23
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.4770574Z ^[[0m06:04:23  Finished running 3 seeds, 17 table models, 89 data tests, 5 unit tests, 9 view models in 0 hours 0 minutes and 10.39 seconds (10.39s).
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.5399837Z ^[[0m06:04:23
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.5402817Z ^[[0m06:04:23  ^[[31mCompleted with 1 error, 0 partial successes, and 0 warnings:^[[0m
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.5405947Z ^[[0m06:04:23
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.5411150Z ^[[0m06:04:23  [^[[31mERROR^[[0m]: in test assert_review_decisions_still_apply (tests/assert_review_decisions_still_apply.sql)
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.5414638Z ^[[0m06:04:23    Got 3 results, configured to fail if != 0
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.5417836Z ^[[0m06:04:23
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.5422281Z ^[[0m06:04:23    compiled code at /home/runner/work/keystone-pipeline/keystone-pipeline/data/warehouse/dbt-target/compiled/keystone/tests/assert_review_decisions_still_apply.sql
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.5425581Z ^[[0m06:04:23
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.5429495Z ^[[0m06:04:23  Done. PASS=122 WARN=0 ERROR=1 SKIP=0 NO-OP=0 REUSED=0 TOTAL=123
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.5463148Z failed test test.keystone.assert_review_decisions_still_apply (first 30 rows):
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.5505028Z ^[[0m06:04:23  Running with dbt=1.12.6
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.5720286Z ^[[0m06:04:23  Registered adapter: duckdb=1.11.0
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.8087834Z ^[[0m06:04:23  Found 26 models, 89 data tests, 3 seeds, 1 sql operation, 8 sources, 506 macros, 5 unit tests
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.8107199Z ^[[0m06:04:23
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.8111130Z ^[[0m06:04:23  Concurrency: 2 threads (target='duckdb')
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.8114113Z ^[[0m06:04:23
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.9176999Z Previewing inline node:
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.9177540Z | subject      | subject_key       | candidate           | listed               |
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.9178010Z | ------------ | ----------------- | ------------------- | -------------------- |
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.9178436Z | package_repo | PyPI/mercurial    | github.com#901662   | github.com/libgit... |
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.9178893Z | package_repo | PyPI/glance-store | github.com#21909965 | github.com/openst... |
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.9179362Z | package_repo | PyPI/subiquity    | github.com#37095216 | github.com/canoni... |
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:23.9179612Z
+publish	Run uv run keystone warehouse build	2026-10-30T06:04:26.3218957Z ##[error]Process completed with exit code 1.

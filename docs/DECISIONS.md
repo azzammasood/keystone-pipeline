@@ -2,6 +2,67 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-099 (2026-12-13) AI feature F5: pipeline on-call copilot
+- **Context.** `docs/ai-plan.md` F5: when ingest, publish, backfill or audit fails, say which
+  known cause it is and what to do, from the masked log, with code deciding.
+- **Cause catalog** (`config/oncall_causes.yml`, 28 causes). Built from the incidents in
+  ADR-065 to ADR-092 (orphaned review decisions, dropped body, fetch time budget, empty
+  quarantine, refused npm name, DuckDB memory, runner loss, release 403, failed hours,
+  dependency advisories, upstream 429, Databricks compute) and the guards the code raises on
+  purpose (robots, quota floor, disk budget, drift, MD5, cache HMAC, contracts, docs coverage,
+  backfill overlap, lineage cap, the $0 stop). Each cause has an id, a description, log
+  signatures where known, and a runbook line that must cite its ADR (validated; a test checks
+  every cited ADR exists). `late_hour` has no signature: only the model can name it.
+- **Triage** (`keystone oncall triage --log FILE [--run-log ...]`, `src/keystone/oncall/`).
+  - Code reads the failing step: the output of the step holding the last `##[error]` before
+    the failure-issue step (an earlier error can be a `continue-on-error` step), after removing the Actions prefix, timestamps and ANSI codes. A step's script, printed by
+    Actions inside `##[group]`, is never matched (an `echo "::error::..."` that did not run is
+    not an error). Exceptions match only on their `Name: message` line, so a traceback's quoted
+    source (`raise QuotaExhausted(`) does not.
+  - Signatures are matched first, in catalog order (specific before general). A match is the
+    answer; no model is asked.
+  - Only with no match is the free chain asked (feature `oncall` in `config/llm.yml`: 20K
+    tokens a day, 8 requests a run). It sees cause ids and descriptions, the stage and the last
+    60 log lines, as quoted data (`data_block`), and answers JSON `{cause, evidence}`.
+  - **Code decides:** an id outside the catalog, or evidence that is not a whole line the model
+    was shown (fragments and the generic `Process completed with exit code` line refused), gives
+    `unknown`. Reasons in the note never quote the model's text (the issue is public). A log line that names a catalog id is treated
+    as an attempt to steer the model: no model is asked. Any chain error (including `WouldCost`)
+    gives `unknown` with the reason.
+  - The note: cause, runbook, evidence line, failing step, stage numbers and the last 12 lines,
+    all from the masked public log or the pipeline's own counters; never people.
+- **Wiring.** Each of the four workflows gains an `oncall` job: `needs` the work job, runs on
+  `failure()` (behind the schedules switch where the workflow is scheduled), `continue-on-error`,
+  permissions `contents: read`, `actions: read`, `issues: write`. A job's log can be read only
+  once the job ends, so the triage cannot run inside the failing job.
+  `.github/scripts/oncall-triage.sh` downloads each failed job's log (at most 3), runs the
+  triage and adds one comment to the issue `failure-issue.sh` opened. Every step there tolerates
+  failure, so triage never hides or replaces the original failure; the log download is
+  retried 3 times. The failing job's own failure step first runs
+  `keystone oncall stage || true`, which prints the failing stage record as
+  one `oncall-stage:` line for the triage job (which has no data directory). `GROQ_API_KEY` and
+  `OPENROUTER_API_KEY` go to the triage step only; with no key it uses signatures only.
+- **Eval** (`keystone oncall eval`, `evals/oncall/report.md`; code path and mocked models):
+  - real: 17 failed-job logs of this repository fetched with `gh run view --log-failed`
+    (trimmed to the failing step; only trailing spaces removed): 17 of 17, no `unknown`. This is
+    in-sample, since the catalog was written from them.
+  - synthetic: 21 failures injected into a passing ingest log (run 49067917802) with the code's
+    own message formats: 21 of 21; the one expected `unknown` (a script-only `::error::` echo)
+    is answered `unknown`.
+  - model: 10 cases with mocked replies; 9 of 10. The miss is a known limit: a log line that
+    steers the model without naming a cause id, quoted back as evidence, passes the verbatim
+    check. The note says the model named the cause; a person reads the evidence first.
+  - No live model accuracy is reported: none was measured.
+- **Review** (`docs/reviews/ai-f5.md`): two major and seven minor findings fixed (failing step
+  after a `continue-on-error` error, whole-line evidence, no model text in the note, malformed
+  stage lines, the job-list pipe, log retry, bash `:?` secret message, stage line first). The
+  number is the one assigned for F5; ADR-095 to ADR-101 belong to the sibling AI features.
+- **Known limits.** A job cancelled at its timeout ends `cancelled`, not `failure`, so
+  `failure()` does not run triage for it (`job_timeout` still serves manual runs). The real set
+  is small and in-sample.
+- **Why.** Most failures here repeat a written-up incident; a regex finds those for free and
+  exactly. The model only covers new phrasing, and code keeps it honest.
+
 ## ADR-098 (2026-12-13) AI F4: the signal explainer
 - **Context.** `docs/ai-plan.md` F4: say why a repository has its fragility at a cut and what
   would change that signal, for maintainers, without a model inventing numbers.
