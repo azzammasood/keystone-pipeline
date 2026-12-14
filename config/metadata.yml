@@ -193,6 +193,24 @@ datasets:
       Validated answers of the language-model rung: a candidate from the listed set, a
       decline, or a refusal (an unlisted answer); empty while the rung is skipped.
     contract: metadata/contracts/resolve_llm_choices.odcs.yaml
+  - id: file://keystone/silver/llm/calls
+    title: Language-model call ledger
+    layer: silver
+    domain: operations
+    classification: public
+    description: >-
+      One row per HTTP attempt to a free model (ADR-101): feature, model, outcome, tokens and
+      latency; never a prompt or an answer.
+    contract: metadata/contracts/llm_calls.odcs.yaml
+  - id: file://keystone/silver/llm/eval_items
+    title: Eval results
+    layer: silver
+    domain: operations
+    classification: public
+    description: >-
+      Golden-set eval results (ADR-101): one row per run, item, variant and model, scored by
+      code (result rows compared, never SQL text).
+    contract: metadata/contracts/llm_eval_items.odcs.yaml
   - id: duckdb://keystone/rollup.main.repo_hour
     title: Rollup repo_hour (free engine)
     layer: rollup
@@ -361,3 +379,33 @@ column_docs:
     model: Model identifier.
     candidates: The listed candidates, pipe-separated, exactly as asked.
     decided_at: When the answer was recorded (UTC).
+  llm_calls:
+    called_at: When the attempt ended (UTC).
+    feature: Feature that made the call (config/llm.yml).
+    provider: Provider of the model (groq or openrouter).
+    model: Model identifier.
+    outcome: ok, rate_limited, transport, http_error, empty, no_key, unlisted or would_cost.
+    status: HTTP status; null when no request was answered.
+    prompt_tokens: Input tokens reported by the provider.
+    completion_tokens: Output tokens reported by the provider.
+    latency_ms: Request time in milliseconds.
+    input_sha256: SHA-256 of the feature, prompt and schema (never the prompt itself).
+    ledger: main (the publish run's ledger) or eval (the eval workflow's ledger).
+    source_line: Line in the ledger file.
+  llm_eval_items:
+    run_id: Pipeline run id of the eval run.
+    run_at: When the run started (UTC).
+    suite: Golden suite (folder under evals/).
+    slice: full, daily (a seventh of the suite) or probe (one model alone).
+    item_id: Golden item id.
+    variant: 0 for the question, n for paraphrase n.
+    expect: What a correct run does (answer, refuse, reject, block).
+    got: What the run did; null when no response came back.
+    status: pass, fail, skipped (every call rate limited, or no key) or error.
+    detail: Reason written by code (never model text).
+    model: Model of the last call; the probed model for probe rows.
+    cached: True when every output came from the (model, prompt) cache.
+    calls: Model calls the item made.
+    tokens: Tokens the item spent (0 when cached).
+    input_sha256: Ledger input hash of the last call (joins the call ledger).
+    prompt_version: Version of the scorer's prompt.

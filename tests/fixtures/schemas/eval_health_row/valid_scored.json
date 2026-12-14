@@ -1,0 +1,3 @@
+{"suite": "ask", "window_start": "2026-12-06T06:00:00+00:00", "window_end": "2026-12-13T06:00:00+00:00",
+ "items": 10, "scored": 14, "passed": 12, "skipped": 1, "score": 0.8571, "wilson_low": 0.6006,
+ "wilson_high": 0.9599, "bootstrap_low": 0.6667, "bootstrap_high": 1.0, "floor": 0.8, "status": "ok"}
