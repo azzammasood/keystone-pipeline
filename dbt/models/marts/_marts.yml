@@ -401,3 +401,48 @@ models:
                          unique_name_far, several_ids]
       - name: confidence
         description: high, medium or low.
+  - name: fct_incident_label
+    description: >
+      One row per OSV advisory the incident labeller classified (F2 Incident Atlas, ADR-096): a
+      class from a fixed list, kept only when two models agreed and code found the evidence
+      span in the advisory. Package and dates come from OSV (fct_vuln), never from the model.
+      No advisory text: span offsets refer to the text whose hash is given.
+    columns:
+      - name: vuln_id
+        description: OSV id of the advisory (join fct_vuln for packages and dates).
+        data_tests: [unique, not_null]
+      - name: incident_class
+        description: >
+          account_takeover, maintainer_handover, protestware, malicious_release,
+          typosquat_or_new_package or ordinary_vulnerability.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [account_takeover, maintainer_handover, protestware, malicious_release, typosquat_or_new_package, ordinary_vulnerability]
+      - name: is_repo_level
+        description: >
+          True for classes with a legitimate repository behind them (account takeover,
+          maintainer handover, protestware, malicious release): the backtest v2 incidents.
+        data_tests: [not_null]
+      - name: model
+        description: Model that answered first.
+        data_tests: [not_null]
+      - name: second_model
+        description: A different model that agreed independently.
+        data_tests: [not_null]
+      - name: prompt_version
+        description: Version of the labelling prompt and checks.
+        data_tests: [not_null]
+      - name: span_start
+        description: Start offset (characters) of the evidence span in the advisory text.
+        data_tests: [not_null]
+      - name: span_end
+        description: End offset (exclusive) of the evidence span; greater than span_start.
+        data_tests: [not_null]
+      - name: text_sha256
+        description: SHA-256 of the advisory text the offsets refer to (summary and details, cut).
+      - name: advisory_modified_at
+        description: OSV modified time of the record labelled (UTC).
+      - name: labelled_at
+        description: When the label was recorded (UTC).

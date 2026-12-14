@@ -249,6 +249,10 @@ SCORE_INPUT_TABLES = {
 }
 
 
+OPTIONAL_INPUT_TABLE = "marts.fct_incident_label"
+OPTIONAL_INPUT_COLS = "vuln_id, incident_class, is_repo_level, prompt_version"
+
+
 def export_inputs(warehouse: Path, out: Path) -> dict[str, int]:
     """Copy the mapping and the OSV advisories into a small DuckDB file that `open_inputs`
     reads as a warehouse, so a backtest runner scores vulnerabilities without the full
@@ -268,6 +272,15 @@ def export_inputs(warehouse: Path, out: Path) -> dict[str, int]:
             where = f" WHERE status IN ({st}) AND repo_id IS NOT NULL" if "map_" in table else ""
             con.execute(f"CREATE TABLE {table} AS SELECT {cols} FROM w.{table}{where}")
             (counts[table],) = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone() or (0,)
+        # Incident Atlas labels for backtest v2 (ADR-096), when the warehouse has them.
+        if OPTIONAL_INPUT_TABLE in have:
+            con.execute(
+                f"CREATE TABLE {OPTIONAL_INPUT_TABLE} AS SELECT {OPTIONAL_INPUT_COLS} "
+                f"FROM w.{OPTIONAL_INPUT_TABLE}"
+            )
+            (counts[OPTIONAL_INPUT_TABLE],) = con.execute(
+                f"SELECT COUNT(*) FROM {OPTIONAL_INPUT_TABLE}"
+            ).fetchone() or (0,)
         con.execute("DETACH w")
     return counts
 

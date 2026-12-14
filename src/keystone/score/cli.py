@@ -221,10 +221,29 @@ def score_backtest(
     ),
     rollup: Path = typer.Option(ROLLUP, help="Rollup DuckDB file or directory of Parquet."),
     warehouse: Path = typer.Option(WAREHOUSE, help="Warehouse DuckDB file (names, OSV)."),
-    out: Path = typer.Option(OUT / "backtest.json", help="Output JSON."),
-    report: Path = typer.Option(DOCS_DIR / "backtest.md", help="Markdown report."),
+    out: Path = typer.Option(
+        None, help="Output JSON (default backtest.json, v2 backtest-v2.json)."
+    ),
+    report: Path = typer.Option(
+        None, help="Markdown report (default docs/backtest.md, v2 docs/backtest-v2.md)."
+    ),
+    version: str = typer.Option(
+        "v1", help="v1: config/incidents.yml. v2: every labelled repo-level incident (ADR-096)."
+    ),
 ) -> None:
-    """Point-in-time backtest of every incident in config/incidents.yml; misses are reported."""
+    """Point-in-time backtest; misses are reported. v1 scores config/incidents.yml; v2 every
+    repository-level incident of the Incident Atlas (fct_incident_label)."""
+    # Direct calls (the profile fallback) leave unset options as Typer defaults, not values.
+    version = version if isinstance(version, str) else "v1"
+    out = out if isinstance(out, Path) else None
+    report = report if isinstance(report, Path) else None
+    if version not in ("v1", "v2"):
+        raise typer.BadParameter("--version is v1 or v2")
+    if version == "v2":
+        _backtest_v2(rollup, warehouse, out or OUT / "backtest-v2.json", report)
+        return
+    out = out or OUT / "backtest.json"
+    report = report or DOCS_DIR / "backtest.md"
     incs = bt.load_incidents()
     if incident:
         incs = [i for i in incs if i.id in incident]
@@ -241,4 +260,24 @@ def score_backtest(
     ]
     if leaks:
         typer.echo(f"leakage check failed at {len(leaks)} point(s)", err=True)
+        raise typer.Exit(1)
+
+
+def _backtest_v2(rollup: Path, warehouse: Path, out: Path, report: Path | None) -> None:
+    from keystone.score import backtest_v2 as bt2
+
+    inp = signals.open_inputs(rollup, warehouse)
+    try:
+        res = bt2.run(inp, bt2.load(inp))
+    finally:
+        inp.close()
+    bt2.write(res, out, report or DOCS_DIR / "backtest-v2.md")
+    for cls, s in res["evaluation"]["per_class"].items():
+        typer.echo(
+            f"{cls:<20} incidents {s['incidents']:>4}  scored {s['scored']:>4}  "
+            f"flagged {s['flagged']:>4}  interval {s['interval_95']}"
+        )
+    leaks = [i for i in res["incidents"] if i.get("leakage_check") not in (None, "pass")]
+    if leaks:
+        typer.echo(f"leakage check failed for {len(leaks)} incident(s)", err=True)
         raise typer.Exit(1)

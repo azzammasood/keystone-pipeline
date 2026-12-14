@@ -1,0 +1,278 @@
+# Incident Atlas gold set (F2, ADR-096).
+#
+# STATUS: drafted by Claude on 2026-12-13, pending owner confirmation. Each class was chosen
+# from the incident as reported publicly, not only from the advisory text, so some items are
+# hard on purpose (the text is generic or names no cause). Notes are written here in our own
+# words: no advisory text is copied, and no person is named.
+#
+# Classes (keystone.atlas.label.CLASSES): account_takeover, maintainer_handover, protestware,
+# malicious_release, typosquat_or_new_package, ordinary_vulnerability, unclear.
+# Every id was checked to exist in OSV (api.osv.dev) on 2026-12-13.
+status: drafted by Claude (2026-12-13), pending owner confirmation
+confirmed_by: null
+items:
+  - vuln_id: GHSA-pjwm-rvh2-c87w
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/GHSA-pjwm-rvh2-c87w]
+    note: "ua-parser-js 2021: three malicious versions published from a hijacked npm account."
+  - vuln_id: GHSA-73qr-pfmq-6rp8
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/GHSA-73qr-pfmq-6rp8]
+    note: "coa 2021: unauthorized malicious versions published via a compromised npm account."
+  - vuln_id: GHSA-g2q5-5433-rhrf
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/GHSA-g2q5-5433-rhrf]
+    note: "rc 2021: same campaign as coa, compromised npm account."
+  - vuln_id: GHSA-hxxf-q3w9-4xgw
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/GHSA-hxxf-q3w9-4xgw]
+    note: "eslint-scope 2018: version published without authorization using a maintainer's leaked npm token."
+  - vuln_id: PYSEC-2022-199
+    ecosystem: PyPI
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/PYSEC-2022-199]
+    note: "ctx 2022: PyPI account taken over (text says so)."
+  - vuln_id: GHSA-4g82-3jcr-q52w
+    ecosystem: PyPI
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/GHSA-4g82-3jcr-q52w]
+    note: "ctx 2022: GHSA record of the same takeover."
+  - vuln_id: GHSA-jcxm-7wvp-g6p5
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/GHSA-jcxm-7wvp-g6p5]
+    note: "@solana/web3.js 2024: a publish-access account was compromised (text says so)."
+  - vuln_id: MAL-2024-11183
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/MAL-2024-11183]
+    note: "@solana/web3.js 2024: MAL record of the same incident; text is generic."
+  - vuln_id: MAL-2023-8697
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/MAL-2023-8697]
+    note: "@ledgerhq/connect-kit 2023: npm account of a former employee phished; text is generic."
+  - vuln_id: GHSA-4x49-vf9v-38px
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/GHSA-4x49-vf9v-38px]
+    note: "debug 2025: npm account taken over after phishing (text says so)."
+  - vuln_id: MAL-2025-46974
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/MAL-2025-46974]
+    note: "debug 2025: MAL record of the same takeover."
+  - vuln_id: MAL-2025-46969
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/MAL-2025-46969]
+    note: "chalk 2025: same phishing takeover as debug; text says only 'compromised'."
+  - vuln_id: GHSA-f29h-pxvx-f335
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/GHSA-f29h-pxvx-f335]
+    note: "eslint-config-prettier 2025: maintainer's npm token phished."
+  - vuln_id: MAL-2025-6022
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/MAL-2025-6022]
+    note: "eslint-config-prettier 2025: MAL record; text describes only the payload."
+  - vuln_id: MAL-2025-6020
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/MAL-2025-6020]
+    note: "is 2025: unauthorized versions via account compromise (text says so)."
+  - vuln_id: GHSA-jxr6-qrxx-2ph2
+    ecosystem: PyPI
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/GHSA-jxr6-qrxx-2ph2]
+    note: "num2words 2025: PyPI publishing compromised via phishing (text says so)."
+  - vuln_id: GHSA-333g-rpr4-7hxq
+    ecosystem: RubyGems
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/GHSA-333g-rpr4-7hxq]
+    note: "rest-client 2019: RubyGems account hijacked; text says 'inserted by a third party'."
+  - vuln_id: GHSA-5h5r-ffc4-c455
+    ecosystem: RubyGems
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/GHSA-5h5r-ffc4-c455]
+    note: "strong_password 2019: gem owner's RubyGems account hijacked; text says 'third party'."
+  - vuln_id: MAL-2024-10301
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/MAL-2024-10301]
+    note: "@lottiefiles/lottie-player 2024: unauthorized versions published with a compromised token."
+  - vuln_id: MAL-2025-47141
+    ecosystem: npm
+    incident_class: account_takeover
+    sources: [https://osv.dev/vulnerability/MAL-2025-47141]
+    note: "@ctrl/tinycolor 2025: Shai-Hulud worm published with stolen npm tokens."
+  - vuln_id: PYSEC-2024-154
+    ecosystem: PyPI
+    incident_class: malicious_release
+    sources: [https://osv.dev/vulnerability/PYSEC-2024-154]
+    note: "ultralytics 2024: releases built by the project's own compromised GitHub Actions workflow."
+  - vuln_id: MAL-2025-41443
+    ecosystem: npm
+    incident_class: malicious_release
+    sources: [https://osv.dev/vulnerability/MAL-2025-41443]
+    note: "nx 2025 (s1ngularity): token taken through a vulnerable CI workflow; could be read as account_takeover (owner to decide)."
+  - vuln_id: MAL-2025-41436
+    ecosystem: npm
+    incident_class: malicious_release
+    sources: [https://osv.dev/vulnerability/MAL-2025-41436]
+    note: "@nx/devkit 2025: same nx incident."
+  - vuln_id: GHSA-mh6f-8j2x-4483
+    ecosystem: npm
+    incident_class: maintainer_handover
+    sources: [https://osv.dev/vulnerability/GHSA-mh6f-8j2x-4483]
+    note: "event-stream 2018: publish rights handed to a new maintainer who added flatmap-stream."
+  - vuln_id: GHSA-97m3-w2cp-4xx6
+    ecosystem: npm
+    incident_class: protestware
+    sources: [https://osv.dev/vulnerability/GHSA-97m3-w2cp-4xx6]
+    note: "node-ipc 2022: the maintainer added geo-targeted file-overwriting code (text says so)."
+  - vuln_id: GHSA-8gr3-2gjw-jj7g
+    ecosystem: npm
+    incident_class: protestware
+    sources: [https://osv.dev/vulnerability/GHSA-8gr3-2gjw-jj7g]
+    note: "node-ipc 2022: maintainer added the peacenotwar dependency."
+  - vuln_id: GHSA-3mpp-xfvh-qh37
+    ecosystem: npm
+    incident_class: protestware
+    sources: [https://osv.dev/vulnerability/GHSA-3mpp-xfvh-qh37]
+    note: "node-ipc 2022: maintainer's message written to the user's desktop."
+  - vuln_id: GHSA-5rqg-jm4f-cqx7
+    ecosystem: npm
+    incident_class: protestware
+    sources: [https://osv.dev/vulnerability/GHSA-5rqg-jm4f-cqx7]
+    note: "colors 2022: maintainer published an infinite-loop sabotage."
+  - vuln_id: GHSA-gh88-3pxp-6fm8
+    ecosystem: npm
+    incident_class: protestware
+    sources: [https://osv.dev/vulnerability/GHSA-gh88-3pxp-6fm8]
+    note: "colors 2022: CVE-2021-23567 record of the same sabotage."
+  - vuln_id: GHSA-5w9c-rv96-fr7g
+    ecosystem: npm
+    incident_class: protestware
+    sources: [https://osv.dev/vulnerability/GHSA-5w9c-rv96-fr7g]
+    note: "faker 2022: maintainer removed the functional code."
+  - vuln_id: GHSA-c2m4-w5hm-vqjw
+    ecosystem: npm
+    incident_class: typosquat_or_new_package
+    sources: [https://osv.dev/vulnerability/GHSA-c2m4-w5hm-vqjw]
+    note: "crossenv 2017: typosquat of cross-env."
+  - vuln_id: GHSA-38hx-3542-8fh3
+    ecosystem: npm
+    incident_class: typosquat_or_new_package
+    sources: [https://osv.dev/vulnerability/GHSA-38hx-3542-8fh3]
+    note: "electorn 2020: typosquat of electron."
+  - vuln_id: MAL-2022-4874
+    ecosystem: npm
+    incident_class: typosquat_or_new_package
+    sources: [https://osv.dev/vulnerability/MAL-2022-4874]
+    note: "noblox.js-proxy 2022: malicious package with a confusable name."
+  - vuln_id: MAL-2024-4920
+    ecosystem: PyPI
+    incident_class: typosquat_or_new_package
+    sources: [https://osv.dev/vulnerability/MAL-2024-4920]
+    note: "colorama-py 2024: confusable name of colorama; text is near empty."
+  - vuln_id: MAL-2022-1
+    ecosystem: crates.io
+    incident_class: typosquat_or_new_package
+    sources: [https://osv.dev/vulnerability/MAL-2022-1]
+    note: "rustdecimal 2022: typosquat of rust_decimal."
+  - vuln_id: GHSA-9x64-5r7x-2q53
+    ecosystem: npm
+    incident_class: typosquat_or_new_package
+    sources: [https://osv.dev/vulnerability/GHSA-9x64-5r7x-2q53]
+    note: "flatmap-stream 2018: new package created for the event-stream attack."
+  - vuln_id: MAL-2025-20690
+    ecosystem: npm
+    incident_class: typosquat_or_new_package
+    sources: [https://osv.dev/vulnerability/MAL-2025-20690]
+    note: "flatmap-stream: later MAL record; text is generic."
+  - vuln_id: GHSA-3cjv-4phw-gvvv
+    ecosystem: npm
+    incident_class: typosquat_or_new_package
+    sources: [https://osv.dev/vulnerability/GHSA-3cjv-4phw-gvvv]
+    note: "getcookies 2018: new package with a backdoor."
+  - vuln_id: GHSA-j8qr-rvcv-crhv
+    ecosystem: npm
+    incident_class: typosquat_or_new_package
+    sources: [https://osv.dev/vulnerability/GHSA-j8qr-rvcv-crhv]
+    note: "electron-native-notify 2019: new package used in a targeted wallet attack."
+  - vuln_id: MAL-2025-37375
+    ecosystem: npm
+    incident_class: typosquat_or_new_package
+    sources: [https://osv.dev/vulnerability/MAL-2025-37375]
+    note: "twilio-npm: confusable name of twilio."
+  - vuln_id: MAL-2025-18479
+    ecosystem: npm
+    incident_class: typosquat_or_new_package
+    sources: [https://osv.dev/vulnerability/MAL-2025-18479]
+    note: "discord.dll: new malicious package."
+  - vuln_id: GHSA-jfh8-c2jp-5v3q
+    ecosystem: Maven
+    incident_class: ordinary_vulnerability
+    sources: [https://osv.dev/vulnerability/GHSA-jfh8-c2jp-5v3q]
+    note: "log4j-core 2021: Log4Shell remote code execution flaw."
+  - vuln_id: GHSA-jf85-cpcp-j695
+    ecosystem: npm
+    incident_class: ordinary_vulnerability
+    sources: [https://osv.dev/vulnerability/GHSA-jf85-cpcp-j695]
+    note: "lodash 2019: prototype pollution in defaultsDeep."
+  - vuln_id: GHSA-35jh-r3h4-6jhm
+    ecosystem: npm
+    incident_class: ordinary_vulnerability
+    sources: [https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm]
+    note: "lodash 2021: command injection via template."
+  - vuln_id: GHSA-xvch-5gv4-984h
+    ecosystem: npm
+    incident_class: ordinary_vulnerability
+    sources: [https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h]
+    note: "minimist 2022: prototype pollution."
+  - vuln_id: GHSA-rprw-h62v-c2w7
+    ecosystem: PyPI
+    incident_class: ordinary_vulnerability
+    sources: [https://osv.dev/vulnerability/GHSA-rprw-h62v-c2w7]
+    note: "PyYAML: unsafe load executes arbitrary code."
+  - vuln_id: GHSA-9hjg-9r4m-mvj7
+    ecosystem: PyPI
+    incident_class: ordinary_vulnerability
+    sources: [https://osv.dev/vulnerability/GHSA-9hjg-9r4m-mvj7]
+    note: "requests 2025: .netrc credential leak via URL parsing."
+  - vuln_id: GHSA-78cj-fxph-m83p
+    ecosystem: npm
+    incident_class: ordinary_vulnerability
+    sources: [https://osv.dev/vulnerability/GHSA-78cj-fxph-m83p]
+    note: "ua-parser-js 2021: ReDoS (same package as a takeover above)."
+  - vuln_id: GHSA-gxpj-cx7g-858c
+    ecosystem: npm
+    incident_class: ordinary_vulnerability
+    sources: [https://osv.dev/vulnerability/GHSA-gxpj-cx7g-858c]
+    note: "debug 2017: ReDoS (same package as a takeover above)."
+  - vuln_id: GHSA-4gmj-3p3h-gm8h
+    ecosystem: npm
+    incident_class: ordinary_vulnerability
+    sources: [https://osv.dev/vulnerability/GHSA-4gmj-3p3h-gm8h]
+    note: "es5-ext 2024: ReDoS."
+  - vuln_id: GHSA-8m45-2rjm-j347
+    ecosystem: npm
+    incident_class: ordinary_vulnerability
+    sources: [https://osv.dev/vulnerability/GHSA-8m45-2rjm-j347]
+    note: "@solana/web3.js 2024: memory exhaustion on crafted input (same package as a takeover)."
+  - vuln_id: GHSA-84jw-g43v-8gjm
+    ecosystem: npm
+    incident_class: ordinary_vulnerability
+    sources: [https://osv.dev/vulnerability/GHSA-84jw-g43v-8gjm]
+    note: "@rspack/core 2024: DOM clobbering leading to XSS."
+  - vuln_id: GHSA-3fhf-6939-qg8p
+    ecosystem: RubyGems
+    incident_class: ordinary_vulnerability
+    sources: [https://osv.dev/vulnerability/GHSA-3fhf-6939-qg8p]
+    note: "rest-client: session fixation (same package as a takeover above)."

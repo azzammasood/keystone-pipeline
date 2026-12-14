@@ -193,6 +193,16 @@ datasets:
       Validated answers of the language-model rung: a candidate from the listed set, a
       decline, or a refusal (an unlisted answer); empty while the rung is skipped.
     contract: metadata/contracts/resolve_llm_choices.odcs.yaml
+  - id: file://keystone/silver/atlas/incident_labels
+    title: Incident labeller decisions
+    layer: silver
+    domain: vulnerabilities
+    classification: public
+    description: >-
+      Decisions of the incident labeller (ADR-096) per OSV advisory: a class only when two
+      models agree and the evidence span occurs in the advisory; span offsets and the text's
+      hash, never the advisory text. Empty while the labeller is skipped.
+    contract: metadata/contracts/atlas_incident_labels.odcs.yaml
   - id: file://keystone/silver/llm/calls
     title: Language-model call ledger
     layer: silver
@@ -379,6 +389,25 @@ column_docs:
     model: Model identifier.
     candidates: The listed candidates, pipe-separated, exactly as asked.
     decided_at: When the answer was recorded (UTC).
+  atlas_incident_labels:
+    source_file: URL of the OSV record (or zip member) read.
+    source_sha256: SHA-256 of the record's bytes.
+    fetched_at: When the record was read (UTC).
+    vuln_id: OSV id of the advisory.
+    advisory_modified_at: OSV modified time of the record labelled (UTC).
+    text_sha256: SHA-256 of the advisory text the model saw; the span offsets refer to it.
+    text_chars: Length of that text in characters.
+    outcome: labelled (both models agreed and the span was found) or unlabelled.
+    reason: agreed, unclear, unparseable, span_not_found or disagreement.
+    incident_class: The agreed class; null unless outcome is labelled.
+    model: Model that answered first.
+    second_model: A different model that answered independently.
+    first_class: The first model's answered class, null if unreadable.
+    second_class: The second model's answered class, null if unreadable.
+    prompt_version: Version of the labelling prompt and checks.
+    span_start: Start offset of the evidence span in the advisory text.
+    span_end: End offset (exclusive) of the evidence span.
+    labelled_at: When the decision was recorded (UTC).
   llm_calls:
     called_at: When the attempt ended (UTC).
     feature: Feature that made the call (config/llm.yml).

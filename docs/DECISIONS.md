@@ -2,6 +2,71 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-096 (2026-12-13) AI feature F2: Incident Atlas and backtest v2
+- **Context.** `docs/backtest.md` (v1) scores three famous incidents chosen after the fact, all
+  missed: it cannot say anything about the score. F2 (`docs/ai-plan.md`) turns OSV into a
+  systematic incident set with a model as labeller and code as the judge.
+- **Candidates (code).** From the warehouse: OSV `MAL-*` / malicious records and advisories any
+  of whose packages map to a repository (accepted or auto_exact), not withdrawn. Mapped ones
+  first (the backtest can use them), malicious first among those, newest first; an advisory
+  decided under the same prompt version and OSV `modified` time is not asked again. Records
+  are read one by one from the OSV bucket through the polite client (or local zips), parsed
+  with the strict `jsonio` (ADR-102); only summary and details are read.
+- **Labels (model proposes, code decides).** Fixed classes: account_takeover,
+  maintainer_handover, protestware, malicious_release, typosquat_or_new_package,
+  ordinary_vulnerability, unclear. The text (summary + details, cut to 4,000 characters) goes
+  in through `data_block`; the answer is JSON with a class and an evidence passage. Code
+  rejects unlisted classes and unreadable answers, never labels `unclear`, and requires the
+  passage to occur in the text verbatim (whitespace runs aside), 15 to 400 characters, with
+  offsets found by code. A second chain without the first answer's model family (its vendor:
+  `openai/gpt-oss-120b` and `-20b` are one family) asks again; the label stands only when both
+  pass and agree. Package and dates are never asked for. A record without a modified time or
+  text is skipped before any request.
+  - Options: one model with a confidence threshold (self-reported confidence is not
+    evidence), majority of three (a third request per advisory on a free quota), two
+    different models agreeing (chosen: independent, cheap, and disagreement is measurable).
+- **Storage and privacy.** `silver/atlas/incident_labels` keeps every decision (outcome,
+  reason, both answered classes, models, prompt version, span offsets, the text's SHA-256,
+  lineage columns) and never the advisory text, which can name people.
+  `fct_incident_label` publishes the agreed labels only, with tests, docs and generated
+  ODCS contracts like the other marts.
+- **Budget.** `incident_label` in `config/llm.yml`: 40K tokens a day, 60 requests a run (two
+  per advisory, about 1.5K tokens each, an estimate to be checked against the ledger after the
+  first live run, as is whether `max_tokens` 600 cuts reasoning models short). The gold set
+  (53 advisories, 106 requests) therefore takes two runs. Without a key, `keystone atlas label|eval` skip and say so; nothing is invented.
+- **Quality, measured.** `evals/incident_label/gold.yml`: 53 real OSV advisories (ids checked
+  against api.osv.dev on 2026-12-13), each with its OSV link and a note in our own words,
+  drafted by Claude and **pending owner confirmation**. Classes reflect the incident as
+  reported publicly, so items whose text is generic are hard on purpose. `keystone atlas
+  eval` reports per-class precision and recall, abstain rate, accuracy when labelled, and
+  Cohen's kappa between the two models and against gold, into `docs/incident-atlas.md`,
+  published as measured, poor or not. No figure exists yet: the first live run needs
+  `GROQ_API_KEY` in Actions.
+- **Backtest v2 (`keystone score backtest --version v2`).** Repository-level labels (the first
+  four classes, not withdrawn, mapped to a repository) of one class that share a repository are
+  one incident, cut at the month of its earliest record: OSV often republishes an incident
+  years later (`MAL-*` imports), and the cut must not move past the event. Cuts before the
+  rollup's first month are counted, not scored. Each cut is scored once with v1's coverage
+  gate, 90th-percentile flag and runtime leakage check; each incident is ranked among active
+  repositories plus its own (v1's reference rule). An incident with k scored repositories is
+  flagged by chance with probability 1 - 0.9^k. Per class: hit rate, 95% Wilson interval,
+  expected flags by chance and the exact Poisson-binomial tail. Report `docs/backtest-v2.md`; v1 and `docs/backtest.md` are unchanged.
+  `score inputs` copies `fct_incident_label` when the warehouse has it, so the backtest
+  workflow can run v2 from the score-inputs asset.
+- **Limits.** Labels are a model's reading of advisory text, filtered by agreement, not ground
+  truth; the gold set is small, drafted by the builder, and has no `unclear` items. An
+  incident whose only labelled record is a late re-import still gets a late cut: carrying OSV
+  `aliases` and `related` into silver, to cut at the earliest record of the alias group, is a
+  follow-up. Two same-class incidents years apart on one repository count once, at the earlier
+  cut (conservative). Wording: site and README text stays at package level (for example "a
+  sabotage release, per the advisory") and never names or characterises a maintainer.
+- **Not yet in production.** No workflow runs `atlas label` or `atlas eval` and `silver/atlas`
+  is not persisted between Actions runs, so `fct_incident_label` stays empty and v2 scores
+  nothing until a follow-up adds a labelling job (needs `GROQ_API_KEY`). The mapping is today's snapshot
+  (survivorship, as in v1). The backfilled windows cover three periods, so most v2 incidents
+  will be pending data until more windows exist; the report says so per incident.
+- **Owner input.** Confirm or correct the gold labels (set `confirmed_by`), notably the
+  maintainer_handover and malicious_release items (nx is arguable); add `GROQ_API_KEY`.
 ## ADR-101 (2026-12-13) AI feature F7: evals and language-model telemetry as data products
 - **Context.** `docs/ai-plan.md` F7: golden sets, eval runs and model calls become tables with
   tests, docs, contracts and lineage like every mart; a daily slice, a weekly probe, a pooled

@@ -37,6 +37,7 @@ SILVER_SOURCES = {
     "registry_packages": "silver/registry/packages",
     "registry_repo_names": "silver/registry/repo_names",
     "resolve_llm_choices": "silver/resolve/llm_choices",
+    "atlas_incident_labels": "silver/atlas/incident_labels",
     "llm_calls": "silver/llm/calls",  # ADR-101
     "llm_eval_items": "silver/llm/eval_items",
 }

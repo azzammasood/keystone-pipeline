@@ -147,12 +147,14 @@ def source_tables() -> dict[str, str]:
 
 def stage(ws: Workspace, paths: WarehousePaths, work: Path) -> dict[str, int]:
     """Each dbt source -> one Parquet file in the volume -> one Unity Catalog table."""
+    from keystone.atlas.run import ensure_labels
     from keystone.evals.land import ensure_llm_tables
     from keystone.resolve.chooser import ensure_choices
     from keystone.sources.registry import RegistryPaths, ensure_tables
 
     ensure_tables(RegistryPaths(paths.root))  # empty until fetched, as in run_dbt
     ensure_choices(paths.root)
+    ensure_labels(paths.root)  # F2 labels read as empty until the labeller runs
     ensure_llm_tables(paths.root)  # ADR-101: read as empty until a model or eval ran
     root = paths.root.resolve().as_posix()
     work.mkdir(parents=True, exist_ok=True)
