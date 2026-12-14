@@ -32,3 +32,19 @@ hosts:
   api.groq.com:
     max_concurrent: 1
     requests_per_second: 0.4
+  # GitHub REST API (`keystone mcp fetch-pack`, ADR-095): the query pack's release assets.
+  # github.com's robots.txt disallows /*/*/download/*, so release files are fetched through the
+  # API (no robots.txt: 404, 2026-12-13); 60 requests/hour unauthenticated, 5,000 with a token.
+  api.github.com:
+    max_concurrent: 1
+    requests_per_second: 1.0
+    quota_header: x-ratelimit-remaining
+    quota_limit_header: x-ratelimit-limit
+    quota_floor: 5
+  # Where the API redirects an asset download (signed URLs; no robots.txt, 404 on 2026-12-13).
+  release-assets.githubusercontent.com:
+    max_concurrent: 2
+    requests_per_second: 2.0
+  objects.githubusercontent.com:
+    max_concurrent: 2
+    requests_per_second: 2.0

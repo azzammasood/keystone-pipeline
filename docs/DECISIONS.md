@@ -107,6 +107,65 @@ Newest first. Each entry: context, options, choice, why, date. Scope changes are
   benchmarked here; the next ingest run's parse rate (`pipeline_metrics.json`) shows it. If it
   matters, re-adding orjson after a fixed release is a one-line change in `jsonio`.
 
+## ADR-095 (2026-12-13) F1 dependency gate: an MCP server and the keystone-check Action
+- **Context.** `docs/ai-plan.md` F1: coding agents and pull requests add dependencies all day;
+  Keystone should answer "what do the signals say about this package?" for both, with no model
+  inside and nothing leaving the machine.
+- **What was built (`src/keystone/gate/`).**
+  - `keystone mcp serve --pack DIR`: a stdio MCP server on the official `mcp` SDK (2.x,
+    `MCPServer`). Six read-only tools (annotated `readOnlyHint`): `package_signals`,
+    `repo_signals`, `open_vulns`, `scan_lockfile`, `diff_lockfiles`, `compare` (only the
+    packages the caller names, in the caller's order; never alternatives). Two resources:
+    `keystone://semantic` (generated from `metadata/glossary.json`, `metadata/catalog.json`,
+    the radar row contract and the pack manifest, so it cannot drift from the dbt docs) and
+    `keystone://limitations` (as-of date, sources, privacy, limitations). Every answer is rows
+    plus caveats: "signals, not predictions", the pack's limitations, era notes when a
+    repository spans the 2025-10-07 break, and that a package missing from the pack has no
+    signal, which is not a clean bill. Bad input is a tool error with the reason.
+  - Lockfiles parsed by code: requirements.txt, poetry.lock, uv.lock, package-lock.json (v1-v3),
+    pnpm-lock.yaml (v5-v9) and go.sum. Nothing is resolved or guessed: an unpinned requirement
+    has no version, the project's own entry is skipped, and text that does not parse is refused
+    with the reason. Package keys follow the warehouse's `canonical_package_key` (PEP 503 for
+    PyPI); the marts keep OSV's own spelling, so the server matches through views that add the
+    canonical key. The pack's tables are not changed (ADR-094).
+  - The pack is opened as DuckDB views after each file's size and SHA-256 are checked against
+    `querypack.json`; a mismatch refuses the pack. `fragility_percentile` is computed in a view:
+    the share of scored repositories with fragility at or below this one.
+  - `keystone mcp fetch-pack`: github.com's robots.txt disallows `/*/*/download/*`, so release
+    assets are fetched through the REST API (no robots.txt) with the polite client; the redirect
+    goes only to the two githubusercontent asset hosts, and the API token is never sent there.
+    Tables whose local copy already has the manifest's hash are not downloaded again; the pack is
+    assembled in a staging directory and replaces the old one only when every file matches.
+    `config/policy.yml` gains the three hosts.
+- **The Action (`actions/keystone-check/`, composite, $0).** On a pull request it checks only the
+  lockfiles that changed between the base and HEAD, lists the added or changed dependencies with
+  their signals, and tests them against `.keystone.yml` (policy as code, pydantic-validated,
+  unknown keys refused so a typo never switches a rule off). Warn-only by default; `mode: fail`
+  makes a matched rule fail the step. The default rules: fragility at or above the 90th
+  percentile, a critical advisory that names no fix release (most advisories of mature
+  packages are fixed, so "not withdrawn" alone would flag nearly everything), and any
+  malicious-package report. It comments (one comment, edited on later pushes) only on
+  same-repository pull requests; a fork's run writes the job summary only. Inputs reach the
+  script as environment variables, never interpolated. Not published to the Marketplace or to a
+  separate repository (owner stop).
+- **Evidence.** `tests/test_gate_mcp.py`: an MCP session over real stdio (the server as a
+  subprocess) checks the handshake, tool list, schemas, read-only annotations, resources and a
+  call end to end; in-process sessions call every tool and the error path; `fetch-pack` runs
+  against a mocked GitHub API (verification, reuse, a tampered asset, no pack). The `ci`
+  workflow's `keystone-check` job runs the Action on this repository's `uv.lock` (dry run over
+  every dependency, published pack, job summary), on fixture lockfiles against the fixture pack
+  (asserting exactly two flagged packages), and in pull-request mode. The fixture pack
+  (`tests/fixtures/querypack/`) is built by the real `querypack.build` from a synthetic
+  warehouse whose names are all `keystone-fixture-*`, so no fixture number can be read as a
+  signal about a real project.
+- **Not yet.** The published `site-data` release has no query pack until the first daily run
+  after ADR-094 merged; until then the dry run lists `uv.lock` without signals and says why. The
+  recorded agent session on fixtures (plan rung 2) is left for the coordinating session.
+- **Options considered.** A hosted server (rejected: a scanned lockfile would leave the machine,
+  and it would need an always-on host); the model inside the server (rejected: the calling
+  agent is the model; rows plus caveats are auditable); downloading assets from github.com
+  directly (rejected: robots.txt disallows it).
+
 ## ADR-094 (2026-12-13) AI features, step 1: shared model chain and the query pack
 - **Context.** The owner asked for AI features that are distinctive and useful, and that fit a
   2027 data-engineering + AI portfolio, modelled on Roshni's "Ask Roshni". The plan is

@@ -1,0 +1,490 @@
+{
+  "envelope_version": "1.2",
+  "dataset": "querypack",
+  "dataset_version": "v1",
+  "generated_at": "2026-12-13T00:00:00+00:00",
+  "produced_by": {
+    "profile": "free",
+    "fallback": false,
+    "run_id": "fixture",
+    "keystone_version": "0"
+  },
+  "window": {
+    "start": null,
+    "end": "2025-11-28T00:00:00+00:00",
+    "periods": []
+  },
+  "sources": [
+    {
+      "name": "GH Archive",
+      "url": "https://www.gharchive.org/"
+    },
+    {
+      "name": "OSV",
+      "url": "https://osv.dev/",
+      "terms": "CC-BY 4.0 (osv.dev data license)"
+    },
+    {
+      "name": "ecosyste.ms",
+      "url": "https://ecosyste.ms/",
+      "terms": "CC-BY-SA 4.0"
+    }
+  ],
+  "privacy": {
+    "level": "repository",
+    "people": "aggregate-only"
+  },
+  "corrections": "https://github.com/azzammasood/keystone-pipeline/issues",
+  "row_count": 8,
+  "rows": [
+    {
+      "table": "dim_repo",
+      "path": "querypack/dim_repo.parquet",
+      "asset": "querypack__dim_repo.parquet",
+      "grain": "one row per mapped repository",
+      "description": "Repository id, current name and first and last activity seen in GH Archive.",
+      "rows": 3,
+      "bytes": 1161,
+      "sha256": "d3ebf9cf5943982ac3d25c5b1fbc1dddbb4c88a617be3576be367e3d9f50fe0f",
+      "columns": [
+        {
+          "name": "repo_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "repo_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "first_seen_at",
+          "type": "TIMESTAMP WITH TIME ZONE"
+        },
+        {
+          "name": "last_seen_at",
+          "type": "TIMESTAMP WITH TIME ZONE"
+        },
+        {
+          "name": "first_era",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "last_era",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "events",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    {
+      "table": "dim_package",
+      "path": "querypack/dim_package.parquet",
+      "asset": "querypack__dim_package.parquet",
+      "grain": "one row per mapped package",
+      "description": "Package named in OSV, with its advisory counts.",
+      "rows": 3,
+      "bytes": 1860,
+      "sha256": "07614306fe44c6c5c505a594c336154c2c127a003818042615335422130aeea9",
+      "columns": [
+        {
+          "name": "package_key",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ecosystem",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "package_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "purl",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "vuln_count",
+          "type": "INTEGER"
+        },
+        {
+          "name": "malicious_vuln_count",
+          "type": "INTEGER"
+        },
+        {
+          "name": "withdrawn_vuln_count",
+          "type": "INTEGER"
+        },
+        {
+          "name": "first_vuln_published_at",
+          "type": "TIMESTAMP WITH TIME ZONE"
+        },
+        {
+          "name": "last_vuln_modified_at",
+          "type": "TIMESTAMP WITH TIME ZONE"
+        }
+      ]
+    },
+    {
+      "table": "bridge_package_repo",
+      "path": "querypack/bridge_package_repo.parquet",
+      "asset": "querypack__bridge_package_repo.parquet",
+      "grain": "one row per package and repository",
+      "description": "Which repository a package is developed in, with the evidence and confidence.",
+      "rows": 4,
+      "bytes": 1561,
+      "sha256": "370c7b7821ce008b683e8bdf89eab406bad77c4f5106a28281ba239037144293",
+      "columns": [
+        {
+          "name": "package_key",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "repo_host",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "repo_full_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "repo_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "repo_match",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "confidence",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "evidence_vulns",
+          "type": "INTEGER"
+        },
+        {
+          "name": "mapping_source",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    {
+      "table": "fct_vuln",
+      "path": "querypack/fct_vuln.parquet",
+      "asset": "querypack__fct_vuln.parquet",
+      "grain": "one row per advisory and package",
+      "description": "OSV advisories of mapped packages (ids, dates, severity label, malicious flag).",
+      "rows": 4,
+      "bytes": 2002,
+      "sha256": "fd6521c2aafa636ac2e6adaa6519af0b28032ac0635737ca814af41d93c9fce6",
+      "columns": [
+        {
+          "name": "vuln_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "package_key",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ecosystem",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "package_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "published_at",
+          "type": "TIMESTAMP WITH TIME ZONE"
+        },
+        {
+          "name": "modified_at",
+          "type": "TIMESTAMP WITH TIME ZONE"
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "TIMESTAMP WITH TIME ZONE"
+        },
+        {
+          "name": "is_malicious",
+          "type": "BOOLEAN"
+        },
+        {
+          "name": "severity_label",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "has_fixed",
+          "type": "BOOLEAN"
+        },
+        {
+          "name": "alias_count",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    {
+      "table": "fct_repo_month",
+      "path": "querypack/fct_repo_month.parquet",
+      "asset": "querypack__fct_repo_month.parquet",
+      "grain": "one row per month, repository, era and completeness period",
+      "description": "Monthly activity counts of mapped repositories (sums of fct_repo_day).",
+      "rows": 8,
+      "bytes": 2859,
+      "sha256": "dafb881a74601ffcf7282f7ab7f84f36721a8afd6a438f65f4e2692cab1c5c5a",
+      "columns": [
+        {
+          "name": "month",
+          "type": "DATE"
+        },
+        {
+          "name": "repo_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "era",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "completeness_period",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "active_days",
+          "type": "INTEGER"
+        },
+        {
+          "name": "events",
+          "type": "BIGINT"
+        },
+        {
+          "name": "human_events",
+          "type": "BIGINT"
+        },
+        {
+          "name": "pushes",
+          "type": "BIGINT"
+        },
+        {
+          "name": "prs_opened",
+          "type": "BIGINT"
+        },
+        {
+          "name": "prs_closed",
+          "type": "BIGINT"
+        },
+        {
+          "name": "issues_opened",
+          "type": "BIGINT"
+        },
+        {
+          "name": "issues_closed",
+          "type": "BIGINT"
+        },
+        {
+          "name": "issue_comments",
+          "type": "BIGINT"
+        },
+        {
+          "name": "releases_published",
+          "type": "BIGINT"
+        },
+        {
+          "name": "members_added",
+          "type": "BIGINT"
+        },
+        {
+          "name": "stars",
+          "type": "BIGINT"
+        },
+        {
+          "name": "forks",
+          "type": "BIGINT"
+        }
+      ]
+    },
+    {
+      "table": "metric_maint_v1_repo_month",
+      "path": "querypack/metric_maint_v1_repo_month.parquet",
+      "asset": "querypack__metric_maint_v1_repo_month.parquet",
+      "grain": "one row per month, repository, era and completeness period (E1-E2)",
+      "description": "Maintenance metric version 1 (needs the PR merged flag; not comparable with v2).",
+      "rows": 2,
+      "bytes": 1624,
+      "sha256": "7d3878b922cadf937ce46bc5719fb9816fd1ae7380fa0ec86059ff950ba7ed73",
+      "columns": [
+        {
+          "name": "month",
+          "type": "DATE"
+        },
+        {
+          "name": "repo_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "era",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "completeness_period",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "metric_version",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "active_days",
+          "type": "INTEGER"
+        },
+        {
+          "name": "prs_opened",
+          "type": "BIGINT"
+        },
+        {
+          "name": "prs_closed",
+          "type": "BIGINT"
+        },
+        {
+          "name": "prs_merged",
+          "type": "BIGINT"
+        },
+        {
+          "name": "issues_opened",
+          "type": "BIGINT"
+        },
+        {
+          "name": "issues_closed",
+          "type": "BIGINT"
+        }
+      ]
+    },
+    {
+      "table": "metric_maint_v2_repo_month",
+      "path": "querypack/metric_maint_v2_repo_month.parquet",
+      "asset": "querypack__metric_maint_v2_repo_month.parquet",
+      "grain": "one row per month, repository, era and completeness period (E3)",
+      "description": "Maintenance metric version 2 (no PR merged flag; not comparable with v1).",
+      "rows": 6,
+      "bytes": 1842,
+      "sha256": "28335701bd236cec8df18cd22b69af23c97c5fd2bb4c771adc17fe8fa40b2cd3",
+      "columns": [
+        {
+          "name": "month",
+          "type": "DATE"
+        },
+        {
+          "name": "repo_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "era",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "completeness_period",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "metric_version",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "active_days",
+          "type": "INTEGER"
+        },
+        {
+          "name": "prs_opened",
+          "type": "BIGINT"
+        },
+        {
+          "name": "prs_closed",
+          "type": "BIGINT"
+        },
+        {
+          "name": "issues_opened",
+          "type": "BIGINT"
+        },
+        {
+          "name": "issues_closed",
+          "type": "BIGINT"
+        }
+      ]
+    },
+    {
+      "table": "radar",
+      "path": "querypack/radar.parquet",
+      "asset": "querypack__radar.parquet",
+      "grain": "one row per scored repository",
+      "description": "The latest radar: fragility, risk and the top signals per repository.",
+      "rows": 3,
+      "bytes": 3564,
+      "sha256": "e59cb41741d743ddaea9ebf1844fe366061c5123e493f02b1649eed929203c67",
+      "columns": [
+        {
+          "name": "repo_id",
+          "type": "BIGINT"
+        },
+        {
+          "name": "repo_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "packages",
+          "type": "VARCHAR[]"
+        },
+        {
+          "name": "score_version",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "cut",
+          "type": "TIMESTAMP"
+        },
+        {
+          "name": "fragility",
+          "type": "DOUBLE"
+        },
+        {
+          "name": "criticality",
+          "type": "DOUBLE"
+        },
+        {
+          "name": "risk",
+          "type": "DOUBLE"
+        },
+        {
+          "name": "coverage",
+          "type": "DOUBLE"
+        },
+        {
+          "name": "note",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "top_signals",
+          "type": "STRUCT(\"name\" VARCHAR, available BOOLEAN, sub DOUBLE, weight DOUBLE, reason VARCHAR)[]"
+        },
+        {
+          "name": "scored",
+          "type": "BOOLEAN"
+        },
+        {
+          "name": "unscored_reason",
+          "type": "JSON"
+        },
+        {
+          "name": "rank",
+          "type": "BIGINT"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Only repositories that a package maps to are included, at monthly grain.",
+    "A month that spans a payload era break or a completeness-period boundary has one row per part; compare counts only within one period, and a versioned metric only within its own version (metric_version).",
+    "Package-to-repository mappings and OSV severities are today's snapshot, not point-in-time."
+  ]
+}

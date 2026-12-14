@@ -1,0 +1,11 @@
+# keystone-check policy (ADR-095): thresholds checked by code; unknown keys are refused.
+# Warn-only: a matched rule is listed in the comment, the check still passes.
+version: 1
+mode: warn            # warn | fail
+warn:
+  fragility_percentile: 90   # at or above this percentile of scored repositories
+  risk: null                 # e.g. 50; null switches the rule off
+  open_severities: [CRITICAL]   # advisories (not withdrawn) that name no fix release
+  malicious: true
+  not_in_pack: false
+ignore: []            # package keys, e.g. PyPI/requests
