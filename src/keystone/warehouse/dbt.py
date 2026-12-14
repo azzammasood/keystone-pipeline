@@ -107,12 +107,14 @@ def run_dbt(args: list[str], paths: WarehousePaths, target: str = "duckdb") -> b
         raise FileNotFoundError(f"run `keystone rollup run` first: {missing[0]} is missing")
     paths.warehouse_db.parent.mkdir(parents=True, exist_ok=True)
     from keystone.atlas.run import ensure_labels
+    from keystone.evals.land import ensure_llm_tables
     from keystone.resolve.chooser import ensure_choices
     from keystone.sources.registry import RegistryPaths, ensure_tables
 
     ensure_tables(RegistryPaths(paths.root))  # Phase 7 sources read as empty until fetched
     ensure_choices(paths.root)
     ensure_labels(paths.root)  # F2 labels read as empty until the labeller runs
+    ensure_llm_tables(paths.root)  # ADR-101: read as empty until a model or eval ran
     common = ["--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR), "--target", target]
     with _environ(paths.env(rollup)):
         result = dbtRunner().invoke([*args, *common])

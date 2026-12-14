@@ -38,6 +38,8 @@ SILVER_SOURCES = {
     "registry_repo_names": "silver/registry/repo_names",
     "resolve_llm_choices": "silver/resolve/llm_choices",
     "atlas_incident_labels": "silver/atlas/incident_labels",
+    "llm_calls": "silver/llm/calls",  # ADR-101
+    "llm_eval_items": "silver/llm/eval_items",
 }
 
 _DUCKDB_FILE = re.compile(r"^duckdb://.*keystone\.duckdb$")

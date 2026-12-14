@@ -49,6 +49,18 @@ sources:
           while the labeller is skipped (no key).
         meta:
           external_location: "read_parquet('{{ env_var('KEYSTONE_DATA_ROOT') }}/silver/atlas/incident_labels/*.parquet', union_by_name = true)"
+      - name: llm_calls
+        description: >
+          The language-model call ledger as Parquet (`keystone eval land`, ADR-101): one row
+          per HTTP attempt, no prompt and no answer; empty until a model is called.
+        meta:
+          external_location: "read_parquet('{{ env_var('KEYSTONE_DATA_ROOT') }}/silver/llm/calls/*.parquet', union_by_name = true)"
+      - name: llm_eval_items
+        description: >
+          Eval results (`keystone eval run` and `probe`, ADR-101): one row per run, golden
+          item, variant and model; empty until an eval ran.
+        meta:
+          external_location: "read_parquet('{{ env_var('KEYSTONE_DATA_ROOT') }}/silver/llm/eval_items/*.parquet', union_by_name = true)"
   - name: rollup
     description: Rollup tables of the free engine (`keystone rollup run`), attached read-only.
     database: "{{ target.database if target.type == 'databricks' else 'rollup' }}"

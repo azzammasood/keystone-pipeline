@@ -1504,3 +1504,7 @@ app.add_typer(mcp_app, name="mcp")  # dependency gate: MCP server and keystone-c
 from keystone.atlas.cli import atlas_app  # noqa: E402
 
 app.add_typer(atlas_app, name="atlas")  # F2 Incident Atlas (keystone/atlas, ADR-096)
+
+from keystone.evals.cli import eval_app  # noqa: E402
+
+app.add_typer(eval_app, name="eval")  # evals and LLM telemetry (keystone/evals, ADR-101)

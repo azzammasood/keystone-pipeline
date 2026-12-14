@@ -62,3 +62,13 @@ features:
     enabled: true   # each (estimate; to be measured from the ledger after the first live run)
     tokens_per_day: 40000
     requests_per_run: 60
+  # F7 evals (ADR-101). `eval`: golden-set runs (the daily slice is a seventh of every suite);
+  # `eval_probe`: weekly, three items through each chain model alone, no cache.
+  eval:
+    enabled: true
+    tokens_per_day: 40000
+    requests_per_run: 80
+  eval_probe:
+    enabled: true
+    tokens_per_day: 20000
+    requests_per_run: 40
