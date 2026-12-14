@@ -1508,3 +1508,7 @@ app.add_typer(eval_app, name="eval")  # evals and LLM telemetry (keystone/evals,
 from keystone.oncall.cli import oncall_app  # noqa: E402
 
 app.add_typer(oncall_app, name="oncall")  # on-call copilot, F5 (keystone/oncall, ADR-099)
+
+from keystone.ask.cli import register as register_ask  # noqa: E402
+
+register_ask(app)  # ask the radar: ask, ask-check, ask-eval (keystone/ask, ADR-097)
