@@ -1,0 +1,222 @@
+# On-call cause catalog (F5, ADR-099): the failures this pipeline has already had, from the
+# incidents written up in docs/DECISIONS.md, plus the guards the code raises on purpose.
+#
+# `keystone oncall triage` matches `signatures` first (code only, in catalog order, so a
+# specific cause sits above a general one). Each signature is a Python regex searched in one
+# log line after the Actions prefix, timestamp and ANSI colours are removed. Lines echoed from
+# a step's script (Actions prints the script before running it) are never matched. An
+# exception is matched on its final `Name: message` line, anchored at the line start, so the
+# source lines a traceback quotes (`raise QuotaExhausted(`) never match. Only when
+# no signature matches is the model asked; it may name any id here or `unknown`, and code
+# then checks that its evidence line occurs verbatim in the log.
+#
+# `runbook` is one line for the person on call and cites the ADR that explains the cause.
+# A cause without signatures (late_hour) can only be named by the model.
+causes:
+  - id: secret_missing
+    adr: ADR-041
+    description: A required repository secret (actor salt or data key) is not set, so the job stops before any data is read.
+    signatures:
+      - '^##\[error\]secret \S+ is not set'
+      - ': secret \S+ is not set$'  # bash ${VAR:?secret X is not set} (data-cache.sh)
+      - '^(?:[\w.]+\.)?SaltMissing: '
+    runbook: "Owner sets the named repository secret (never in git); rerun. ADR-041, ADR-045."
+
+  - id: release_permission_403
+    adr: ADR-065
+    description: GITHUB_TOKEN may not create a tag or release, typically a tag on an older commit whose workflow files differ from main.
+    signatures:
+      - 'HTTP 403: Resource not accessible by integration'
+    runbook: "Tag on the default branch head (no --target) or create the release once from the owner's session. ADR-065."
+
+  - id: review_decisions_orphaned
+    adr: ADR-073
+    description: dbt test assert_review_decisions_still_apply failed, so reviewed package decisions no longer match a candidate key.
+    signatures:
+      - 'FAIL \d+ assert_review_decisions_still_apply'
+    runbook: "Read the printed rows; key the decisions by the name their claims use, check publish ran resolve fetch. ADR-073, ADR-074, ADR-077."
+
+  - id: dbt_test_failure
+    adr: ADR-074
+    description: Another dbt data test failed in warehouse build; the failed rows are printed below the summary.
+    signatures:
+      - '^\S*\s*\d+ of \d+ FAIL \d+ \S+'
+      - '^failed test test\.\S+ \(first \d+ rows\):'
+    runbook: "Read the printed failed rows (dbt show) and fix the data or the model, not the test. ADR-074."
+
+  - id: docs_coverage_gate
+    adr: ADR-028
+    description: The dbt docs coverage gate (95%) failed after the build.
+    signatures:
+      - '^undocumented: \S+'
+    runbook: "Document the listed models and columns in dbt YAML. ADR-028."
+
+  - id: registry_body_dropped
+    adr: ADR-075
+    description: A large registry bulk response dropped mid-body (httpx ReadError or RemoteProtocolError) during resolve fetch.
+    signatures:
+      - '^(httpx\.)?(ReadError|RemoteProtocolError)\b'
+    runbook: "Transient; the batch is retried 3 times, so a rerun usually passes. Repeated: check ecosyste.ms status. ADR-075."
+
+  - id: npm_name_refused
+    adr: ADR-079
+    description: The npm registry refused a package name with a 4xx other than 404 or 429.
+    signatures:
+      - 'FetchError: GET https://registry\.npmjs\.org/\S+ HTTP 4\d\d'
+    runbook: "Such a claim is quarantined with HTTP <status> since ADR-079; if this fails again the quarantine path regressed. ADR-079."
+
+  - id: robots_disallowed
+    adr: ADR-090
+    description: robots.txt of a source host (after following redirects) disallows the path asked for.
+    signatures:
+      - '^(?:[\w.]+\.)?RobotsDisallowed: '
+      - 'robots\.txt disallows \S+'
+    runbook: "Do not work around it; check the host's robots.txt and its redirects, then ask the owner. ADR-090, ADR-038."
+
+  - id: quota_guard
+    adr: ADR-038
+    description: The polite client stopped because a host's remaining request quota reached the floor in config/policy.yml.
+    signatures:
+      - '^(?:[\w.]+\.)?QuotaExhausted: '
+      - 'requests left, floor \d+ \(policy\.yml\)'
+    runbook: "Expected stop, not a bug: wait for the quota to reset and rerun; never lower the floor. ADR-038."
+
+  - id: disk_budget
+    adr: ADR-039
+    description: A download would exceed the disk budget in config/policy.yml.
+    signatures:
+      - '^(?:[\w.]+\.)?DiskBudgetExceeded: '
+      - '^stopped: need [\d,]+ B, [\d,]+ of [\d,]+ B budget in use'
+    runbook: "Free space (rollup retire, cache prune) or fetch a smaller window; the budget is not raised silently. ADR-039, ADR-089."
+
+  - id: drift_failure
+    adr: ADR-022
+    description: A GH Archive hour holds fields, types or event types its era's drift registry does not know.
+    signatures:
+      - '^drift: \S+'
+      - '^(?:[\w.]+\.)?DriftError: '
+    runbook: "Inspect the hour; additive fields go through keystone parse learn-drift and a reviewed diff; a removed field is an era break. ADR-022, ADR-051."
+
+  - id: hour_fetch_error
+    adr: ADR-072
+    description: One or more GH Archive hours failed to download (not a source gap) in ingest.
+    signatures:
+      - '(?:^| )error=[1-9]\d* .*skipped_unpublished='
+    runbook: "Usually transient; the next scheduled ingest re-checks 48 hours, so missed hours are caught up. Check keystone ingest gaps. ADR-072, ADR-088."
+
+  - id: download_integrity
+    adr: ADR-018
+    description: A downloaded file failed its size or checksum check against the source's headers.
+    signatures:
+      - '^(?:[\w.]+\.)?IntegrityError: '
+      - 'MD5 \S+ does not match server \S+'
+    runbook: "Do not keep the file; rerun the fetch. Repeated for one hour: record it as a source problem. ADR-018."
+
+  - id: cache_integrity
+    adr: ADR-091
+    description: The encrypted Actions data cache has no integrity tag or fails its HMAC check, so it is not unpacked.
+    signatures:
+      - 'data cache has no integrity tag'
+      - 'data cache failed its integrity check'
+    runbook: "Never unpack it; check KEYSTONE_ACTOR_DATA_KEY, delete the bad cache entry and let ingest pack a new one. ADR-091, ADR-092."
+
+  - id: no_cached_data
+    adr: ADR-062
+    description: Publish found no data cache from an ingest run.
+    signatures:
+      - 'no cached data directory; run the ingest workflow first'
+    runbook: "Run the ingest workflow first (or wait for the schedule); publish needs its cache. ADR-062."
+
+  - id: contract_break
+    adr: ADR-023
+    description: An ODCS data contract or a Great Expectations suite found violations.
+    signatures:
+      - '^\S+\.odcs\.yaml: FAILED \(\d+ checks\)'
+      - '^FAILED \S+ \S+: '
+    runbook: "Read the failed checks printed under the contract; fix the data or the producer, never loosen the contract silently. ADR-023."
+
+  - id: contract_missing_data
+    adr: ADR-078
+    description: A data contract's table had no data at all (a missing table, not a quarantine).
+    signatures:
+      - '^(?!\S*quarantine)\S+\.odcs\.yaml: no data at \S+ \(skipped\)'
+    runbook: "Find which stage should have written the table; every data table must be present. ADR-078."
+
+  - id: empty_quarantine
+    adr: ADR-078
+    description: Contracts under --require-all counted an empty quarantine (no quarantine files) as missing data.
+    signatures:
+      - '_quarantine\.odcs\.yaml: no data at \S+ \(skipped\)'
+    runbook: "An empty quarantine is clean; publish passes --allow-empty-quarantine. If it fails again check that flag. ADR-078."
+
+  - id: duckdb_out_of_memory
+    adr: ADR-070
+    description: DuckDB ran out of memory or spill space on the runner.
+    signatures:
+      - '^(?:[\w.]+\.)?OutOfMemoryException: '
+      - '^(?:[\w.]+\.)?\w+: Out of Memory Error'
+    runbook: "Check KEYSTONE_DUCKDB_MEMORY_LIMIT, THREADS and TEMP_MAX; push the filter down rather than raising limits. ADR-070, ADR-080."
+
+  - id: runner_lost
+    adr: ADR-066
+    description: The runner was shut down or lost (usually out of memory on the machine), so the job was cancelled.
+    signatures:
+      - 'The runner has received a shutdown signal'
+      - 'lost communication with the server'
+    runbook: "Usually runner memory: look at the step's working set (DuckDB caps, chunk size); rerun once. ADR-066, ADR-070."
+
+  - id: job_timeout
+    adr: ADR-076
+    description: The job hit its timeout-minutes and was cancelled.
+    signatures:
+      - 'has exceeded the maximum execution time'
+      - '^##\[error\]The operation was canceled\.'
+    runbook: "Find the slow step; long fetches must bank progress (time budget, cache saved on failure). ADR-076, ADR-072."
+
+  - id: dependency_advisory
+    adr: ADR-092
+    description: pip-audit found known vulnerabilities in the locked dependencies.
+    signatures:
+      - '^Found \d+ known vulnerabilit(y|ies) in \d+ packages?'
+    runbook: "Upgrade the named packages in uv.lock (Dependabot PR or uv lock --upgrade-package), run CI. ADR-092."
+
+  - id: upstream_rate_limited
+    adr: ADR-092
+    description: An upstream host (Maven Central, a registry) answered HTTP 429 to a build or fetch.
+    signatures:
+      - 'curl: \(22\) The requested URL returned error: 429'
+    runbook: "Transient: retries honour Retry-After; rerun later, never raise the request rate. ADR-092."
+
+  - id: databricks_compute_refused
+    adr: ADR-087
+    description: Databricks Free Edition refused compute (warehouse stopped, quota used or gatekeeper denial).
+    signatures:
+      - 'DatabricksError: POST /api/2\.0/sql/statements: HTTP 400'
+    runbook: "Not a dead account: keepalive passes with a warning since ADR-087; a 401/403 is the real risk. ADR-087."
+
+  - id: llm_would_cost
+    adr: ADR-094
+    description: A model, price or response was not free, so the language-model chain stopped ($0 only).
+    signatures:
+      - '^(?:[\w.]+\.)?WouldCost: '
+    runbook: "Hard stop: do not retry; check config/llm.yml's chain and the provider account, tell the owner. ADR-094."
+
+  - id: backfill_overlap
+    adr: ADR-074
+    description: backfill plan refused chunks that overlap a published chunk of another name.
+    signatures:
+      - '^refused: \S+'
+    runbook: "Dispatch with the published layout (chunk_days, split_from, end); never replan published days. ADR-074, ADR-071."
+
+  - id: lineage_cap
+    adr: ADR-085
+    description: The compacted OpenLineage log is over the size cap, so nothing was pushed to the lineage branch.
+    signatures:
+      - 'lineage log is \d+ bytes, over the \d+ MB cap'
+    runbook: "Compact harder (lineage compact --max-mb) before raising the cap. ADR-085."
+
+  - id: late_hour
+    adr: ADR-088
+    description: A GH Archive hour was published late or not yet; ingest skips it and the 48-hour re-check picks it up.
+    signatures: []
+    runbook: "Usually nothing to do: the next ingest re-checks 48 hours; keystone ingest gaps lists late hours. ADR-088."

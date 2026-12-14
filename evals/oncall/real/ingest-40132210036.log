@@ -1,0 +1,16 @@
+ingest	UNKNOWN STEP	2026-10-24T20:59:33.9514541Z ##[group]Run uv run keystone ingest gharchive --start "$START" --end "$END"
+ingest	UNKNOWN STEP	2026-10-24T20:59:33.9515169Z ^[[36;1muv run keystone ingest gharchive --start "$START" --end "$END"^[[0m
+ingest	UNKNOWN STEP	2026-10-24T20:59:33.9580300Z shell: /usr/bin/bash -e {0}
+ingest	UNKNOWN STEP	2026-10-24T20:59:33.9580629Z env:
+ingest	UNKNOWN STEP	2026-10-24T20:59:33.9581437Z   KEYSTONE_ACTOR_SALT: ***
+ingest	UNKNOWN STEP	2026-10-24T20:59:33.9581755Z   HOURS: 6
+ingest	UNKNOWN STEP	2026-10-24T20:59:33.9582118Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+ingest	UNKNOWN STEP	2026-10-24T20:59:33.9582632Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+ingest	UNKNOWN STEP	2026-10-24T20:59:33.9583111Z   KEYSTONE_RUN_ID: 72d48a2f-da12-4efc-a405-1fae0a5749c5
+ingest	UNKNOWN STEP	2026-10-24T20:59:33.9583529Z   START: 2026-10-24T13
+ingest	UNKNOWN STEP	2026-10-24T20:59:33.9583810Z   END: 2026-10-24T19
+ingest	UNKNOWN STEP	2026-10-24T20:59:33.9584086Z ##[endgroup]
+ingest	UNKNOWN STEP	2026-10-24T20:59:47.6914166Z error=1 new=5 skipped_unpublished=0 downloaded_bytes=42157507 requests=7
+ingest	UNKNOWN STEP	2026-10-24T20:59:47.6915224Z parsed_files=5 parsed_events=175898 parsed_quarantined=0 parsed_bytes_in=42157507 parsed_bytes_out=15383467
+ingest	UNKNOWN STEP	2026-10-24T20:59:47.7970575Z ##[error]Process completed with exit code 1.
+ingest	UNKNOWN STEP	2026-10-24T20:59:47.8041067Z ##[group]Run bash .github/scripts/failure-issue.sh

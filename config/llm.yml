@@ -68,6 +68,10 @@ features:
     enabled: true
     tokens_per_day: 20000
     requests_per_run: 40
+  oncall:  # F5 triage, only when no signature matches; one question per failed job (ADR-099)
+    enabled: true
+    tokens_per_day: 20000
+    requests_per_run: 8
   ask:  # keystone ask (ADR-097): a plan, at most one corrected retry, one narration per question
     enabled: true
     tokens_per_day: 40000
