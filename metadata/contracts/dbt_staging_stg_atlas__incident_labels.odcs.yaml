@@ -41,14 +41,17 @@ schema:
     logicalType: string
     physicalType: VARCHAR
     description: Version of the labelling prompt and checks.
+    required: true
   - name: outcome
     logicalType: string
     physicalType: VARCHAR
     description: labelled (both models agreed and the span was found) or unlabelled.
+    required: true
   - name: reason
     logicalType: string
     physicalType: VARCHAR
     description: agreed, unclear, unparseable, span_not_found or disagreement.
+    required: true
   - name: incident_class
     logicalType: string
     physicalType: VARCHAR
@@ -93,6 +96,7 @@ schema:
     logicalType: timestamp
     physicalType: TIMESTAMP WITH TIME ZONE
     description: When the decision was recorded (UTC).
+    required: true
   - name: source_file
     logicalType: string
     physicalType: VARCHAR

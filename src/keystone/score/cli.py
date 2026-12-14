@@ -233,6 +233,10 @@ def score_backtest(
 ) -> None:
     """Point-in-time backtest; misses are reported. v1 scores config/incidents.yml; v2 every
     repository-level incident of the Incident Atlas (fct_incident_label)."""
+    # Direct calls (the profile fallback) leave unset options as Typer defaults, not values.
+    version = version if isinstance(version, str) else "v1"
+    out = out if isinstance(out, Path) else None
+    report = report if isinstance(report, Path) else None
     if version not in ("v1", "v2"):
         raise typer.BadParameter("--version is v1 or v2")
     if version == "v2":
