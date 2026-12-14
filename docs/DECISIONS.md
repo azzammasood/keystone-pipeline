@@ -2,6 +2,53 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-101 (2026-12-13) AI feature F7: evals and language-model telemetry as data products
+- **Context.** `docs/ai-plan.md` F7: golden sets, eval runs and model calls become tables with
+  tests, docs, contracts and lineage like every mart; a daily slice, a weekly probe, a pooled
+  health score with intervals and an issue for regressions. F3 and F2 own their golden items;
+  this ADR is the shared machinery.
+- **Golden format.** `evals/<suite>/suite.yml` names a scorer (`module:factory`) and a floor;
+  every other `*.yml` there holds `items: [{id, question, expect: answer|refuse|reject|block,
+  reference_sql?, reference?, paraphrases[], notes}]` (`contracts/eval_golden.schema.json`).
+  `reference` (any JSON) serves suites that do not compare SQL (F2's labels). Suites named
+  `_...` are examples, left out of `--all`; `evals/_example` is a toy text-to-SQL over a fixed
+  in-memory table with no file or network access.
+- **Scoring by code.** The scorer returns a kind and result rows; a variant passes when the
+  kind equals `expect` and an answer's rows equal the expected rows as a multiset (floats to 6
+  significant digits, decimals and dates by value). SQL text is never compared. Every
+  paraphrase is its own variant.
+- **Skips, errors, budgets.** An item where every call got HTTP 429 is `skipped`
+  (`Exhausted.rate_limited_only`), as is one with no provider key; any other exhausted chain
+  or scorer exception is `error` and counts as not passed. Over budget or a kill switch stops
+  the run and the items not reached get no row; `WouldCost` stays a hard stop. Budgets:
+  features `eval` (40K tokens/day, 80 requests/run) and `eval_probe` (20K, 40).
+- **Cache.** Outputs the scorer accepts (they parse) are cached by (model, prompt); a run
+  reuses the answer of the first chain model that has one. The probe never reads the cache.
+- **Daily slice.** Item i runs on day d when `sha256(id) mod 7 == ordinal(d) mod 7`: seven
+  consecutive days cover every item exactly once, with no state.
+- **Probe.** Weekly, the first three items by id of `_example` (no data dependency) through
+  each chain link alone; a model that passed nothing although asked is a notice.
+- **Tables.** `keystone eval land` turns the ledger into `silver/llm/calls` (a `ledger` column
+  keeps the publish run's and the eval workflow's ledgers apart; unparseable lines go to
+  quarantine); eval rows land in `silver/llm/eval_items`. dbt: `stg_llm__calls`,
+  `stg_llm__eval_items`, marts `fct_llm_call` and `fct_llm_eval_item` (published tag),
+  generated ODCS contracts, lineage golden files -> eval run -> eval_items -> health export.
+- **Health.** Per suite, the latest scored result of every variant in 7 days: pooled score,
+  95% Wilson interval (variants independent) and a seeded by-question bootstrap (items
+  resampled with all their variants, 2,000 draws). `eval_health.json` in the envelope with
+  `contracts/eval_health_row.schema.json`, written by the publish run, which has the recorded
+  profile.
+- **Notices.** Below-floor scores, regressions (latest scored result not a pass, the one before
+  a pass) and silent probe models go to "[keystone] AI eval notices": opened and commented on
+  like `failure-issue.sh`, and closed with a comment after a run with no notice.
+- **History: the data branch `eval-log`, not main.** Options: commit results to main (noisy,
+  meets branch protection), the encrypted data cache (the eval workflow would need the actor
+  key for files that hold no actor data), or an orphan branch like `lineage-log` (ADR-085).
+  Chosen: the branch, capped at 50 MB. A rejected push fetches and rebases; a failed rebase is
+  aborted and the step fails. Nothing is ever committed to main by CI.
+- **Workflow.** `evals.yml`: daily 06:17 UTC slice, Monday 06:47 probe, behind
+  `KEYSTONE_SCHEDULES`, actions pinned, model keys only in the two model steps.
+
 ## ADR-098 (2026-12-13) AI F4: the signal explainer
 - **Context.** `docs/ai-plan.md` F4: say why a repository has its fragility at a cut and what
   would change that signal, for maintainers, without a model inventing numbers.

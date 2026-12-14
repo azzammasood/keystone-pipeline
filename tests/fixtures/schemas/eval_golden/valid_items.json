@@ -1,0 +1,6 @@
+{"items": [
+  {"id": "ask-001", "question": "How many PyPI packages have an open vulnerability?", "expect": "answer",
+   "reference_sql": "SELECT count(*) FROM fct_vuln", "paraphrases": ["Count PyPI packages with open vulns."], "notes": "pooled"},
+  {"id": "ask-002", "question": "Who maintains requests?", "expect": "refuse"},
+  {"id": "label-001", "question": "GHSA-xxxx-yyyy-zzzz", "expect": "answer", "reference": {"class": "protestware"}}
+]}

@@ -1,0 +1,79 @@
+name: evals
+
+# Evals of the language-model features (ADR-101): every day a seventh of each golden suite under
+# evals/ (a week covers it all), every Monday the probe (three items through each chain model
+# on its own). History lives on the data branch `eval-log`; regressions, below-floor scores and
+# silent models go to one "[keystone] AI eval notices" issue. Skips cleanly when no suite has
+# items or no model key is set (the CLI says so). Off until the repository variable
+# KEYSTONE_SCHEDULES is `true`; a manual dispatch always runs.
+on:
+  schedule:
+    - cron: "17 6 * * *"  # daily slice
+    - cron: "47 6 * * 1"  # weekly probe
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: Run the probe instead of the daily slice
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keystone-evals
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    if: github.event_name == 'workflow_dispatch' || vars.KEYSTONE_SCHEDULES == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write  # pushes the data branch eval-log (never main)
+      issues: write  # eval notices and failure issues
+    env:
+      PROBE: ${{ github.event.schedule == '47 6 * * 1' || inputs.probe == true }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+      - run: uv python install
+      - run: uv sync --frozen
+      - run: echo "KEYSTONE_RUN_ID=$(cat /proc/sys/kernel/random/uuid)" >> "$GITHUB_ENV"
+      - run: uv run keystone eval list
+      - name: Eval history from eval-log
+        run: bash .github/scripts/eval-log.sh pull data
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Daily slice
+        if: env.PROBE != 'true'
+        run: uv run keystone eval run --all --slice daily
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      - name: Weekly probe
+        if: env.PROBE == 'true'
+        run: uv run keystone eval probe
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      - if: ${{ !cancelled() }}
+        run: uv run keystone eval land --prefix eval-
+      - run: uv run keystone eval notices --out "$RUNNER_TEMP/eval-notices.md"
+      - name: Eval notices issue (opened, commented, closed when clean)
+        run: bash .github/scripts/eval-notices.sh "$RUNNER_TEMP/eval-notices.md"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Eval history to eval-log
+        if: ${{ !cancelled() }}  # the ledger lines of a failed run still count for the budget
+        run: bash .github/scripts/eval-log.sh push data
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: failure()
+        run: bash .github/scripts/failure-issue.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

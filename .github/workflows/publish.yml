@@ -82,6 +82,18 @@ jobs:
       - run: uv run keystone profile check --run
       - run: uv run keystone ingest osv
       - run: uv run keystone parse osv
+      - name: Language-model calls and eval results for the warehouse (ADR-101)
+        # this run's ledger as `<day>`, the eval workflow's (branch eval-log) as `eval-<day>`
+        run: |
+          uv run keystone eval land
+          bash .github/scripts/eval-log.sh pull "$RUNNER_TEMP/evals"
+          uv run keystone eval land --root "$RUNNER_TEMP/evals" --prefix eval-
+          mkdir -p data/silver/llm/calls data/silver/llm/eval_items
+          cp "$RUNNER_TEMP"/evals/silver/llm/calls/eval-*.parquet data/silver/llm/calls/ 2>/dev/null || true
+          cp "$RUNNER_TEMP"/evals/silver/llm/eval_items/*.parquet data/silver/llm/eval_items/ 2>/dev/null || true
+          rm -rf "$RUNNER_TEMP/evals"
+        env:
+          GH_TOKEN: ${{ github.token }}
       # ADR-037 order (ADR-074): models first (the package universe), then the registry claims
       # (ecosyste.ms + npm, polite, refreshed after 7 days, kept in the data cache), then the full
       # build with its tests.
@@ -184,6 +196,8 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      - name: Eval health export (pooled 7-day score with intervals, ADR-101)
+        run: uv run keystone eval health --site-dir data/publish/site
       - name: Freshness and producer in the run summary
         run: |
           jq -r '"- freshness: newest hour \(.freshness.newest_data_hour), lag \(.freshness.lag_hours) h, SLO \(.freshness.slo_hours) h: \(.freshness.status)", "- produced_by: \(.produced_by.profile) (fallback \(.produced_by.fallback))"' \

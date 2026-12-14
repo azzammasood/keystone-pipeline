@@ -58,6 +58,16 @@ features:
     enabled: true
     tokens_per_day: 40000
     requests_per_run: 30
+  # F7 evals (ADR-101). `eval`: golden-set runs (the daily slice is a seventh of every suite);
+  # `eval_probe`: weekly, three items through each chain model alone, no cache.
+  eval:
+    enabled: true
+    tokens_per_day: 40000
+    requests_per_run: 80
+  eval_probe:
+    enabled: true
+    tokens_per_day: 20000
+    requests_per_run: 40
   ask:  # keystone ask (ADR-097): a plan, at most one corrected retry, one narration per question
     enabled: true
     tokens_per_day: 40000
