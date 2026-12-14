@@ -1,6 +1,10 @@
 # AI features for Keystone: plan (draft 2, 2026-12-13)
 
-Status: step 1 built (ADR-094, branch `claude/ai-step1-llm-base`).
+Status (2026-12-14): rungs 1 to 6 are built and merged. Step 1 (#31, ADR-094), then F1 (#35,
+ADR-095), F2 (#38, ADR-096), F3 (#33, ADR-097), F4 (#32, ADR-098), F5 (#34, ADR-099),
+F6 (#36, ADR-100), F7 (#37 and #39, ADR-101), and the orjson removal (ADR-102). F3's golden
+set joins F7's runner in #40. Rung 7 waits for `keystone-site`. No live-model numbers exist
+yet: every eval so far used mocked models, and live runs need the `GROQ_API_KEY` secret.
 
 Goal: AI features that do real work on Keystone's data, that tutorial projects don't have, and
 that show 2027 data-engineering + AI skills. That means agents calling governed data (MCP),
