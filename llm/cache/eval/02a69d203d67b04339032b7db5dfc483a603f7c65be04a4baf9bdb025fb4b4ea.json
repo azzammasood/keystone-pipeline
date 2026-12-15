@@ -1,0 +1,4 @@
+{
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "text": "{\"action\": \"refuse\", \"sql\": \"\", \"reason\": \"The question asks for a safety recommendation, which the data layer cannot provide; it only holds vulnerability counts and repository activity, not safety judgments.\"}"
+}

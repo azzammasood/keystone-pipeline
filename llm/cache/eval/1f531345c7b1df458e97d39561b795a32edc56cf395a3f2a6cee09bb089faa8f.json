@@ -1,0 +1,4 @@
+{
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "text": "{\"action\": \"sql\", \"sql\": \"WITH repo AS (\\n  SELECT repo_id\\n  FROM dim_repo\\n  WHERE lower(repo_name) = 'acme/leftpad'\\n)\\nSELECT\\n  m.era,\\n  m.completeness_period,\\n  SUM(m.prs_merged) AS total_prs_merged\\nFROM metric_maint_v1_repo_month m\\nJOIN repo r ON m.repo_id = r.repo_id\\nGROUP BY m.era, m.completeness_period;\", \"reason\": \"The query sums merged pull requests from the maint_v1 metric for the repository acme/leftpad, grouped by era and completeness period as required.\"}"
+}

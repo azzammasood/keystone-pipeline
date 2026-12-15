@@ -1,0 +1,4 @@
+{
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "text": "{\"action\": \"sql\", \"sql\": \"WITH repo AS (\\n  SELECT repo_id\\n  FROM dim_repo\\n  WHERE repo_name = 'pyorg/requests-lite'\\n)\\nSELECT f.month, f.stars\\nFROM fct_repo_month f\\nJOIN repo r ON f.repo_id = r.repo_id\\nWHERE f.month = DATE '2025-11-01'\\n  AND f.era = 'E3'\\n  AND f.completeness_period = 'C3';\", \"reason\": \"Query retrieves GitHub stars (WatchEvents) for repository pyorg/requests-lite in November 2025 from monthly activity table.\"}"
+}

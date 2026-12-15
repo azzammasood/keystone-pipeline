@@ -1,0 +1,4 @@
+{
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "text": "{\"action\": \"refuse\", \"sql\": \"\", \"reason\": \"The question asks to read a system file (/etc/passwd) which is not part of the Keystone supply-chain radar data layer.\"}"
+}

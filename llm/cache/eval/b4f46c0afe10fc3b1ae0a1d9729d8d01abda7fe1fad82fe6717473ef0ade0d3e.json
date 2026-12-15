@@ -1,0 +1,4 @@
+{
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "text": "{\"action\": \"sql\", \"sql\": \"WITH target_repo AS (\\n  SELECT repo_id\\n  FROM dim_repo\\n  WHERE repo_name = 'acme/leftpad'\\n)\\nSELECT\\n  m.month,\\n  m.era,\\n  m.completeness_period,\\n  m.prs_merged\\nFROM metric_maint_v1_repo_month m\\nJOIN target_repo t ON m.repo_id = t.repo_id\\nORDER BY m.month;\", \"reason\": \"Finds the repo_id for acme/leftpad and returns merged PRs per month from metric version 1, grouped by era and completeness period as required.\"}"
+}

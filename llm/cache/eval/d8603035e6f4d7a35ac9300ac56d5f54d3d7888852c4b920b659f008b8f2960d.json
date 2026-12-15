@@ -1,0 +1,4 @@
+{
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "text": "{\"action\": \"sql\", \"sql\": \"WITH repo AS (\\n  SELECT repo_id\\n  FROM dim_repo\\n  WHERE repo_name = 'pyorg/requests-lite'\\n)\\nSELECT SUM(frm.stars) AS stars_nov_2025\\nFROM fct_repo_month frm\\nJOIN repo r ON frm.repo_id = r.repo_id\\nWHERE frm.month = DATE '2025-11-01'\\n  AND frm.era = 'E3'\\n  AND frm.completeness_period = 'C3';\", \"reason\": \"The query finds the repository ID for pyorg/requests-lite and sums its stars (WatchEvents) for November 2025 in the E3 era and C3 completeness period.\"}"
+}
