@@ -92,6 +92,11 @@ class UnusableRecord(ValueError):
     """An OSV record without a readable modified time or text: skipped before any request."""
 
 
+# Room for a reasoning model to think before its JSON: at 600, Nemotron answered with empty
+# content in publish run 50006892650 (ADR-105). Free either way; the budget counts it.
+MAX_TOKENS = 2000
+
+
 class NoSecondModel(RuntimeError):
     """The chain has no model of another family to answer independently."""
 
@@ -243,10 +248,12 @@ class Labeller:
         """Raises Exhausted or OverBudget (the run stops); WouldCost propagates (hard stop)."""
         user = data_block({"advisory_id": vuln_id, "text": text}, "advisory")
         schema = lb.answer_schema()
-        first = self.chain.complete(lb.SYSTEM, user, json_schema=schema, max_tokens=600)
+        first = self.chain.complete(lb.SYSTEM, user, json_schema=schema, max_tokens=MAX_TOKENS)
         second_chain = self._second(first.model)
         try:
-            second = second_chain.complete(lb.SYSTEM, user, json_schema=schema, max_tokens=600)
+            second = second_chain.complete(
+                lb.SYSTEM, user, json_schema=schema, max_tokens=MAX_TOKENS
+            )
         finally:
             self.chain.requests = second_chain.requests
         return first, second

@@ -2,6 +2,27 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-105 (2026-12-17) Incident labelling on live models: longer 429 wait, more output room
+- **Context.** Publish run 50006892650, the first with `GROQ_API_KEY`, found 12 candidates
+  but labelled none. The first answer came from gpt-oss, so the independent second answer had
+  to come from another vendor:
+  - Qwen was rate limited. Groq's free plan resets tokens per minute, and a probe ran at the
+    same moment.
+  - Gemma was rate limited.
+  - Nemotron answered with empty content. It is a reasoning model and had only 600 output
+    tokens.
+- **Choice.**
+  - A feature may set its own `retry_after_max_seconds`. `incident_label`, a batch job, waits
+    up to 65 s for Groq's per-minute reset; the interactive default stays 10 s.
+  - The labeller allows 2,000 output tokens, which is free either way.
+  - `tokens_per_day` for labelling rises from 40,000 to 80,000, because reasoning output
+    counts. That is still under the roughly 200K per model per day on Groq.
+- **Verified the same day (evals run 50006884812).**
+  - Prompt Guard 2 reads as a score: 0.001 for the benign text and 0.999 for the injection,
+    which is blocked (ADR-104).
+  - Probe: the three Groq models and Nemotron answered 4/4; Gemma was skipped on all 4.
+  - Query pack: 931,356 bytes.
+
 ## ADR-104 (2026-12-17) One month, several rows: guard rule for a16; live Prompt Guard check
 - **Context.**
   - In live run 50002835815, a16 ("What happened in acme/leftpad this month?") failed: Qwen
