@@ -18,7 +18,7 @@ a04:
 a05:
   - action: sql
     sql: >-
-      SELECT DISTINCT b.package_key, b.repo_full_name FROM fct_vuln AS v
+      SELECT DISTINCT b.repo_full_name FROM fct_vuln AS v
       JOIN bridge_package_repo AS b ON b.package_key = v.package_key WHERE v.is_malicious
     reason: malicious advisories joined to the bridge
 a06:

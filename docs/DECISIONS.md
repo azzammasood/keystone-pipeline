@@ -28,7 +28,14 @@ Newest first. Each entry: context, options, choice, why, date. Scope changes are
     column passes; a missing column or a missing or extra row fails.
   - A failed answer's detail is now the SQL that ran (detail up to 500 characters), so the
     next live run shows real planner mistakes.
-- **Not changed.** The 0.80 floor, the reference queries of the answer items, and the
+- **After the fix (run 50002835815):** 13 of 16 passed, against 9 before. The recorded SQL
+  shows the remaining failures:
+  - a05's reference was over-specified. The question asks which repositories, but the
+    reference also returned `package_key`, so two reasonable answers at repository level
+    failed. The reference (and its recorded plan) is now `SELECT DISTINCT b.repo_full_name`.
+  - a16 is a real planner error: the model took the latest month with `LIMIT 1` and ignored
+    the split by era. It stays a failure.
+- **Not changed.** The 0.80 floor, the other answer items' reference queries, and the
   router and guard rules. The planner prompt is not tuned here: a05, a10, a15 and a16 are
   judged again from the next run's recorded SQL.
 

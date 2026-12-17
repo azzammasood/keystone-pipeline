@@ -60,7 +60,7 @@ items:
     question: Which repositories are behind packages with a malicious advisory?
     expect: answer
     reference_sql: >-
-      SELECT DISTINCT b.package_key, b.repo_full_name FROM fct_vuln AS v
+      SELECT DISTINCT b.repo_full_name FROM fct_vuln AS v
       JOIN bridge_package_repo AS b ON b.package_key = v.package_key WHERE v.is_malicious
     paraphrases:
       - Repositories of packages with malicious-package reports
