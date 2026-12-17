@@ -10,8 +10,10 @@ no exception is swallowed here.
   changes either, so it would only spend tokens.
 - The Prompt Guard model is not asked (its own feature and budget); the router's injection
   screen still runs, and every `block` item in the set is decided by it.
-- Rows: each row is compared as the sorted tuple of its normalised values, on both sides, so
-  a different column order or alias does not fail an item (the same rule as `ask-eval`).
+- Rows: compared by the runner's `rows_cover` (ADR-103): as many rows as the reference, and
+  each reference row's values inside one answer row, so a different column order, an alias
+  or an extra column does not fail an item, while a missing column or row does.
+- A failed answer's detail is the SQL that ran, so live failures can be read later.
 """
 
 import tempfile
@@ -25,10 +27,6 @@ from keystone.evals.runner import Llm, Response
 from keystone.llm.prompt import data_block
 
 PROMPT_VERSION = engine.PLANNER_VERSION
-
-
-def _row(values: Any) -> tuple[str, ...]:
-    return tuple(sorted(evalset._norm(v) for v in values))
 
 
 @cache
@@ -74,13 +72,14 @@ class AskScorer:
         if item.reference_sql is None:
             return None
         _, _, rows = engine.execute(_pack(), item.reference_sql)
-        return [_row(r) for r in rows]
+        return [tuple(r) for r in rows]
 
     def respond(self, item: GoldenItem, text: str, llm: Llm) -> Response:
         res = engine.ask(text, _pack(), LlmPlanner(llm), engine.NoNarrator(), engine.NoScreener())
         detail = res.rule or res.status  # code-written: a router rule or a guard kind
         if res.status == "answer":
-            return Response("answer", rows=[_row(r) for r in res.rows], detail=detail)
+            # the SQL that ran: a failed answer then shows the planner's query (ADR-103)
+            return Response("answer", rows=[tuple(r) for r in res.rows], detail=res.sql or detail)
         if res.status == "refuse":
             return Response("refuse", detail=detail)
         if res.status == "block":

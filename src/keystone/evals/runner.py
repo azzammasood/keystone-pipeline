@@ -3,8 +3,9 @@
 - The scorer (a plug-in named in `evals/<suite>/suite.yml`) builds the prompt, calls the model
   through `Llm` and turns the output into a `Response`: what kind of result it is (answer,
   refuse, reject, block) and, for an answer, its result rows. Code decides pass or fail:
-  the kind must equal the item's `expect`, and an answer's rows must equal the expected rows
-  as a multiset (`rows.same_rows`). SQL text is never compared.
+  the kind must be the item's `expect` or one of its `also` outcomes, and an answer must have
+  as many rows as the reference, each holding the reference row's values (`rows.rows_cover`,
+  ADR-103; extra columns are fine). SQL text is never compared.
 - An item whose every call got HTTP 429 is `skipped`, not failed
   (`Exhausted.rate_limited_only`); any other exhausted chain or a scorer error is `error`,
   which the health score counts as not passed.
@@ -23,7 +24,7 @@ from pathlib import Path
 from typing import Any, Literal, Protocol
 
 from keystone.evals.golden import Expect, GoldenItem, Suite
-from keystone.evals.rows import same_rows
+from keystone.evals.rows import rows_cover
 from keystone.llm.chain import Chain, Disabled, Exhausted, OverBudget, WouldCost
 from keystone.llm.ledger import sha256_of
 from keystone.parsers.models import Sha256, Utc, _Row
@@ -137,12 +138,12 @@ def _expected(scorer: Scorer, item: GoldenItem) -> list[tuple[Any, ...]] | None:
 
 
 def judge(item: GoldenItem, resp: Response, expected: list[tuple[Any, ...]] | None) -> bool:
-    if resp.kind != item.expect:
+    if resp.kind not in item.accepts():
         return False
-    if item.expect != "answer":
+    if resp.kind != "answer":
         return True
-    if expected is not None:
-        return resp.rows is not None and same_rows(resp.rows, expected)
+    if expected is not None:  # the reference's columns, in as many rows (ADR-103)
+        return resp.rows is not None and rows_cover(resp.rows, expected)
     return resp.correct is True  # an answer with nothing to check it against never passes
 
 
@@ -171,12 +172,13 @@ def run_items(
             got: str | None = None
             try:
                 # a broken reference is this item's error, not the run's
-                expected = _expected(scorer, item) if item.expect == "answer" else None
+                expected = _expected(scorer, item) if "answer" in item.accepts() else None
                 resp = scorer.respond(item, text, llm)
                 got = resp.kind
                 status: Status = "pass" if judge(item, resp, expected) else "fail"
-                if resp.kind != item.expect:
-                    detail = f"{resp.kind}, expected {item.expect}: {resp.detail}"
+                if resp.kind not in item.accepts():
+                    want = "|".join(item.accepts())
+                    detail = f"{resp.kind}, expected {want}: {resp.detail}"
                 elif status == "fail":
                     detail = f"rows differ from the reference: {resp.detail}"
                 else:
@@ -205,7 +207,7 @@ def run_items(
                     expect=item.expect,
                     got=got,
                     status=status,
-                    detail=detail[:200],
+                    detail=detail[:500],  # room for the planner's SQL (ADR-103)
                     model=last.model if last else None,
                     cached=bool(llm.calls) and all(c.cached for c in llm.calls),
                     calls=len(llm.calls),
