@@ -14,13 +14,17 @@ ingest, publish (with incident labelling) and the evals run on schedule.
     all 4. Issue #44 (eval notices) closed itself.
 - **Measured:**
   - The query pack is 926,315 bytes (publish run 49824186900).
-  - Incident labelling started 12 candidates in that run but labelled none: no model answered,
-    since the Groq key did not exist yet. The next publish with the key labels them.
-- **Closed:** #30 (audit failing; it passes again since ADR-102).
+  - Incident labelling works live: publish run 50012670958 (after #49, ADR-105) decided all
+    12 candidates, labelling 7 and leaving 5 unlabelled.
+  - Prompt Guard 2 reads live: 0.001 for the benign text, 0.999 for the injection (ADR-104).
+- **Closed:**
+  - #30 (audit failing; it passes again since ADR-102);
+  - Dependabot #21 (merged);
+  - Dependabot #22: replaced by #50, which made the same 20 upgrades with `uv lock`, since
+    Dependabot cannot resolve the uv files.
 - **Owner:**
   - confirm F2's 53 gold labels (`evals/incident_label/gold.yml`; nx and the handover items are
     the debatable ones);
-  - Dependabot PRs #21 and #22 are open;
   - whether to publish the `keystone-check` Action outside this repo;
   - the site design (rung 7).
 - **Not done:** a recorded MCP agent session (F1 evidence, optional). Rung 7 needs the site.
