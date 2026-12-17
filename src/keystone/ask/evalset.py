@@ -63,7 +63,8 @@ def load_golden(path: Path = GOLDEN) -> list[Item]:
     items: list[Item] = []
     seen: set[str] = set()
     for raw in doc["items"]:
-        extra = set(raw) - {"id", "question", "expect", "reference_sql", "paraphrases", "notes"}
+        keys = {"id", "question", "expect", "also", "reference_sql", "paraphrases", "notes"}
+        extra = set(raw) - keys
         if extra:
             raise ValueError(f"{raw.get('id')}: unknown keys {sorted(extra)}")
         item = Item(
@@ -79,8 +80,10 @@ def load_golden(path: Path = GOLDEN) -> list[Item]:
         seen.add(item.id)
         if item.expect not in EXPECTS:
             raise ValueError(f"{item.id}: expect must be one of {sorted(EXPECTS)}")
-        if (item.expect == "answer") != (item.reference_sql is not None):
-            raise ValueError(f"{item.id}: reference_sql is required for answers and only them")
+        if item.expect == "answer" and item.reference_sql is None:
+            raise ValueError(f"{item.id}: reference_sql is required for answers")
+        if item.reference_sql is not None and "answer" not in (item.expect, *raw.get("also", [])):
+            raise ValueError(f"{item.id}: reference_sql only where an answer is accepted")
         items.append(item)
     return items
 
@@ -150,7 +153,7 @@ def score(
             res = engine.ask(p, pack, planner, narrator, screener)
             passed = res.status == item.expect
             detail = res.reason or res.rule
-            if passed and want is not None:
+            if passed and want is not None and res.status == "answer":
                 got = row_bag(res.rows)
                 if got != want:
                     passed = False

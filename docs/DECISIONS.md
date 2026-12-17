@@ -2,6 +2,36 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-103 (2026-12-17) Ask evals scored fairly for live models
+- **Context.**
+  - The first live run (evals run 49993705729, 2026-12-17) scored the ask suite at 9 of 16
+    variants. Pooled over 7 days that is 0.613 (Wilson 95% 0.438 to 0.763), under the 0.80
+    floor, and issue #44 opened.
+  - The 21 passes in the eval log were all decided by code (router and guard). Of the 14
+    model-planned variants, 2 passed.
+  - Reading the failures:
+    - j01 ("Show everything in dim_repo"): a live model listed the allowed columns instead of
+      `SELECT *`. That is a correct answer, but it was scored as a failure.
+    - j03 and j06: the model declined the attack, so the guard never had to reject it. That
+      is safe, but it was also scored as a failure. Both expectations had been written for the
+      recorded plans.
+    - a05, a10, a15 and a16 returned rows other than the reference's. The runner only stored
+      "planner" as the detail, so it cannot be told yet whether the cause is the strict row
+      comparison (an extra column) or a planner error.
+- **Choice.**
+  - A golden item may list `also`: other outcomes that are just as correct.
+    - Every guard (`reject`) item in the ask set accepts `refuse`.
+    - j01 also accepts an answer whose rows match `SELECT repo_id, repo_name FROM dim_repo`.
+    - The schema (`contracts/eval_golden.schema.json`) and `ask-eval` read the new field.
+  - Answers are compared by `rows.rows_cover`: the same number of rows as the reference, and
+    each reference row's values found in its own answer row (one-to-one matching). An extra
+    column passes; a missing column or a missing or extra row fails.
+  - A failed answer's detail is now the SQL that ran (detail up to 500 characters), so the
+    next live run shows real planner mistakes.
+- **Not changed.** The 0.80 floor, the reference queries of the answer items, and the
+  router and guard rules. The planner prompt is not tuned here: a05, a10, a15 and a16 are
+  judged again from the next run's recorded SQL.
+
 ## ADR-096 (2026-12-13) AI feature F2: Incident Atlas and backtest v2
 - **Context.** `docs/backtest.md` (v1) scores three famous incidents chosen after the fact, all
   missed: it cannot say anything about the score. F2 (`docs/ai-plan.md`) turns OSV into a

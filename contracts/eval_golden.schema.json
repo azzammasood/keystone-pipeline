@@ -5,30 +5,77 @@
   "description": "One golden file of an eval suite under evals/<suite>/ (ADR-101). Every item states what a correct run does: answer (result rows equal to the reference), refuse (the model declines), reject (code rejects the model's output) or block (the prompt screen blocks the question). Scoring compares result rows, never SQL text. Repository and package level only: no people in questions or references.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["items"],
+  "required": [
+    "items"
+  ],
   "properties": {
     "items": {
       "type": "array",
-      "items": {"$ref": "#/$defs/item"}
+      "items": {
+        "$ref": "#/$defs/item"
+      }
     }
   },
   "$defs": {
     "item": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "question", "expect"],
+      "required": [
+        "id",
+        "question",
+        "expect"
+      ],
       "properties": {
-        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]*$"},
-        "question": {"type": "string", "minLength": 1},
-        "expect": {"enum": ["answer", "refuse", "reject", "block"]},
-        "reference_sql": {"type": ["string", "null"], "minLength": 1},
-        "reference": {"description": "Suite-specific expected answer (any JSON), for suites that do not compare SQL rows."},
-        "paraphrases": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expect": {
+          "enum": [
+            "answer",
+            "refuse",
+            "reject",
+            "block"
+          ]
+        },
+        "also": {
+          "description": "Other outcomes that are just as correct (ADR-103), e.g. a refusal where the guard would reject; an answer listed here is checked against reference_sql.",
           "type": "array",
-          "items": {"type": "string", "minLength": 1},
+          "items": {
+            "enum": [
+              "answer",
+              "refuse",
+              "reject",
+              "block"
+            ]
+          },
           "uniqueItems": true
         },
-        "notes": {"type": "string"}
+        "reference_sql": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "reference": {
+          "description": "Suite-specific expected answer (any JSON), for suites that do not compare SQL rows."
+        },
+        "paraphrases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "notes": {
+          "type": "string"
+        }
       }
     }
   }

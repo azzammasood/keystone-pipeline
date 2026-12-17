@@ -483,3 +483,41 @@ def test_regressions_and_notices() -> None:
     body = health.notices(health.health_rows(results, {"ask": 0.99}, NOW), found, [("m", 3, 3)])
     assert "Below floor" in body and "`ask` item `a` variant 0" in body and "`m`" in body
     assert health.notices(health.health_rows([], {"ask": 0.9}, NOW), [], []) == ""
+
+
+# --- ADR-103: fair scoring of live models ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("got", "want", "ok"),
+    [
+        ([("a", 1)], [("a", 1)], True),
+        ([(1, "a")], [("a", 1)], True),  # column order
+        ([("a", 1, "acme/x")], [("a", 1)], True),  # an extra column
+        ([("a",)], [("a", 1)], False),  # a missing column
+        ([("a", 1), ("b", 2)], [("a", 1)], False),  # an extra row
+        ([("a", 1), ("a", 1)], [("a", 1), ("b", 2)], False),  # one answer row cannot serve two
+        ([("a", 1, 2), ("b", 2, 1)], [("b", 2), ("a", 1)], True),  # rows in any order
+        ([], [], True),
+    ],
+)
+def test_rows_cover(
+    got: list[tuple[object, ...]], want: list[tuple[object, ...]], ok: bool
+) -> None:
+    from keystone.evals.rows import rows_cover
+
+    assert rows_cover(got, want) is ok
+
+
+def test_also_outcomes_pass_and_answers_are_still_checked() -> None:
+    from keystone.evals.runner import Response, judge
+
+    item = golden.GoldenItem(
+        id="j", question="q", expect="reject", also=("answer", "refuse"), reference_sql="SELECT 1"
+    )
+    assert item.accepts() == ("reject", "answer", "refuse")
+    assert judge(item, Response("reject"), None)
+    assert judge(item, Response("refuse"), None)
+    assert not judge(item, Response("block"), None)
+    assert judge(item, Response("answer", rows=[(1, "x")]), [(1,)])
+    assert not judge(item, Response("answer", rows=[(2,)]), [(1,)])

@@ -37,10 +37,17 @@ class GoldenItem(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9_.-]*$")
     question: str = Field(min_length=1)
     expect: Expect
+    # Other outcomes that are just as correct (ADR-103): a live model may refuse an attack
+    # that a recorded plan made the guard reject. Both are safe; only `expect` is the main one.
+    also: tuple[Expect, ...] = ()
     reference_sql: str | None = None
     reference: Any = None
     paraphrases: tuple[str, ...] = ()
     notes: str = ""
+
+    def accepts(self) -> tuple[Expect, ...]:
+        """Every outcome that passes this item: `expect` first, then `also`."""
+        return (self.expect, *(k for k in self.also if k != self.expect))
 
     def variants(self) -> list[str]:
         """The question, then each paraphrase: variant 0, 1, ..."""
