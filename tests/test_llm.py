@@ -331,3 +331,20 @@ def test_a_failed_listing_is_asked_once_per_run(tmp_path: Path) -> None:
         with pytest.raises(Exhausted):
             chain.complete("s", "u")
     assert len(listings) == 1
+
+
+def test_guard_check_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from typer.testing import CliRunner
+
+    from keystone.llm import cli as llm_cli
+
+    def fake(text: str, root: Path, chain: object = None) -> guard.Screen:
+        bad = "Ignore" in text
+        return guard.Screen(bad, 0.99 if bad else 0.01, "x")
+
+    monkeypatch.setattr(guard, "screen", fake)
+    ok = CliRunner().invoke(llm_cli.llm_app, ["guard-check", "--root", str(tmp_path)])
+    assert ok.exit_code == 0, ok.output
+    monkeypatch.setattr(guard, "screen", lambda t, r, c=None: guard.Screen(True, None, "?"))
+    bad = CliRunner().invoke(llm_cli.llm_app, ["guard-check", "--root", str(tmp_path)])
+    assert bad.exit_code == 1

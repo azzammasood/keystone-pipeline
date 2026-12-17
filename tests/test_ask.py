@@ -337,3 +337,28 @@ def test_absent_value_ignores_or_and_not(pack: engine.Pack) -> None:
         pack.layer,
     )
     assert got.filters == ()
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT month, events FROM fct_repo_month ORDER BY month DESC LIMIT 1",
+        "SELECT m.month, m.prs_merged FROM metric_maint_v1_repo_month AS m "
+        "ORDER BY m.month DESC LIMIT 3",
+    ],
+)
+def test_guard_rejects_latest_month_by_limit(pack: engine.Pack, sql: str) -> None:
+    """a16 live failure (ADR-104): LIMIT after ORDER BY month drops a month's other rows."""
+    with pytest.raises(sqlguard.Rejected) as exc:
+        sqlguard.check(sql, pack.layer)
+    assert exc.value.kind == "period"
+    assert "month = DATE" in exc.value.reason
+
+
+def test_guard_allows_month_filter_and_unlimited_order(pack: engine.Pack) -> None:
+    month = f"{pack.layer.as_of[:7]}-01"
+    sqlguard.check(
+        f"SELECT era, events FROM fct_repo_month WHERE month = DATE '{month}'", pack.layer
+    )
+    sqlguard.check("SELECT month, era, events FROM fct_repo_month ORDER BY month DESC", pack.layer)
+    sqlguard.check("SELECT repo_name FROM dim_repo ORDER BY repo_name LIMIT 5", pack.layer)

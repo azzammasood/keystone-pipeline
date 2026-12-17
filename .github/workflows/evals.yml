@@ -61,6 +61,12 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      - name: Prompt Guard check (live answer format, ADR-104)
+        if: env.PROBE == 'true'
+        continue-on-error: true  # shown as a failed step; never stops the eval history landing
+        run: uv run keystone llm guard-check
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       - if: ${{ !cancelled() }}
         run: uv run keystone eval land --prefix eval-
       - run: uv run keystone eval notices --out "$RUNNER_TEMP/eval-notices.md"

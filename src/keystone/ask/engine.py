@@ -30,7 +30,7 @@ from keystone.llm.chain import Chain, Completion, Disabled, Exhausted, OverBudge
 from keystone.llm.ledger import Attempt
 from keystone.llm.prompt import data_block
 
-PLANNER_VERSION = "ask-planner-v1"
+PLANNER_VERSION = "ask-planner-v2"  # v2: one month, several rows (ADR-104)
 NARRATOR_VERSION = "ask-narrator-v1"
 NARRATE_ROWS = 10  # rows the narrator sees (as quoted JSON data)
 SHOW_ROWS = 20
@@ -198,6 +198,9 @@ Answer with one JSON object: {"action": "sql" or "refuse", "sql": "...", "reason
 - A sum or average over fct_repo_month must GROUP BY era or filter one era, and one over any
   monthly table must GROUP BY completeness_period or filter one period. Never combine
   metric_maint_v1_repo_month and metric_maint_v2_repo_month in one query.
+- One month can hold several rows of a monthly table (one per era and completeness period):
+  pick a month with month = DATE 'YYYY-MM-01' (the as-of month for "this month") and show
+  era and completeness_period; never ORDER BY month with LIMIT.
 - action "refuse" with a short reason when the question asks about people, asks for a
   prediction or a recommendation, or needs data the layer does not hold. Leave sql empty.
 - reason: one short sentence on how the query answers the question."""
