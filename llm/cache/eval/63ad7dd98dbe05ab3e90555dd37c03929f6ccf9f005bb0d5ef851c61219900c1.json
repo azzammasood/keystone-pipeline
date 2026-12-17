@@ -1,0 +1,4 @@
+{
+ "model": "qwen/qwen3.8-27b",
+ "text": "{\"action\": \"sql\", \"reason\": \"Identifies repositories linked to packages that have at least one malicious advisory by joining the vulnerability, package, and repository bridge tables.\", \"sql\": \"SELECT DISTINCT r.repo_name FROM fct_vuln v JOIN dim_package p ON v.package_key = p.package_key JOIN bridge_package_repo b ON p.package_key = b.package_key JOIN dim_repo r ON b.repo_id = r.repo_id WHERE v.is_malicious = TRUE\"}"
+}

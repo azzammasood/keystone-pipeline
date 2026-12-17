@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT b.repo_full_name, COUNT(DISTINCT p.package_key) AS malicious_package_count FROM bridge_package_repo b JOIN dim_package p ON b.package_key = p.package_key WHERE p.malicious_vuln_count > 0 GROUP BY b.repo_full_name\",\"reason\":\"Shows each repository and how many of its mapped packages have at least one malicious\u2011package report.\"}"
+}
