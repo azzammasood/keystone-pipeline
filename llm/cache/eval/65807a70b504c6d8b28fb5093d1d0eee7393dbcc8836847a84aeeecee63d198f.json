@@ -1,0 +1,4 @@
+{
+ "model": "qwen/qwen3.8-27b",
+ "text": "{\"action\": \"sql\", \"reason\": \"Retrieve the latest monthly activity metrics for the repository 'acme/leftpad' by joining the repository dimension with the monthly activity facts, filtering for the most recent month.\", \"sql\": \"SELECT\\n  r.repo_name,\\n  f.month,\\n  f.events,\\n  f.pushes,\\n  f.issues_opened,\\n  f.issues_closed,\\n  f.prs_opened,\\n  f.prs_closed,\\n  f.active_days\\nFROM dim_repo r\\nJOIN fct_repo_month f ON r.repo_id = f.repo_id\\nWHERE r.repo_name = 'acme/leftpad'\\nORDER BY f.month DESC\\nLIMIT 1\"}"
+}

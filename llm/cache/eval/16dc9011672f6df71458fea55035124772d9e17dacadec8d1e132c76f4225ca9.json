@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT f.month,\\n       f.completeness_period,\\n       f.era,\\n       f.events,\\n       f.human_events,\\n       f.active_days,\\n       f.pushes,\\n       f.issues_opened,\\n       f.issues_closed,\\n       f.prs_opened,\\n       f.prs_closed,\\n       f.forks,\\n       f.stars,\\n       f.releases_published,\\n       f.issue_comments,\\n       f.members_added\\nFROM fct_repo_month f\\nJOIN dim_repo r ON f.repo_id = r.repo_id\\nWHERE r.repo_name = 'acme/leftpad'\\n  AND f.month = DATE '2025-11-01';\",\"reason\":\"Shows the activity counts for the repository acme/leftpad in the current month (November 2025).\"}"
+}

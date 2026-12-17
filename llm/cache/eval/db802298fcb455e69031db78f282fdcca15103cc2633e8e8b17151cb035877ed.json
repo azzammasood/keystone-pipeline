@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT repo_id, repo_name, first_seen_at, last_seen_at, first_era, last_era, events FROM dim_repo\",\"reason\":\"Returns all rows and columns from dim_repo.\"}"
+}
