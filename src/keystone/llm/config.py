@@ -51,6 +51,9 @@ class Feature(_Strict):
     enabled: bool
     tokens_per_day: int
     requests_per_run: int
+    # A batch feature can wait longer on a 429 than an interactive one (ADR-105); None uses
+    # the chain-wide `retry_after_max_seconds`.
+    retry_after_max_seconds: float | None = None
 
 
 class LlmConfig(_Strict):

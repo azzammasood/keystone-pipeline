@@ -122,6 +122,10 @@ class Chain:
             self.env.get(self.cfg.providers[link.provider].key_env) for link in self.cfg.chain
         )
 
+    def _retry_after_max(self) -> float:
+        own = self.cfg.feature(self.feature).retry_after_max_seconds
+        return self.cfg.retry_after_max_seconds if own is None else own
+
     def _gate(self) -> None:
         f = self.cfg.feature(self.feature)
         if not f.enabled:
@@ -275,7 +279,7 @@ class Chain:
                         wait = max(0.0, float(after))
                     except ValueError:
                         wait = float("inf")
-                    if not retry and wait <= self.cfg.retry_after_max_seconds:
+                    if not retry and wait <= self._retry_after_max():
                         self.sleep(wait)
                         continue
                     break

@@ -348,3 +348,24 @@ def test_guard_check_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(guard, "screen", lambda t, r, c=None: guard.Screen(True, None, "?"))
     bad = CliRunner().invoke(llm_cli.llm_app, ["guard-check", "--root", str(tmp_path)])
     assert bad.exit_code == 1
+
+
+def test_a_batch_feature_waits_longer_on_429(tmp_path: Path) -> None:
+    """ADR-105: incident labelling may wait out Groq's per-minute reset; ask may not."""
+    long = httpx.Response(429, headers={"retry-after": "40"})
+    batch = _cfg(
+        t={
+            "enabled": True,
+            "tokens_per_day": 1000,
+            "requests_per_run": 10,
+            "retry_after_max_seconds": 65,
+        }
+    )
+    chain, sent, slept = _chain(tmp_path, {"g1": [long, _ok("x")]}, cfg=batch)
+    assert chain.complete("s", "u").model == "g1"
+    assert (sent, slept) == (["g1", "g1"], [40.0])
+    chain, sent, slept = _chain(
+        tmp_path, {"g1": [httpx.Response(429, headers={"retry-after": "40"})], "g2": [_ok("y")]}
+    )
+    assert chain.complete("s", "u").model == "g2"  # the default (10 s) moves on
+    assert slept == []
