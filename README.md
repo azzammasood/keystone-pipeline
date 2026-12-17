@@ -35,6 +35,34 @@ Not affiliated with GitHub, GH Archive, OSV or any project maintainer.
   the metadata export. Each one is a versioned JSON document validated by a JSON Schema in `contracts/`.
   Publish uploads them to the pre-release `site-data`.
 
+## AI features (`docs/ai-plan.md`, ADR-094 to ADR-104)
+
+The model proposes; code decides. Every number shown comes from a query, never from a model.
+The models are free: Groq first, then OpenRouter `:free`, with a budget and a kill switch per
+feature in `config/llm.yml`. A 402 or any non-zero price is a hard stop.
+
+- **Dependency gate:** `keystone mcp serve` is a read-only MCP server over the query pack (the
+  public marts as Parquet). The `keystone-check` Action comments the signals of new
+  dependencies on a pull request. Neither uses a model.
+- **Ask the radar:** `keystone ask` turns a question into one SQL query. An sqlglot guard
+  enforces the table and column allowlist, eras, completeness periods, the as-of date and
+  privacy, and allows one corrected retry. Code fills in every number in the narration.
+- **Signal explainer:** exact signal shares and a "what would change it" counterfactual,
+  computed from score_v1. The model only words them.
+- **Incident Atlas:** two models from different vendors label OSV advisories. A label is kept
+  only if both agree and the quoted evidence occurs word for word. Labels feed backtest v2.
+- **On-call copilot and drift triage:** failure logs and schema drift are matched to causes
+  by code first. Any model proposal goes through deterministic gates and review.
+- **Evals as data:** golden sets, results scored by comparing rows, `fct_llm_call` and
+  `fct_llm_eval_item`, a 7-day score with a Wilson interval, regression issues, and a weekly
+  probe of every model in the chain.
+
+Measured live (evals, 2026-12-17): the ask daily slice passed 13 of 16 variants (run
+50002835815). In the weekly probe, the three Groq models answered 4 of 4, 4 of 4 and 3 of 4
+items, one OpenRouter model answered 3 of 4, and the other was skipped on all 4. Other model
+accuracy figures (incident labels, on-call causes, drift recovery) have been measured with
+mocked models only so far.
+
 ## Measured (sources in `docs/`)
 
 | What | Value |
@@ -51,6 +79,7 @@ Not affiliated with GitHub, GH Archive, OSV or any project maintainer.
 | Backtests (event-stream, colors-faker, xz), OSV loaded | three misses: event-stream 9.6th, faker.js 53.5th, xz 4.0th percentile (flag needs the 90th); by chance alone no flag has probability 0.73 (`docs/backtest.md`, run 47101893213) |
 | BigQuery: rollup columns vs payload, one day | 29.1 MB vs 588.9 MB dry run; 29.4 MB billed per run |
 | Databricks: `dbt build --target databricks` | 123 nodes, 94 tests passed; Unity Catalog lineage 104 edges |
+| Query pack (public marts as Parquet) | 926,315 bytes, under the 50 MB budget (publish run 49824186900) |
 | Cost | $0 (no billing account exists for any service used) |
 
 ## Tools (each one ran; evidence in `engines[]` of `pipeline_metrics.json`)
@@ -58,7 +87,8 @@ Not affiliated with GitHub, GH Archive, OSV or any project maintainer.
 DuckDB 1.5.6 (rollup, Iceberg writes), dbt 1.12.6, datacontract-cli 1.2.7, Redpanda v26.2.5,
 Flink 2.2.1, Spark 4.1.3, OpenLineage (dbt-ol 1.54.0, Flink, Airflow provider), Marquez 0.51.1,
 DataHub v1.7.0.1, OpenTelemetry Collector 0.163.1, Prometheus 3.15.0, Grafana 13.2.4,
-Airflow 3.3.2, a free OpenRouter model (resolution ties and the brief, at $0).
+Airflow 3.3.2, a free model chain (Groq, then OpenRouter `:free`) for the brief, resolution
+ties and the AI features, at $0; an MCP server (`mcp` Python SDK).
 Cloud (fixtures, as in CI): BigQuery sandbox, Databricks SQL on Unity Catalog, dbt-databricks 1.10.9,
 a Lakeflow Declarative Pipeline.
 Supply chain: Scorecard, zizmor, gitleaks, pip-audit, Syft SBOM, actions pinned by SHA,

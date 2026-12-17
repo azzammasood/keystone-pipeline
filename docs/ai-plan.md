@@ -1,10 +1,14 @@
 # AI features for Keystone: plan (draft 2, 2026-12-13)
 
-Status (2026-12-14): rungs 1 to 6 are built and merged. Step 1 (#31, ADR-094), then F1 (#35,
-ADR-095), F2 (#38, ADR-096), F3 (#33, ADR-097), F4 (#32, ADR-098), F5 (#34, ADR-099),
-F6 (#36, ADR-100), F7 (#37 and #39, ADR-101), and the orjson removal (ADR-102). F3's golden
-set joins F7's runner in #40. Rung 7 waits for `keystone-site`. No live-model numbers exist
-yet: every eval so far used mocked models, and live runs need the `GROQ_API_KEY` secret.
+Status (2026-12-17): rungs 1 to 6 are built, merged and running on schedule.
+- Step 1 is #31 (ADR-094). The features are F1 #35 (ADR-095), F2 #38 and #42 (ADR-096),
+  F3 #33 and #40 (ADR-097), F4 #32 (ADR-098), F5 #34 (ADR-099), F6 #36 (ADR-100) and F7 #37
+  and #39 (ADR-101).
+- Fixes after the first live runs: orjson removed (ADR-102), live-fair ask scoring
+  #45 and #46 (ADR-103), and the month-rows guard with a live Prompt Guard check #47 (ADR-104).
+- The F2 gold set holds 53 advisories, awaiting the owner's confirmation.
+- Rung 7 (the site page, Worker and `/health`) waits for `keystone-site`: the frontend design is
+  the owner's call.
 
 Goal: AI features that do real work on Keystone's data, that tutorial projects don't have, and
 that show 2027 data-engineering + AI skills. That means agents calling governed data (MCP),

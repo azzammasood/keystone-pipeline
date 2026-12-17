@@ -3,6 +3,28 @@
 Resume point for any new session. Updated at every gate and before long runs.
 
 ## Now
+**2026-12-17: AI features complete and live (rungs 1 to 6 of `docs/ai-plan.md`, ADR-094 to
+ADR-104).** `GROQ_API_KEY` is set and `KEYSTONE_SCHEDULES=true` (owner, 2026-12-17), so
+ingest, publish (with incident labelling) and the evals run on schedule.
+- **Live results:**
+  - The ask daily slice went from 9 of 16 to 13 of 16 after fair scoring (#45, #46). The
+    remaining a16 failure, a planner taking "this month" by `LIMIT 1`, is now blocked by the
+    guard (#47).
+  - The probe: Groq answered 4/4, 4/4 and 3/4; OpenRouter Nemotron 3/4; Gemma was skipped on
+    all 4. Issue #44 (eval notices) closed itself.
+- **Measured:**
+  - The query pack is 926,315 bytes (publish run 49824186900).
+  - Incident labelling started 12 candidates in that run but labelled none: no model answered,
+    since the Groq key did not exist yet. The next publish with the key labels them.
+- **Closed:** #30 (audit failing; it passes again since ADR-102).
+- **Owner:**
+  - confirm F2's 53 gold labels (`evals/incident_label/gold.yml`; nx and the handover items are
+    the debatable ones);
+  - Dependabot PRs #21 and #22 are open;
+  - whether to publish the `keystone-check` Action outside this repo;
+  - the site design (rung 7).
+- **Not done:** a recorded MCP agent session (F1 evidence, optional). Rung 7 needs the site.
+
 **2026-12-14: AI features F1 to F7 merged (`docs/ai-plan.md` rungs 1 to 6, ADR-094 to
 ADR-102).** They were built in parallel sessions, one PR each, and each was reviewed
 independently (`docs/reviews/ai-step-1.md`, `ai-f1.md` to `ai-f7.md`).
