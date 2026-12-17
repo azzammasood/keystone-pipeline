@@ -22,9 +22,9 @@ ingest, publish (with incident labelling) and the evals run on schedule.
   - Dependabot #21 (merged);
   - Dependabot #22: replaced by #50, which made the same 20 upgrades with `uv lock`, since
     Dependabot cannot resolve the uv files.
+  - F2 gold set confirmed (2026-12-17) by Claude at the owner's request, checked against
+    OSV; nx moved to account_takeover. Not a human review (ADR-096 update).
 - **Owner:**
-  - confirm F2's 53 gold labels (`evals/incident_label/gold.yml`; nx and the handover items are
-    the debatable ones);
   - whether to publish the `keystone-check` Action outside this repo;
   - the site design (rung 7).
 - **Not done:** a recorded MCP agent session (F1 evidence, optional). Rung 7 needs the site.
@@ -53,7 +53,6 @@ independently (`docs/reviews/ai-step-1.md`, `ai-f1.md` to `ai-f7.md`).
   2's live output format, and the parse rate after the move from orjson to stdlib JSON.
 - **Owner:**
   - repo secret `GROQ_API_KEY`, from a Free-plan Groq account with no payment method;
-  - confirm F2's 53 gold advisories (`evals/incident_label/gold.yml`, drafted by Claude);
   - whether to publish the `keystone-check` Action outside this repo;
   - the site design (rung 7).
 - **Next:** with the key set, run the evals live and record the scores. A recorded MCP agent

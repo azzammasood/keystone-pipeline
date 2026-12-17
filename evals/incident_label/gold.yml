@@ -1,6 +1,8 @@
 # Incident Atlas gold set (F2, ADR-096).
 #
-# STATUS: drafted by Claude on 2026-12-13, pending owner confirmation. Each class was chosen
+# STATUS: drafted by Claude on 2026-12-13; every item re-checked by Claude on 2026-12-17 against
+# its OSV record (id, package, text) at the owner's request. Not a human review: the measured
+# accuracy is agreement with this reviewed set, and a human correction is welcome. Each class was chosen
 # from the incident as reported publicly, not only from the advisory text, so some items are
 # hard on purpose (the text is generic or names no cause). Notes are written here in our own
 # words: no advisory text is copied, and no person is named.
@@ -8,8 +10,8 @@
 # Classes (keystone.atlas.label.CLASSES): account_takeover, maintainer_handover, protestware,
 # malicious_release, typosquat_or_new_package, ordinary_vulnerability, unclear.
 # Every id was checked to exist in OSV (api.osv.dev) on 2026-12-13.
-status: drafted by Claude (2026-12-13), pending owner confirmation
-confirmed_by: null
+status: confirmed (2026-12-17), reviewed by Claude at the owner's request, not by a human
+confirmed_by: "Claude (Opus 5.5) for the owner, 2026-12-17"
 items:
   - vuln_id: GHSA-pjwm-rvh2-c87w
     ecosystem: npm
@@ -118,14 +120,14 @@ items:
     note: "ultralytics 2024: releases built by the project's own compromised GitHub Actions workflow."
   - vuln_id: MAL-2025-41443
     ecosystem: npm
-    incident_class: malicious_release
+    incident_class: account_takeover
     sources: [https://osv.dev/vulnerability/MAL-2025-41443]
-    note: "nx 2025 (s1ngularity): token taken through a vulnerable CI workflow; could be read as account_takeover (owner to decide)."
+    note: "nx 2025 (s1ngularity): npm token stolen through a vulnerable CI workflow, then versions published with it; a stolen token is account_takeover by the class definitions (was malicious_release in the draft). Text names no cause."
   - vuln_id: MAL-2025-41436
     ecosystem: npm
-    incident_class: malicious_release
+    incident_class: account_takeover
     sources: [https://osv.dev/vulnerability/MAL-2025-41436]
-    note: "@nx/devkit 2025: same nx incident."
+    note: "@nx/devkit 2025: same nx incident (stolen npm token)."
   - vuln_id: GHSA-mh6f-8j2x-4483
     ecosystem: npm
     incident_class: maintainer_handover

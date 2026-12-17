@@ -225,10 +225,11 @@ def test_cli_without_a_key_skips_cleanly(tmp_path: Path, monkeypatch: pytest.Mon
     assert res.exit_code == 0 and "nothing measured" in res.output
 
 
-def test_gold_set_is_real_sized_sourced_and_pending_confirmation() -> None:
+def test_gold_set_is_real_sized_sourced_and_confirmed() -> None:
     meta, items = evals.load_gold()
     assert len(items) >= 50
-    assert "pending owner confirmation" in meta["status"] and meta["confirmed_by"] is None
+    assert meta["status"].startswith("confirmed") and meta["confirmed_by"]
+    assert "not by a human" in meta["status"]  # who confirmed it stays visible
     assert all(i.sources[0] == f"https://osv.dev/vulnerability/{i.vuln_id}" for i in items)
     classes = {i.incident_class for i in items}
     assert {"account_takeover", "protestware", "ordinary_vulnerability"} <= classes
