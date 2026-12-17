@@ -237,6 +237,6 @@ from those measurements against Groq's published free limits.
 
 **Owner inputs:**
 - repo secret `GROQ_API_KEY` (rung 1);
-- confirming the gold labels for F2 (rung 4);
+- confirming the gold labels for F2 (rung 4): done 2026-12-17, by Claude at the owner's request;
 - publishing the Action or MCP server outside this repo;
 - the site's design (rung 7).

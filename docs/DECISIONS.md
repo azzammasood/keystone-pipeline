@@ -120,7 +120,8 @@ Newest first. Each entry: context, options, choice, why, date. Scope changes are
   (53 advisories, 106 requests) therefore takes two runs. Without a key, `keystone atlas label|eval` skip and say so; nothing is invented.
 - **Quality, measured.** `evals/incident_label/gold.yml`: 53 real OSV advisories (ids checked
   against api.osv.dev on 2026-12-13), each with its OSV link and a note in our own words,
-  drafted by Claude and **pending owner confirmation**. Classes reflect the incident as
+  drafted by Claude; re-checked item by item against OSV by Claude at the owner's request on
+  2026-12-17 (not a human review; see the update below). Classes reflect the incident as
   reported publicly, so items whose text is generic are hard on purpose. `keystone atlas
   eval` reports per-class precision and recall, abstain rate, accuracy when labelled, and
   Cohen's kappa between the two models and against gold, into `docs/incident-atlas.md`,
@@ -159,8 +160,14 @@ Newest first. Each entry: context, options, choice, why, date. Scope changes are
   today's snapshot
   (survivorship, as in v1). The backfilled windows cover three periods, so most v2 incidents
   will be pending data until more windows exist; the report says so per incident.
-- **Owner input.** Confirm or correct the gold labels (set `confirmed_by`), notably the
-  maintainer_handover and malicious_release items (nx is arguable); add `GROQ_API_KEY`.
+- **Update 2026-12-17: gold set confirmed.** The owner asked Claude to confirm the labels.
+  Every id, package and class was re-checked against its OSV record. One change: nx and
+  @nx/devkit move from malicious_release to account_takeover, since the versions were
+  published with an npm token stolen through a CI workflow, which the class definitions call
+  account_takeover (as for @ctrl/tinycolor). `confirmed_by` names Claude, not the owner, so
+  the measured accuracy is agreement with a model-reviewed set, and the report says so.
+  Thin classes: maintainer_handover (event-stream) and malicious_release (ultralytics) have
+  one item each, so their per-class figures are anecdotes, not rates.
 ## ADR-101 (2026-12-13) AI feature F7: evals and language-model telemetry as data products
 - **Context.** `docs/ai-plan.md` F7: golden sets, eval runs and model calls become tables with
   tests, docs, contracts and lineage like every mart; a daily slice, a weekly probe, a pooled
