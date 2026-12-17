@@ -10,6 +10,8 @@ Generic rules (the Roshni pattern):
 - a row cap: a missing LIMIT gets one, a larger one is lowered.
 
 Keystone rules:
+- month rows: on a monthly table, `ORDER BY month` with `LIMIT` is rejected, since one month
+  can hold several rows (one per era and completeness period) and a LIMIT drops some (ADR-104);
 - era: `metric_maint_v1_*` and `metric_maint_v2_*` never in one query (two metric versions are
   never one series), and an aggregate over `fct_repo_month` must group by era or filter one era
   (payloads changed at the 2025-10-07 break);
@@ -208,6 +210,15 @@ def _mixing(tree: exp.Expression, tables: set[str], column: str, among: frozense
     return False
 
 
+def _orders_by_month(tree: exp.Expression) -> bool:
+    """True when an ORDER BY key is the `month` column (ADR-104)."""
+    for order in tree.find_all(exp.Order):
+        for key in order.expressions:
+            if any(c.name == "month" for c in key.find_all(exp.Column)):
+                return True
+    return False
+
+
 def check(sql: str, layer: Layer) -> Checked:
     """The guarded SQL (row cap applied) or `Rejected`."""
     tree = _parse(sql)
@@ -292,9 +303,18 @@ def check(sql: str, layer: Layer) -> Checked:
             "period: counts are comparable only within one completeness period",
         )
 
+    limit = tree.args.get("limit")
+    if limit is not None and tables & MONTHLY_TABLES and _orders_by_month(tree):
+        month = f"{layer.as_of[:7]}-01" if layer.as_of else "YYYY-MM-01"
+        raise Rejected(
+            "period",
+            "a month can hold several rows of a monthly table (one per era and completeness "
+            "period), so ORDER BY month with LIMIT drops some of them; select the month with "
+            f"month = DATE '{month}' (the as-of month) or a range, without LIMIT",
+        )
+
     filters = _filters(tree, aliases, tables, layer)
     capped = False
-    limit = tree.args.get("limit")
     cap = layer.row_cap
     if limit is None:
         tree = tree.limit(cap)

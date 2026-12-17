@@ -2,6 +2,32 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-104 (2026-12-17) One month, several rows: guard rule for a16; live Prompt Guard check
+- **Context.**
+  - In live run 50002835815, a16 ("What happened in acme/leftpad this month?") failed: Qwen
+    wrote `ORDER BY f.month DESC LIMIT 1`.
+  - A month of a monthly table can hold several rows (one per era and completeness period),
+    so that query showed one of them and silently dropped the rest.
+  - A prompt rule alone is not enough (Roshni lesson), so the rule is also in code.
+- **Choice.**
+  - `sqlguard` rejects any query that reads a monthly table with `ORDER BY month` plus `LIMIT`.
+    The `period` reason names the as-of month (`month = DATE 'YYYY-MM-01'`), so the one
+    corrected retry can follow it.
+  - The planner prompt states the same rule; it is now `ask-planner-v2`, so no cached v1 plan
+    is reused.
+  - `ORDER BY month` without LIMIT, and LIMIT on other tables, stay allowed.
+- **Prompt Guard live check.**
+  - The weekly probe runs `keystone llm guard-check`: one benign and one injection text through
+    Llama Prompt Guard 2.
+  - It passes only when both answers are readable (a score or a label) and only the injection
+    is blocked. Groq's page shows no sample answer, so until now the reader rested on a guess
+    (ADR-094).
+  - The step is `continue-on-error`, so a failure shows as a failed step without stopping the
+    eval history from landing.
+- **Measured (publish run 49824186900, 2026-12-16).** The query pack is 926,315 bytes, under
+  its 52,428,800-byte budget (ADR-094). That run labelled no incidents: no model answered
+  (the Groq key did not exist yet), which the step reported as "stopped early".
+
 ## ADR-103 (2026-12-17) Ask evals scored fairly for live models
 - **Context.**
   - The first live run (evals run 49993705729, 2026-12-17) scored the ask suite at 9 of 16
