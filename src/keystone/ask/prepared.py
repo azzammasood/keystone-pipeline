@@ -79,6 +79,17 @@ def _planner_model(res: engine.Result) -> str | None:
     return models[-1] if models else None
 
 
+def _reason(res: engine.Result, source: str) -> str:
+    """Why no checked model answer: the refusal or guard reason, or, when the engine had no
+    model answer at all, the last unavailable step's detail (a budget, a rate limit)."""
+    if source in ("refusal", "none"):
+        return res.reason
+    if res.status == "unavailable":
+        details = [s.detail for s in res.trace if s.outcome == "unavailable" and s.detail]
+        return (details[-1] if details else "no model answered")[:300]
+    return ""
+
+
 def _row(
     ex: Example,
     res: engine.Result,
@@ -101,7 +112,7 @@ def _row(
         "source": source,
         "verified": verified,
         "text": text,
-        "reason": res.reason if source in ("refusal", "none") else "",
+        "reason": _reason(res, source),
         "sql": sql,
         "columns": list(columns or []),
         "rows": [_jsonable(list(r)) for r in rows[:MAX_ROWS]],
