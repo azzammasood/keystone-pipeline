@@ -27,8 +27,14 @@ ingest, publish (with incident labelling) and the evals run on schedule.
 - **Owner:**
   - whether to publish the `keystone-check` Action outside this repo;
   - a free Cloudflare account (Worker for free-text ask on the site, rung 7).
-- **Not done:** a recorded MCP agent session (F1 evidence, optional). Rung 7: the AI pages on
-  the existing site (`keystone-site`); its static parts need no owner input.
+- **Rung 7 (static parts) live, 2026-12-18** (ADR-106; keystone-site PRs 12 to 14): `/ask`
+  (prepared answers, checked against reference queries), `/atlas` (Incident Atlas), `/health`
+  (eval scores with intervals, models that answered) and "Why is this flagged?" on project
+  pages. Verified on the live site. Found on the way: the site had rejected 6 of 11 exports
+  daily (stale schema copies; the deploy now syncs them), and the ask semantic layer had the
+  wrong scale for fragility and risk.
+- **Not done:** free-text ask on the site (needs the Worker, so a Cloudflare account); a
+  recorded MCP agent session (F1 evidence, optional).
 
 **2026-12-14: AI features F1 to F7 merged (`docs/ai-plan.md` rungs 1 to 6, ADR-094 to
 ADR-102).** They were built in parallel sessions, one PR each, and each was reviewed

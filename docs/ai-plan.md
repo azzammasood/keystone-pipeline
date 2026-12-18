@@ -7,8 +7,9 @@ Status (2026-12-17): rungs 1 to 6 are built, merged and running on schedule.
 - Fixes after the first live runs: orjson removed (ADR-102), live-fair ask scoring
   #45 and #46 (ADR-103), and the month-rows guard with a live Prompt Guard check #47 (ADR-104).
 - The F2 gold set holds 53 advisories, confirmed 2026-12-17 (by Claude at the owner's request).
-- Rung 7 adds the AI pages to the existing site (`keystone-site`, live since 2026-10, Next.js
-  static export; an earlier draft wrongly said the site did not exist yet). The static parts
+- Rung 7's static parts are live (2026-12-18, ADR-106): `/ask`, `/atlas`, `/health` and the
+  project-page explainer on `keystone-site` (live since 2026-10; an earlier draft wrongly said
+  the site did not exist yet). The static parts
   (`/health` from `eval_health.json`, the Incident Atlas on Backtests, the explainer on project
   pages, prepared answers) need no new service. Free-text ask needs the Cloudflare Worker, and
   so a free Cloudflare account, which only the owner can create.
