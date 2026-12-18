@@ -1,6 +1,6 @@
 """Prepared answers for the site (ADR-106): `keystone ask prepare`.
 
-The example questions in `evals/ask/examples.yml` are asked of the live engine over the real
+The example questions in `config/ask_examples.yml` are asked of the live engine over the real
 query pack in the daily publish. The model proposes; code decides what is published:
 
 - an expected answer is published as the model's only when its rows cover the reference
@@ -27,7 +27,7 @@ from keystone.ask import engine
 from keystone.evals.rows import rows_cover
 from keystone.paths import REPO_ROOT
 
-EXAMPLES = REPO_ROOT / "evals" / "ask" / "examples.yml"
+EXAMPLES = REPO_ROOT / "config" / "ask_examples.yml"
 VERSION = "v1"
 MAX_ROWS = 20
 LIMITATIONS = (

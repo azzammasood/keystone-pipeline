@@ -14,7 +14,7 @@ Newest first. Each entry: context, options, choice, why, date. Scope changes are
   labeller has run; limitations say the labels are model-proposed and code-checked and that
   the gold set was re-checked by a model, not a person.
 - **`ask_prepared.json`** (`ask_prepared_row`, v1): `keystone ask-prepare` asks the fixed
-  example questions in `evals/ask/examples.yml` of the live engine over the real query pack in
+  example questions in `config/ask_examples.yml` of the live engine over the real query pack in
   the daily publish. The model proposes; code decides: a model answer is published only when
   its rows cover the reference query's rows on the same pack (`rows_cover`, ADR-103), else the
   reference query's own result with a template sentence, marked `reference`; an expected
