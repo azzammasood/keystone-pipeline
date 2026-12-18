@@ -281,7 +281,9 @@ def atlas_rows(warehouse: Path) -> list[dict[str, Any]] | None:
     out = []
     for vid, cls, repo_level, m1, m2, pv, at, pub, pkgs in rows:
         seen: dict[int, str | None] = {}
-        for k in pkgs or []:
+        # A new or typosquatted package often claims a real project's repository: name
+        # repositories only for the classes that are about the project behind the package.
+        for k in (pkgs or []) if repo_level else []:
             for rid, name in repos.get(k, []):
                 seen.setdefault(rid, name)
         out.append(

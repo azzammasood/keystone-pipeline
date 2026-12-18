@@ -13,7 +13,7 @@
     "packages": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "Affected package keys (ecosystem/name)."},
     "repos": {
       "type": "array",
-      "description": "Repositories the affected packages map to (accepted mappings only).",
+      "description": "Repositories the affected packages map to (accepted mappings only); empty unless is_repo_level, since a new or typosquatted package can claim any repository.",
       "items": {
         "type": "object",
         "additionalProperties": false,

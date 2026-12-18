@@ -356,6 +356,17 @@ def test_atlas_rows_join_packages_and_accepted_repos_only(tmp_path: Path) -> Non
     assert a["repos"] == [{"repo_id": 7, "repo_full_name": "debug-js/debug"}]  # no rejected map
     assert a["published_at"] == "2025-09-08T18:00:00+00:00" and a["is_repo_level"] is True
     assert gone["packages"] == [] and gone["repos"] == [] and gone["published_at"] is None
+
+
+def test_atlas_rows_name_no_repository_for_new_packages(tmp_path: Path) -> None:
+    con = duckdb.connect(str(_atlas_warehouse(tmp_path / "w.duckdb")))
+    con.execute(
+        "UPDATE marts.fct_incident_label SET incident_class = 'typosquat_or_new_package', "
+        "is_repo_level = false WHERE vuln_id = 'GHSA-a'"
+    )
+    con.close()
+    rows = site.atlas_rows(tmp_path / "w.duckdb")
+    assert rows is not None and rows[0]["packages"] and rows[0]["repos"] == []
     schema = json.loads((CONTRACTS_DIR / "incident_atlas_row.schema.json").read_text("utf-8"))
     for r in rows:
         jsonschema.validate(r, schema)
