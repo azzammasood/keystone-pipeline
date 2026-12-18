@@ -86,9 +86,9 @@ tables:
       packages: {description: "Package keys mapped to the repository (a list)."}
       score_version: {description: "Version of the score method."}
       cut: {description: "Date of the radar cut (data before it only)."}
-      fragility: {description: "Fragility signal in [0, 1]; null when unscored."}
+      fragility: {description: "Fragility signal in [0, 100]; null when unscored."}
       criticality: {description: "Criticality (exposure) in [0, 1]; null when unknown."}
-      risk: {description: "Fragility combined with criticality; null when unscored."}
+      risk: {description: "Fragility combined with criticality, in [0, 100]; null when unscored."}
       coverage: {description: "Share of the score's components with data, in [0, 1]."}
       note: {description: "How the row was scored, or why not."}
       top_signals: {description: "The strongest components (a list of name and share)."}

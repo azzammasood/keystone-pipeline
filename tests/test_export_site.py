@@ -10,7 +10,7 @@ import pytest
 
 from keystone.export import envelope, site
 from keystone.narrate import brief
-from keystone.paths import DOCS_DIR
+from keystone.paths import CONTRACTS_DIR, DOCS_DIR
 
 PRODUCED = {"profile": "free", "fallback": True, "run_id": "r1", "keystone_version": "0"}
 
@@ -308,3 +308,59 @@ def test_workflow_guards() -> None:
     assert "needs.guard.outputs.data == 'true'" in publish["publish"]["if"]
     assert "--ref refs/heads/main" in publish["guard"]["steps"][0]["run"]
     assert "env" not in publish["publish"]  # the salt is scoped to the cache steps only
+
+
+def _atlas_warehouse(path: Path, *, labels: bool = True) -> Path:
+
+    con = duckdb.connect(str(path))
+    con.execute("CREATE SCHEMA marts")
+    con.execute(
+        "CREATE TABLE marts.fct_vuln (vuln_id VARCHAR, package_key VARCHAR, "
+        "published_at TIMESTAMPTZ)"
+    )
+    con.execute(
+        "INSERT INTO marts.fct_vuln VALUES "
+        "('GHSA-a', 'npm/debug', '2025-09-08 18:00:00+00'), "
+        "('GHSA-a', 'npm/debug-extra', '2025-09-09 10:00:00+00')"
+    )
+    con.execute(
+        "CREATE TABLE marts.map_package_repo (package_key VARCHAR, repo_id BIGINT, "
+        "repo_full_name VARCHAR, status VARCHAR)"
+    )
+    con.execute(
+        "INSERT INTO marts.map_package_repo VALUES ('npm/debug', 7, 'debug-js/debug', "
+        "'accepted'), ('npm/debug-extra', 7, 'debug-js/debug', 'auto_exact'), "
+        "('npm/debug', 9, 'someone/fork', 'rejected')"
+    )
+    if labels:
+        con.execute(
+            "CREATE TABLE marts.fct_incident_label (vuln_id VARCHAR, incident_class VARCHAR, "
+            "is_repo_level BOOLEAN, model VARCHAR, second_model VARCHAR, prompt_version VARCHAR, "
+            "labelled_at TIMESTAMPTZ)"
+        )
+        con.execute(
+            "INSERT INTO marts.fct_incident_label VALUES ('GHSA-a', 'account_takeover', true, "
+            "'m1', 'm2', 'atlas-v1', '2026-12-17 10:30:00+00'), ('GHSA-gone', "
+            "'typosquat_or_new_package', false, 'm1', 'm2', 'atlas-v1', '2026-12-16 10:00:00+00')"
+        )
+    con.close()
+    return path
+
+
+def test_atlas_rows_join_packages_and_accepted_repos_only(tmp_path: Path) -> None:
+
+    rows = site.atlas_rows(_atlas_warehouse(tmp_path / "w.duckdb"))
+    assert rows is not None and [r["vuln_id"] for r in rows] == ["GHSA-a", "GHSA-gone"]
+    a, gone = rows
+    assert a["packages"] == ["npm/debug", "npm/debug-extra"]
+    assert a["repos"] == [{"repo_id": 7, "repo_full_name": "debug-js/debug"}]  # no rejected map
+    assert a["published_at"] == "2025-09-08T18:00:00+00:00" and a["is_repo_level"] is True
+    assert gone["packages"] == [] and gone["repos"] == [] and gone["published_at"] is None
+    schema = json.loads((CONTRACTS_DIR / "incident_atlas_row.schema.json").read_text("utf-8"))
+    for r in rows:
+        jsonschema.validate(r, schema)
+
+
+def test_atlas_rows_none_before_labelling(tmp_path: Path) -> None:
+    assert site.atlas_rows(_atlas_warehouse(tmp_path / "w.duckdb", labels=False)) is None
+    assert site.atlas_rows(tmp_path / "missing.duckdb") is None

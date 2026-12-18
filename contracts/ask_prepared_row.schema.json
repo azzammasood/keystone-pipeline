@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/azzammasood/keystone-pipeline/contracts/ask_prepared_row.schema.json",
+  "title": "Keystone prepared answer row",
+  "description": "One example question of 'ask the radar', answered in the daily publish (dataset ask_prepared, v1; ADR-106). source 'model': the free model's checked query, whose rows covered the reference query's rows on the same pack; 'reference': the model's query did not match, so the reference query's own result is shown; 'refusal': the engine refused, as expected. Every number in text was written by code from the rows.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "question", "expect", "status", "source", "verified", "text", "reason", "sql", "columns", "rows", "row_count", "chart", "as_of", "model", "tokens"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^p[0-9]{2,}$"},
+    "question": {"type": "string", "minLength": 1},
+    "expect": {"enum": ["answer", "refuse"]},
+    "status": {"enum": ["answer", "refuse", "reject", "block", "unavailable"], "description": "What the engine did with the question today."},
+    "source": {"enum": ["model", "reference", "refusal", "none"], "description": "none: no answer could be published (the reference query failed, or an expected refusal was not refused)."},
+    "verified": {"type": "boolean", "description": "True when the engine's outcome matched the expectation (rows covered, or refused)."},
+    "text": {"type": "string"},
+    "reason": {"type": "string", "description": "Refusal or guard reason; empty for answers."},
+    "sql": {"type": "string", "description": "The query whose rows are shown; empty for refusals."},
+    "columns": {"type": "array", "items": {"type": "string"}},
+    "rows": {"type": "array", "maxItems": 20, "items": {"type": "array"}},
+    "row_count": {"type": "integer", "minimum": 0, "description": "All rows of the result; at most 20 are published."},
+    "chart": {"type": "string", "description": "Chart type chosen by code from the columns and rows."},
+    "as_of": {"type": ["string", "null"], "description": "The query pack's as-of month."},
+    "model": {"type": ["string", "null"], "description": "Model that planned the published query; null for reference and refusal rows."},
+    "tokens": {"type": "integer", "minimum": 0}
+  }
+}

@@ -1,4 +1,4 @@
-"""`keystone ask`, `keystone ask-check` and `keystone ask-eval` (F3, ADR-097).
+"""`keystone ask`, `ask-check`, `ask-eval` (F3, ADR-097) and `ask-prepare` (ADR-106).
 
 Kept out of cli.py: one `register(app)` line there.
 """
@@ -131,7 +131,52 @@ def ask_eval_command(
         raise typer.Exit(1)
 
 
+def ask_prepare_command(
+    pack: Path = typer.Option(PACK, help="Query pack directory (querypack.json)."),
+    root: Path = typer.Option(DATA_DIR, help="Data directory (llm/ ledger, run log)."),
+    site_dir: Path = typer.Option(
+        DATA_DIR / "publish" / "site", help="Site export folder: ask_prepared.json goes here."
+    ),
+) -> None:
+    """Answer the example questions on the real pack; publish only checked answers."""
+    from keystone.ask import engine, prepared
+    from keystone.export import envelope, site
+    from keystone.llm.chain import Chain
+
+    try:
+        p = engine.Pack.open(pack)
+    except engine.PackError as exc:
+        _fail(str(exc))
+        return
+    chain = Chain("ask", root)
+    rows = prepared.prepare(
+        prepared.load(),
+        p,
+        engine.ChainPlanner(chain),
+        engine.ChainNarrator(chain),
+        engine.ChainScreener(root),
+    )
+    produced = envelope.recorded_profile(root)
+    doc = envelope.wrap(
+        "ask_prepared",
+        prepared.VERSION,
+        rows,
+        produced=produced,
+        sources=site.SCORE_SOURCES,
+        level="package",
+        status=prepared.status(rows),
+        limitations=prepared.LIMITATIONS,
+    )
+    site_dir.mkdir(parents=True, exist_ok=True)
+    (site_dir / "ask_prepared.json").write_text(prepared.dumps(doc), "utf-8")
+    if (site_dir / "index.json").exists():
+        site.write_index(site_dir, produced)
+    for r in rows:
+        typer.echo(f"{r['id']}: {r['status']} -> {r['source']} (verified {r['verified']})")
+
+
 def register(app: typer.Typer) -> None:
     app.command("ask")(ask_command)
     app.command("ask-check")(ask_check_command)
     app.command("ask-eval")(ask_eval_command)
+    app.command("ask-prepare")(ask_prepare_command)

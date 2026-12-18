@@ -1,0 +1,1 @@
+{"id": "p06", "question": "Will left-pad be abandoned?", "expect": "refuse", "status": "refuse", "source": "refusal", "verified": true, "text": "Keystone shows signals, not predictions.", "reason": "prediction", "sql": "", "columns": [], "rows": [], "row_count": 0, "chart": "none", "as_of": "2026-12", "model": null, "tokens": 0}
