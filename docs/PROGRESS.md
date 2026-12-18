@@ -26,8 +26,9 @@ ingest, publish (with incident labelling) and the evals run on schedule.
     OSV; nx moved to account_takeover. Not a human review (ADR-096 update).
 - **Owner:**
   - whether to publish the `keystone-check` Action outside this repo;
-  - the site design (rung 7).
-- **Not done:** a recorded MCP agent session (F1 evidence, optional). Rung 7 needs the site.
+  - a free Cloudflare account (Worker for free-text ask on the site, rung 7).
+- **Not done:** a recorded MCP agent session (F1 evidence, optional). Rung 7: the AI pages on
+  the existing site (`keystone-site`); its static parts need no owner input.
 
 **2026-12-14: AI features F1 to F7 merged (`docs/ai-plan.md` rungs 1 to 6, ADR-094 to
 ADR-102).** They were built in parallel sessions, one PR each, and each was reviewed
@@ -54,7 +55,7 @@ independently (`docs/reviews/ai-step-1.md`, `ai-f1.md` to `ai-f7.md`).
 - **Owner:**
   - repo secret `GROQ_API_KEY`, from a Free-plan Groq account with no payment method;
   - whether to publish the `keystone-check` Action outside this repo;
-  - the site design (rung 7).
+  - a free Cloudflare account (Worker for free-text ask on the site, rung 7).
 - **Next:** with the key set, run the evals live and record the scores. A recorded MCP agent
   session (F1 evidence) is still to do.
 

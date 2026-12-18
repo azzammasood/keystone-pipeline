@@ -8,7 +8,8 @@ signal per critical project. Signals are descriptive, never predictions about an
 Repository and package level only: no person is published, ranked or labelled.
 
 **Status: backend complete (Phases 0 to 10); the history backfill is done (78 of 78 chunks) and the
-daily publish scores live data.** The site comes later, in its own repository.
+daily publish scores live data.** The site, in its own repository (`keystone-site`), renders the
+published exports: https://azzammasood.github.io/keystone-site/
 Details and the resume point: `docs/PROGRESS.md`; decisions: `docs/DECISIONS.md`.
 
 **What the score is not.** The weights are fixed rules, not fitted to outcomes, and they are not
