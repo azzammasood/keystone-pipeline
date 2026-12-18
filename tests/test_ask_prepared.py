@@ -96,3 +96,18 @@ def test_load_rejects_answer_without_reference(tmp_path: Path) -> None:
     f.write_text("items:\n  - {id: p01, question: q, expect: answer}\n", "utf-8")
     with pytest.raises(ValueError, match="reference_sql"):
         prepared.load(f)
+
+
+class Unavailable:
+    def plan(
+        self, question: str, layer: semantic.Layer, feedback: str | None
+    ) -> tuple[engine.Plan | None, list[engine.Step]]:
+        return None, [engine.Step("planner", "unavailable", detail="ask: 30 requests this run")]
+
+
+def test_unavailable_model_records_why(pack: engine.Pack) -> None:
+    ex = prepared.Example("p01", Q, "answer", REF)
+    row = prepared.prepare_one(ex, pack, Unavailable(), engine.NoNarrator(), engine.NoScreener())
+    assert row["status"] == "unavailable" and row["source"] == "reference"
+    assert row["reason"] == "ask: 30 requests this run"
+    _valid(row)

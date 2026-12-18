@@ -14,7 +14,7 @@
     "source": {"enum": ["model", "reference", "refusal", "none"], "description": "none: no answer could be published (the reference query failed, or an expected refusal was not refused)."},
     "verified": {"type": "boolean", "description": "True when the engine's outcome matched the expectation (rows covered, or refused)."},
     "text": {"type": "string"},
-    "reason": {"type": "string", "description": "Refusal or guard reason; empty for answers."},
+    "reason": {"type": "string", "description": "Refusal or guard reason; for a reference row whose engine status is unavailable, why no model answered (a budget, a rate limit); otherwise empty."},
     "sql": {"type": "string", "description": "The query whose rows are shown; empty for refusals."},
     "columns": {"type": "array", "items": {"type": "string"}},
     "rows": {"type": "array", "maxItems": 20, "items": {"type": "array"}},
