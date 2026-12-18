@@ -1,7 +1,8 @@
 # Keystone pipeline: working notes for Claude
 
 Open-source supply-chain risk radar on GH Archive + OSV + a package-to-repo mapping. Backend only
-in this repo; the site (`keystone-site`) comes later. The full brief lives outside git; its rules
+in this repo; the site is `keystone-site` (static Next.js on GitHub Pages, https://azzammasood.github.io/keystone-site/),
+which renders only this repo's `site-data` release. The full brief lives outside git; its rules
 are summarised here. Long facts go in `docs/` (`spike-report.md`, `era-map.md`, `data-audit.md` from Phase 1;
 `benchmarks.md` from Phase 9). Decisions: `docs/DECISIONS.md` (ADRs). Status and resume point: `docs/PROGRESS.md`.
 

@@ -6,9 +6,12 @@ Status (2026-12-17): rungs 1 to 6 are built, merged and running on schedule.
   and #39 (ADR-101).
 - Fixes after the first live runs: orjson removed (ADR-102), live-fair ask scoring
   #45 and #46 (ADR-103), and the month-rows guard with a live Prompt Guard check #47 (ADR-104).
-- The F2 gold set holds 53 advisories, awaiting the owner's confirmation.
-- Rung 7 (the site page, Worker and `/health`) waits for `keystone-site`: the frontend design is
-  the owner's call.
+- The F2 gold set holds 53 advisories, confirmed 2026-12-17 (by Claude at the owner's request).
+- Rung 7 adds the AI pages to the existing site (`keystone-site`, live since 2026-10, Next.js
+  static export; an earlier draft wrongly said the site did not exist yet). The static parts
+  (`/health` from `eval_health.json`, the Incident Atlas on Backtests, the explainer on project
+  pages, prepared answers) need no new service. Free-text ask needs the Cloudflare Worker, and
+  so a free Cloudflare account, which only the owner can create.
 
 Goal: AI features that do real work on Keystone's data, that tutorial projects don't have, and
 that show 2027 data-engineering + AI skills. That means agents calling governed data (MCP),
@@ -145,7 +148,7 @@ OSV into a systematic incident set, which is the most useful thing AI can do for
     pack doesn't hold;
   - typed injection attempts;
   - data-borne injection: a fixture repo named like an instruction.
-- CLI first. The browser page and the Worker wait for `keystone-site`.
+- CLI first, then the page on `keystone-site` (DuckDB-WASM on the query pack) and the Worker.
 
 ### F4. Signal explainer: why a repo is flagged, and what would change it
 - Code computes each component's exact share of fragility (the score is a weighted mean of
@@ -227,7 +230,7 @@ OSV into a systematic incident set, which is the most useful thing AI can do for
 | 4 | F2 Incident Atlas + backtest v2 | Gold-set precision/recall and kappa; v2 report |
 | 5 | F4 explainer, F5 on-call copilot | Template parity; cause accuracy on replayed incidents |
 | 6 | F6 drift triage + chaos eval | Recovery rate; no-regression gate |
-| 7 | Worker, site page, prepared answers, `/health` | After `keystone-site` exists |
+| 7 | Worker, site page, prepared answers, `/health` | Static parts first; Worker needs a Cloudflare account |
 
 Each rung: ADR(s), an independent review in `docs/reviews/`, `PROGRESS.md` updated, and
 `ai[]` evidence present before anything is named in the README.
@@ -239,4 +242,4 @@ from those measurements against Groq's published free limits.
 - repo secret `GROQ_API_KEY` (rung 1);
 - confirming the gold labels for F2 (rung 4): done 2026-12-17, by Claude at the owner's request;
 - publishing the Action or MCP server outside this repo;
-- the site's design (rung 7).
+- a free Cloudflare account and Turnstile key for the Worker (rung 7, free-text ask only).
