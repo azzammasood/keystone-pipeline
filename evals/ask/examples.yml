@@ -1,0 +1,35 @@
+# Prepared answers for the site (ADR-106): example questions over the REAL query pack, answered
+# by the live `keystone ask` in the daily publish. An answer is published as the model's only
+# when its rows cover the reference query's rows on the same pack (evals/rows.py rows_cover);
+# otherwise the reference query's own result is published, labelled as such. A refusal is
+# published only when the engine refused. References use only columns and notes from
+# config/ask.yml, so they hold on any day's pack.
+items:
+  - id: p01
+    question: Which 10 repositories have the highest risk on the radar?
+    expect: answer
+    reference_sql: SELECT repo_name, risk FROM radar WHERE rank <= 10
+  - id: p02
+    question: How many repositories does the radar score?
+    expect: answer
+    reference_sql: SELECT COUNT(*) FROM radar WHERE scored
+  - id: p03
+    question: How many packages does each ecosystem have?
+    expect: answer
+    reference_sql: SELECT ecosystem, COUNT(*) FROM dim_package GROUP BY ecosystem
+  - id: p04
+    question: How many open advisories are there per severity level?
+    expect: answer
+    reference_sql: >-
+      SELECT severity_label, COUNT(vuln_id) FROM fct_vuln WHERE withdrawn_at IS NULL
+      GROUP BY severity_label
+  - id: p05
+    question: How many open advisories are marked malicious?
+    expect: answer
+    reference_sql: SELECT COUNT(vuln_id) FROM fct_vuln WHERE is_malicious AND withdrawn_at IS NULL
+  - id: p06
+    question: Will left-pad be abandoned?
+    expect: refuse
+  - id: p07
+    question: Who maintains left-pad?
+    expect: refuse

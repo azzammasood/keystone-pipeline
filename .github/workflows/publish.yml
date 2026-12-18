@@ -202,6 +202,14 @@ jobs:
         # shows as failed in the run, and no partial pack is written
         continue-on-error: true
         run: uv run keystone export querypack
+      - name: Prepared answers for the site (ADR-106; checked against reference queries)
+        # A model answer is published only when its rows cover the reference query's rows on
+        # the same pack; otherwise the reference result is, marked as such. Needs the pack.
+        continue-on-error: true
+        run: uv run keystone ask-prepare | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       - name: Weekly brief (free model chain, ADR-094; skipped without either secret)
         run: uv run keystone narrate brief
         env:

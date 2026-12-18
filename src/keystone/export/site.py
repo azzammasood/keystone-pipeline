@@ -64,6 +64,20 @@ SCORE_LIMITATIONS = (
     "The score's weights are fixed rules, not fitted, and the backtest is too small to show "
     "that they anticipate incidents (see backtests.json).",
 )
+ATLAS_VERSION = "v1"
+ATLAS_SOURCES = [
+    {"name": "OSV", "url": "https://osv.dev/", "terms": "CC-BY 4.0 (osv.dev data license)"},
+    {"name": "ecosyste.ms", "url": "https://ecosyste.ms/", "terms": "CC-BY-SA 4.0"},
+]
+ATLAS_LIMITATIONS = (
+    "Labels are proposed by two free language models from different vendors and kept only when "
+    "both agree and code finds the quoted evidence in the advisory; an advisory without that "
+    "agreement is left unlabelled, never guessed.",
+    "Only advisories the daily run has reached are here (a few a day, within the free token "
+    "budget), so the counts grow over time and are not a census of all incidents.",
+    "The labeller's accuracy is measured against a 53-advisory gold set that a model, not a "
+    "person, re-checked (ADR-096).",
+)
 RADAR_VERSION = "v2"  # v2: scored, unscored_reason, rank (ADR-084)
 
 
@@ -224,6 +238,76 @@ def radar_and_pages(
 
 POINT_KEYS = ("cut", "hour_coverage", "status", "reference_size", "leakage_check")
 REPO_KEYS = ("name", "repo_id", "status", "fragility", "percentile", "flagged")
+
+
+def atlas_rows(warehouse: Path) -> list[dict[str, Any]] | None:
+    """Labelled advisories of the Incident Atlas with their packages and mapped repositories;
+    None when the warehouse has no fct_incident_label (labelling has not run)."""
+    if not warehouse.exists():
+        return None
+    con = duckdb.connect(str(warehouse), read_only=True)
+    try:
+        has = con.execute(
+            "SELECT COUNT(*) FROM information_schema.tables "
+            "WHERE table_schema = 'marts' AND table_name = 'fct_incident_label'"
+        ).fetchone()
+        if not has or not has[0]:
+            return None
+        rows = con.execute(
+            """
+            SELECT
+                l.vuln_id, l.incident_class, l.is_repo_level, l.model, l.second_model,
+                l.prompt_version, l.labelled_at,
+                MIN(v.published_at) AS published_at,
+                LIST(DISTINCT v.package_key ORDER BY v.package_key)
+                    FILTER (WHERE v.package_key IS NOT NULL) AS packages
+            FROM marts.fct_incident_label AS l
+            LEFT JOIN marts.fct_vuln AS v ON v.vuln_id = l.vuln_id
+            GROUP BY ALL
+            ORDER BY l.labelled_at DESC, l.vuln_id
+            """
+        ).fetchall()
+        keys = sorted({k for r in rows for k in (r[8] or [])})
+        repos: dict[str, list[tuple[int, str | None]]] = {}
+        for key, rid, name in con.execute(
+            "SELECT package_key, repo_id, MIN(repo_full_name) FROM marts.map_package_repo "
+            "WHERE status IN ('accepted', 'auto_exact') AND repo_id IS NOT NULL "
+            "AND list_contains(?, package_key) GROUP BY ALL ORDER BY repo_id",
+            [keys],
+        ).fetchall():
+            repos.setdefault(str(key), []).append((int(rid), name))
+    finally:
+        con.close()
+    out = []
+    for vid, cls, repo_level, m1, m2, pv, at, pub, pkgs in rows:
+        seen: dict[int, str | None] = {}
+        for k in pkgs or []:
+            for rid, name in repos.get(k, []):
+                seen.setdefault(rid, name)
+        out.append(
+            {
+                "vuln_id": vid,
+                "osv_url": f"https://osv.dev/vulnerability/{vid}",
+                "published_at": _iso(pub),
+                "packages": list(pkgs or []),
+                "repos": [{"repo_id": i, "repo_full_name": n} for i, n in sorted(seen.items())],
+                "incident_class": cls,
+                "is_repo_level": bool(repo_level),
+                "model": m1,
+                "second_model": m2,
+                "prompt_version": pv,
+                "labelled_at": _iso(at),
+            }
+        )
+    return out
+
+
+def _iso(v: Any) -> str | None:
+    if v is None:
+        return None
+    if isinstance(v, datetime):
+        return (v if v.tzinfo else v.replace(tzinfo=UTC)).astimezone(UTC).isoformat()
+    return str(v)
 
 
 def _point(p: dict[str, Any], narrator: Narrator | None = None) -> dict[str, Any]:
@@ -422,6 +506,21 @@ def build(
         if pending
         else ("ok", f"{len(bt_rows)} incidents"),
         limitations=backtest_limitations(bt),
+        **common,
+    )
+    atlas = atlas_rows(warehouse)
+    docs["incident_atlas.json"] = envelope.wrap(
+        "incident_atlas",
+        ATLAS_VERSION,
+        atlas or [],
+        sources=ATLAS_SOURCES,
+        level="package",
+        status=("pending data", "the labeller has not run yet")
+        if atlas is None
+        else ("ok", f"{len(atlas)} labelled advisories")
+        if atlas
+        else ("pending data", "no advisory labelled yet"),
+        limitations=ATLAS_LIMITATIONS,
         **common,
     )
     bench = benchmark_rows(benchmarks_md.read_text("utf-8"))

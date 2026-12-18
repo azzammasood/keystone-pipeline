@@ -2,6 +2,33 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-106 (2026-12-18) Site exports for the AI features: Incident Atlas and prepared answers
+- **Context.** The site (`keystone-site`) has been live since 2026-10; earlier drafts of the AI
+  plan wrongly said it did not exist. Rung 7 adds the AI features to it. `/health` and the
+  explainer already had exports (`eval_health.json`, `project_pages.json` v2); the Incident
+  Atlas and "ask the radar" had none.
+- **`incident_atlas.json`** (`incident_atlas_row`, v1, package level): one row per labelled
+  advisory from `fct_incident_label`, with its packages (`fct_vuln`) and the repositories they
+  map to (accepted mappings only), both models and the prompt version. No advisory text is
+  published (it can name people); each row links to OSV. Status `pending data` until the
+  labeller has run; limitations say the labels are model-proposed and code-checked and that
+  the gold set was re-checked by a model, not a person.
+- **`ask_prepared.json`** (`ask_prepared_row`, v1): `keystone ask-prepare` asks the fixed
+  example questions in `evals/ask/examples.yml` of the live engine over the real query pack in
+  the daily publish. The model proposes; code decides: a model answer is published only when
+  its rows cover the reference query's rows on the same pack (`rows_cover`, ADR-103), else the
+  reference query's own result with a template sentence, marked `reference`; an expected
+  refusal only when the engine refused; nothing when the reference query fails. At most 20
+  rows per answer. Free-text questions on the site still need the Worker (rung 7, owner's
+  Cloudflare account).
+- **Fix found on the way.** `config/ask.yml` described radar `fragility` and `risk` as [0, 1];
+  the data is [0, 100] (criticality is [0, 1]). A planner trusting it would filter wrongly
+  ("fragility above 0.8" matches every scored row). Descriptions corrected; the golden-set
+  fixture's radar values moved to the same scale (ordering, so every reference, unchanged).
+- **Site schema drift.** The site validated exports against a stale copy of the contracts, so
+  from envelope 1.2 it rejected six of eleven exports daily and showed pending data. Its deploy
+  now syncs schemas from this repo's main before fetching (keystone-site PR 12).
+
 ## ADR-105 (2026-12-17) Incident labelling on live models: longer 429 wait, more output room
 - **Context.** Publish run 50006892650, the first with `GROQ_API_KEY`, found 12 candidates
   but labelled none. The first answer came from gpt-oss, so the independent second answer had
