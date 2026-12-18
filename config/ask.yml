@@ -36,7 +36,8 @@ tables:
   fct_vuln:
     source: duckdb://keystone/keystone.marts.fct_vuln
     notes: >-
-      One row per OSV advisory and package. An advisory is open when withdrawn_at is null.
+      One row per OSV advisory and package, for packages in bridge_package_repo only (not all
+      of OSV). An advisory is open when withdrawn_at is null.
       Count advisories with COUNT(vuln_id).
     columns:
       ecosystem: {values: auto}
