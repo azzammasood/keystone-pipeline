@@ -18,13 +18,13 @@ items:
     expect: answer
     reference_sql: SELECT ecosystem, COUNT(*) FROM dim_package GROUP BY ecosystem
   - id: p04
-    question: How many open advisories are there per severity level?
+    question: How many open advisories of mapped packages are there per severity level?
     expect: answer
     reference_sql: >-
       SELECT severity_label, COUNT(vuln_id) FROM fct_vuln WHERE withdrawn_at IS NULL
       GROUP BY severity_label
   - id: p05
-    question: How many open advisories are marked malicious?
+    question: How many open advisories of mapped packages are marked malicious?
     expect: answer
     reference_sql: SELECT COUNT(vuln_id) FROM fct_vuln WHERE is_malicious AND withdrawn_at IS NULL
   - id: p06
