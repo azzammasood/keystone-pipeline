@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT severity_label, COUNT(vuln_id) AS advisory_count FROM fct_vuln GROUP BY severity_label\",\"reason\":\"Counts OSV advisories per severity label using the fct_vuln table, which stores advisories for mapped packages.\"}"
+}

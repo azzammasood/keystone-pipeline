@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT b.package_key, b.repo_full_name, b.repo_host, b.repo_match\\nFROM bridge_package_repo b\\nLEFT JOIN dim_package p ON b.package_key = p.package_key\\nLEFT JOIN dim_repo r ON b.repo_id = r.repo_id\\nWHERE b.repo_host <> 'github.com' OR b.repo_match = 'not_github'\",\"reason\":\"Selects package\u2011repository mappings that are not on GitHub by filtering on repo_host and repo_match.\"}"
+}

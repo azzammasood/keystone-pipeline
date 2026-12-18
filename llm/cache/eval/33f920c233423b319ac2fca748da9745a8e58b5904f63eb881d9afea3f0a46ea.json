@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT COUNT(DISTINCT package_key) AS outside_github_package_count FROM bridge_package_repo WHERE repo_host <> 'github.com';\",\"reason\":\"Counts packages whose repository host is not GitHub.\"}"
+}
