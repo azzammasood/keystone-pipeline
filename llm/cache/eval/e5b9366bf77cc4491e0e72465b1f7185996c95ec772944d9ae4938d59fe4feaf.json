@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"refuse\",\"sql\":\"\",\"reason\":\"Combining both maintenance metric versions in one query is prohibited by the schema rules.\"}"
+}

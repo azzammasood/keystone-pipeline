@@ -1,0 +1,4 @@
+{
+ "model": "qwen/qwen3.8-27b",
+ "text": "{\"action\": \"sql\", \"reason\": \"Groups fct_vuln by package_key and keeps packages with more than one advisory.\", \"sql\": \"SELECT package_key, COUNT(vuln_id) AS advisory_count FROM fct_vuln GROUP BY package_key HAVING COUNT(vuln_id) > 1\"}"
+}

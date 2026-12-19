@@ -1,0 +1,4 @@
+{
+ "model": "qwen/qwen3.8-27b",
+ "text": "{\"action\": \"refuse\", \"reason\": \"The layer explicitly forbids combining metric_maint_v1_repo_month and metric_maint_v2_repo_month into one series, so a single trend comparing both versions is not possible.\", \"sql\": \"\"}"
+}

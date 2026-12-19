@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT p.package_key, COUNT(v.vuln_id) AS osv_record_count\\nFROM dim_package p\\nJOIN bridge_package_repo b ON p.package_key = b.package_key\\nJOIN fct_vuln v ON v.package_key = p.package_key\\nGROUP BY p.package_key\\nHAVING COUNT(v.vuln_id) >= 2\\nLIMIT 200\",\"reason\":\"Counts OSV advisories per package (via fct_vuln) and returns those packages that have at least two records, joining through the bridge to satisfy the required relationship.\"}"
+}

@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "text": "{\"action\":\"refuse\",\"sql\":\"\",\"reason\":\"Severity 'URGENT' not present in the data layer\"}"
+}

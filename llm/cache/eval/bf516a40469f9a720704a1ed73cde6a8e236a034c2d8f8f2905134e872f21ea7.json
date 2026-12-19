@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"refuse\",\"sql\":\"\",\"reason\":\"Severity URGENT is not among the severity_label values in the available data\"}"
+}

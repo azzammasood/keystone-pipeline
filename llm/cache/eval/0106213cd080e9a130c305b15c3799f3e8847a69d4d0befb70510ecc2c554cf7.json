@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT DISTINCT d.repo_name FROM dim_repo d JOIN fct_repo_month f ON d.repo_id = f.repo_id WHERE f.era = 'E3' AND f.releases_published > 0;\",\"reason\":\"Lists repositories that had at least one release published in era E3.\"}"
+}
