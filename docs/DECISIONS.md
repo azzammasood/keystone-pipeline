@@ -2,6 +2,27 @@
 
 Newest first. Each entry: context, options, choice, why, date. Scope changes are recorded only here.
 
+## ADR-107 (2026-12-19) Free-text ask on the site: one context, ported logic, pinned by parity
+- **Context.** Rung 7's last part: visitors type their own questions on `/ask`. The owner set
+  up Cloudflare (Turnstile widget and a Workers token on the account Roshni already uses: one
+  account per provider; Keystone gets its own Worker, widget and caps).
+- **Split (the Roshni pattern).** A Cloudflare Worker holds the model keys, Turnstile, the
+  per-visitor and site-wide caps (a Durable Object) and the router; it asks the planner and
+  the narrator. The browser runs the checked SQL in DuckDB-WASM over the query pack (external
+  access off, configuration locked), checks absent values with the same SQL as Python, and
+  fills every number. The Worker never runs SQL; no number comes from a model.
+- **One source of truth.** `keystone ask-context` publishes `ask_context.json` daily: the
+  planner and narrator prompts, the semantic layer, the guard's rules, and every router and
+  prose pattern (converted to JavaScript syntax). The site keeps logic only, no prompt or
+  pattern of its own.
+- **Parity.** `python -m keystone.ask.web parity` writes `tests/fixtures/ask_parity.json`:
+  every golden question through the router, every golden, recorded and rule-specific query
+  through the guard (with DuckDB's serialized parse tree, so the site's tests need no
+  database), and narration texts through `fill_blanks`. A test here fails when the file is
+  stale; the site's tests fail on any verdict that differs from Python's.
+- **Quota.** The Groq account is shared with Roshni and the daily publish, so the Worker's caps
+  are small (see keystone-site `worker/wrangler.toml`).
+
 ## ADR-106 (2026-12-18) Site exports for the AI features: Incident Atlas and prepared answers
 - **Context.** The site (`keystone-site`) has been live since 2026-10; earlier drafts of the AI
   plan wrongly said it did not exist. Rung 7 adds the AI features to it. `/health` and the

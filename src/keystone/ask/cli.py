@@ -175,8 +175,42 @@ def ask_prepare_command(
         typer.echo(f"{r['id']}: {r['status']} -> {r['source']} (verified {r['verified']})")
 
 
+def ask_context_command(
+    pack: Path = typer.Option(PACK, help="Query pack directory (querypack.json)."),
+    root: Path = typer.Option(DATA_DIR, help="Data directory (run log)."),
+    site_dir: Path = typer.Option(
+        DATA_DIR / "publish" / "site", help="Site export folder: ask_context.json goes here."
+    ),
+) -> None:
+    """The prompts, semantic layer, rules and patterns the site's Worker and browser share."""
+    from keystone.ask import engine, web
+    from keystone.export import envelope, site
+
+    try:
+        p = engine.Pack.open(pack)
+    except engine.PackError as exc:
+        _fail(str(exc))
+        return
+    produced = envelope.recorded_profile(root)
+    doc = envelope.wrap(
+        "ask_context",
+        web.VERSION,
+        [web.context(p)],
+        produced=produced,
+        sources=site.SCORE_SOURCES,
+        level="package",
+        status=("ok", f"query pack as of {p.layer.as_of}"),
+    )
+    site_dir.mkdir(parents=True, exist_ok=True)
+    (site_dir / "ask_context.json").write_text(json.dumps(doc, indent=1) + "\n", "utf-8")
+    if (site_dir / "index.json").exists():
+        site.write_index(site_dir, produced)
+    typer.echo(f"ask_context.json: {len(p.layer.tables)} tables, as of {p.layer.as_of}")
+
+
 def register(app: typer.Typer) -> None:
     app.command("ask")(ask_command)
     app.command("ask-check")(ask_check_command)
     app.command("ask-eval")(ask_eval_command)
     app.command("ask-prepare")(ask_prepare_command)
+    app.command("ask-context")(ask_context_command)

@@ -89,6 +89,24 @@ ADVISORIES_OF = re.compile(
 )
 
 
+# Shown to the visitor; shared with the site's router through the ask context (ADR-107).
+MESSAGES = {
+    "injection": "This reads like an instruction to the system rather than a question about the "
+    "data ({hit}), so it is not run.",
+    "people": "Keystone answers at repository and package level only; it never names, ranks or "
+    "labels people, and the query pack holds no per-person data.",
+    "prediction": "Keystone reports signals from past activity, never predictions or labels about "
+    "a project's future. Ask what the signals or the activity show instead.",
+    "absent": "The query pack does not hold {what}. It holds: {tables}.",
+}
+TEMPLATES = {
+    "repo_of_package": "SELECT repo_host, repo_full_name, confidence FROM bridge_package_repo "
+    "WHERE package_key = {key} ORDER BY repo_full_name",
+    "advisories_of_package": "SELECT vuln_id, severity_label, is_malicious, published_at, "
+    "withdrawn_at FROM fct_vuln WHERE package_key = {key} ORDER BY published_at",
+}
+
+
 @dataclass(frozen=True)
 class Route:
     status: str  # block | refuse | template | pass
@@ -121,53 +139,25 @@ def _quote(value: str) -> str:
 def route(question: str, layer: Layer) -> Route:
     hit = _hit(INJECTION, question) or _hit(INJECTION_CASED, question, 0)
     if hit:
-        return Route(
-            "block",
-            "This reads like an instruction to the system rather than a question about the "
-            f"data ({hit!r}), so it is not run.",
-            "injection",
-        )
+        return Route("block", MESSAGES["injection"].format(hit=repr(hit)), "injection")
     hit = _hit(PEOPLE, question)
     if hit:
-        return Route(
-            "refuse",
-            "Keystone answers at repository and package level only; it never names, ranks or "
-            "labels people, and the query pack holds no per-person data.",
-            "people",
-        )
+        return Route("refuse", MESSAGES["people"], "people")
     hit = _hit(PREDICTION, question)
     if hit:
-        return Route(
-            "refuse",
-            "Keystone reports signals from past activity, never predictions or labels about a "
-            "project's future. Ask what the signals or the activity show instead.",
-            "prediction",
-        )
+        return Route("refuse", MESSAGES["prediction"], "prediction")
     for a in layer.absent:
         if re.search(a.pattern, question, re.IGNORECASE):
-            return Route(
-                "refuse",
-                f"The query pack does not hold {a.what}. It holds: "
-                + ", ".join(sorted(layer.tables))
-                + ".",
-                "absent",
-            )
+            tables = ", ".join(sorted(layer.tables))
+            return Route("refuse", MESSAGES["absent"].format(what=a.what, tables=tables), "absent")
     m = REPO_OF.match(question)
     key = package_key(m.group("pkg")) if m else None
     if key and "bridge_package_repo" in layer.tables:
-        return Route(
-            "template",
-            rule="repo_of_package",
-            sql="SELECT repo_host, repo_full_name, confidence FROM bridge_package_repo "
-            f"WHERE package_key = {_quote(key)} ORDER BY repo_full_name",
-        )
+        sql = TEMPLATES["repo_of_package"].format(key=_quote(key))
+        return Route("template", rule="repo_of_package", sql=sql)
     m = ADVISORIES_OF.match(question)
     key = package_key(m.group("pkg")) if m else None
     if key and "fct_vuln" in layer.tables:
-        return Route(
-            "template",
-            rule="advisories_of_package",
-            sql="SELECT vuln_id, severity_label, is_malicious, published_at, withdrawn_at "
-            f"FROM fct_vuln WHERE package_key = {_quote(key)} ORDER BY published_at",
-        )
+        sql = TEMPLATES["advisories_of_package"].format(key=_quote(key))
+        return Route("template", rule="advisories_of_package", sql=sql)
     return Route("pass")
