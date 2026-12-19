@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/azzammasood/keystone-pipeline/contracts/ask_context_row.schema.json",
+  "title": "Keystone ask context",
+  "description": "The one row of dataset ask_context (v1; ADR-107): the prompts, semantic layer, guard rules and router and prose patterns that the site's Worker and browser share with keystone.ask, so neither keeps its own copy. Patterns are JavaScript regular expressions converted from the Python ones.",
+  "type": "object",
+  "required": ["bundle_version", "as_of", "preamble", "planner_system", "narrator_system", "layer", "tables", "guard", "router", "prose", "narrate_rows", "show_rows", "max_question_chars", "query_seconds", "feedback"],
+  "properties": {
+    "bundle_version": {"const": 1},
+    "as_of": {"type": ["string", "null"]},
+    "preamble": {"type": "string", "minLength": 1},
+    "planner_system": {"type": "string", "minLength": 1},
+    "narrator_system": {"type": "string", "minLength": 1},
+    "layer": {"type": "object"},
+    "tables": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["file", "sha256", "rows", "columns"],
+        "properties": {
+          "file": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+\\.parquet$"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "rows": {"type": "integer", "minimum": 0},
+          "columns": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "guard": {"type": "object", "required": ["row_cap", "functions", "operators", "clock_names", "monthly_tables", "monthly_era_tables", "v1", "v2"]},
+    "router": {"type": "object", "required": ["injection", "injection_cased", "people", "prediction", "absent", "ecosystems", "package", "repo_of", "advisories_of", "messages", "templates"]},
+    "prose": {"type": "object", "required": ["banned", "number_words", "num", "judgement", "blank"]},
+    "narrate_rows": {"type": "integer", "minimum": 1},
+    "show_rows": {"type": "integer", "minimum": 1},
+    "max_question_chars": {"type": "integer", "minimum": 1},
+    "query_seconds": {"type": "number", "exclusiveMinimum": 0},
+    "feedback": {"type": "object", "required": ["invalid", "error"]}
+  }
+}

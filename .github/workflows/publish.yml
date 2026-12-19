@@ -202,6 +202,9 @@ jobs:
         # shows as failed in the run, and no partial pack is written
         continue-on-error: true
         run: uv run keystone export querypack
+      - name: Ask context for the site's Worker and browser (ADR-107; needs the pack)
+        continue-on-error: true
+        run: uv run keystone ask-context
       - name: Prepared answers for the site (ADR-106; checked against reference queries)
         # A model answer is published only when its rows cover the reference query's rows on
         # the same pack; otherwise the reference result is, marked as such. Needs the pack.
