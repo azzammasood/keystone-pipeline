@@ -1,0 +1,4 @@
+{
+ "model": "qwen/qwen3.8-27b",
+ "text": "{\"action\": \"sql\", \"reason\": \"Selects the package keys from the bridge table where the repository full name matches 'acme/leftpad'.\", \"sql\": \"SELECT package_key FROM bridge_package_repo WHERE repo_full_name = 'acme/leftpad'\"}"
+}

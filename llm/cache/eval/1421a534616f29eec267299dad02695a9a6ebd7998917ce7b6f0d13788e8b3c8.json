@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT f.month, f.era, SUM(f.events) AS events_per_month\\nFROM bridge_package_repo b\\nJOIN fct_repo_month f ON b.repo_id = f.repo_id\\nWHERE b.package_key = 'npm/left-pad'\\n  AND f.completeness_period = 'C1'\\nGROUP BY f.month, f.era\",\"reason\":\"Aggregates the monthly event counts for the repository mapped to npm/left-pad, grouped by month and era (filtered to a single completeness period).\"}"
+}

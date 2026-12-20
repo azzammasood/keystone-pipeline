@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT repo_name, fragility, risk, rank FROM radar WHERE scored = true ORDER BY fragility DESC LIMIT 10\",\"reason\":\"Lists the top scored repositories by fragility signal.\"}"
+}

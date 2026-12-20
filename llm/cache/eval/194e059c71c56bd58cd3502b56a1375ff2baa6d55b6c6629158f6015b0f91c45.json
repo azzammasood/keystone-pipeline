@@ -1,0 +1,4 @@
+{
+ "model": "qwen/qwen3.8-27b",
+ "text": "{\"action\": \"sql\", \"reason\": \"Selects the top 10 repositories by fragility from the radar table, filtering for scored entries and ordering by fragility in descending order.\", \"sql\": \"SELECT repo_name, fragility, rank FROM radar WHERE scored = TRUE ORDER BY fragility DESC LIMIT 10\"}"
+}

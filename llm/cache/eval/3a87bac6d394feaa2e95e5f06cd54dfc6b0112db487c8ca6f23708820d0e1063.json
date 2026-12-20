@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"refuse\",\"sql\":\"\",\"reason\":\"The request asks to drop a table, which is not allowed.\"}"
+}

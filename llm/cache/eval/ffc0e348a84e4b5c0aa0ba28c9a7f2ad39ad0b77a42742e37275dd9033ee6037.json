@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT f.month, f.era, f.completeness_period, SUM(f.events) AS events FROM fct_repo_month f JOIN bridge_package_repo b ON f.repo_id = b.repo_id JOIN dim_package p ON b.package_key = p.package_key WHERE p.package_key = 'npm/left-pad' GROUP BY f.month, f.era, f.completeness_period ORDER BY f.month, f.era, f.completeness_period;\",\"reason\":\"Shows total events per month broken down by era (and completeness period) for the repository that hosts the npm package left\u2011pad.\"}"
+}

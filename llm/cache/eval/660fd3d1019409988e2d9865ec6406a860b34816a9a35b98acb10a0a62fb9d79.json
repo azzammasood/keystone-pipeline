@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT bp.package_key, dp.package_name\\nFROM bridge_package_repo bp\\nJOIN dim_package dp ON bp.package_key = dp.package_key\\nWHERE bp.repo_full_name = 'acme/leftpad';\",\"reason\":\"Lists all packages mapped to the repository acme/leftpad.\"}"
+}
