@@ -24,17 +24,22 @@ ingest, publish (with incident labelling) and the evals run on schedule.
     Dependabot cannot resolve the uv files.
   - F2 gold set confirmed (2026-12-17) by Claude at the owner's request, checked against
     OSV; nx moved to account_takeover. Not a human review (ADR-096 update).
-- **Owner:**
-  - whether to publish the `keystone-check` Action outside this repo;
-  - a free Cloudflare account (Worker for free-text ask on the site, rung 7).
+- **Owner:** ask one model-planned question on `/ask` in a real browser.
 - **Rung 7 (static parts) live, 2026-12-18** (ADR-106; keystone-site PRs 12 to 14): `/ask`
   (prepared answers, checked against reference queries), `/atlas` (Incident Atlas), `/health`
   (eval scores with intervals, models that answered) and "Why is this flagged?" on project
   pages. Verified on the live site. Found on the way: the site had rejected 6 of 11 exports
   daily (stale schema copies; the deploy now syncs them), and the ask semantic layer had the
   wrong scale for fragility and risk.
-- **Not done:** free-text ask on the site (needs the Worker, so a Cloudflare account); a
-  recorded MCP agent session (F1 evidence, optional).
+- **Free-text ask live, 2026-12-20** (ADR-107; keystone-site PRs 15 to 17): Worker
+  `keystone-ask` on the owner's Cloudflare account (Turnstile, caps 10 a visitor and 60 a day,
+  router, Prompt Guard, planner, narrator); the browser runs the SQL in DuckDB-WASM with the
+  guard ported from Python (142 parity cases, and all 58 guard cases agree through DuckDB-WASM
+  itself). Verified on the live site: a template question answered end to end. Not verified by
+  Claude: a model-planned question, because Turnstile cannot render in Claude's embedded
+  browser; the owner checks one in a real browser. First load downloads the 36 MB engine.
+- **Not done:** a recorded MCP agent session (F1 evidence, optional).
+- **Decided (owner, 2026-12-19):** the `keystone-check` Action stays in this repository.
 
 **2026-12-14: AI features F1 to F7 merged (`docs/ai-plan.md` rungs 1 to 6, ADR-094 to
 ADR-102).** They were built in parallel sessions, one PR each, and each was reviewed
@@ -58,10 +63,7 @@ independently (`docs/reviews/ai-step-1.md`, `ai-f1.md` to `ai-f7.md`).
   review). No live-model accuracy numbers yet.
 - **Not measured yet:** the query pack's real size (on the next publish run), Prompt Guard
   2's live output format, and the parse rate after the move from orjson to stdlib JSON.
-- **Owner:**
-  - repo secret `GROQ_API_KEY`, from a Free-plan Groq account with no payment method;
-  - whether to publish the `keystone-check` Action outside this repo;
-  - a free Cloudflare account (Worker for free-text ask on the site, rung 7).
+- **Owner:** done (`GROQ_API_KEY` set 2026-12-17).
 - **Next:** with the key set, run the evals live and record the scores. A recorded MCP agent
   session (F1 evidence) is still to do.
 
