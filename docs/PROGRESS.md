@@ -38,7 +38,9 @@ ingest, publish (with incident labelling) and the evals run on schedule.
   itself). Verified on the live site: a template question answered end to end. Not verified by
   Claude: a model-planned question, because Turnstile cannot render in Claude's embedded
   browser; the owner checks one in a real browser. First load downloads the 36 MB engine.
-- **Not done:** a recorded MCP agent session (F1 evidence, optional).
+- **F1 evidence:** `docs/mcp-session.md`, a recorded stdio session with `keystone mcp serve` on
+  the live pack (`python -m keystone.gate.record`; a scripted MCP client, not a model agent);
+  CI records one on the fixture pack.
 - **Decided (owner, 2026-12-19):** the `keystone-check` Action stays in this repository.
 
 **2026-12-14: AI features F1 to F7 merged (`docs/ai-plan.md` rungs 1 to 6, ADR-094 to
