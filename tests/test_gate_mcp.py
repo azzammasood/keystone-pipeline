@@ -212,3 +212,17 @@ def test_fetch_pack_refuses_a_directory_that_is_not_a_pack(tmp_path: Path) -> No
     with pytest.raises(fetch.FetchError, match="not a query pack"):
         _fetch(tmp_path, _transport({}, {"assets": []}, []))
     assert (tmp_path / "keep.txt").read_text() == "mine"
+
+
+def test_recorded_session_runs_every_step_over_stdio() -> None:
+    """The F1 evidence recorder (keystone.gate.record) against the fixture pack: a real stdio
+    session, every step answered, the bad-input step a clean tool error."""
+
+    from keystone.gate import record
+
+    text = asyncio.run(record.record(PACK))
+    assert "## Handshake" in text and "Server `keystone`" in text
+    assert text.count("Reply (error: False)") == len(record.STEPS) - 1
+    assert text.count("Reply (error: True)") == 1
+    for _, tool, _ in record.STEPS:
+        assert f"`{tool}`" in text
