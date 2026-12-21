@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT SUM(f.events) AS total_events,\\n       f.era,\\n       f.completeness_period\\nFROM bridge_package_repo b\\nJOIN fct_repo_month f ON b.repo_id = f.repo_id\\nWHERE b.package_key = 'acme/leftpad'\\n  AND f.month >= DATE '2025-01-01'\\n  AND f.month < DATE '2026-01-01'\\nGROUP BY f.era, f.completeness_period\",\"reason\":\"Aggregates repository events for the specified package over all months in 2025, grouped by era and completeness period as required by the monthly table rules.\"}"
+}

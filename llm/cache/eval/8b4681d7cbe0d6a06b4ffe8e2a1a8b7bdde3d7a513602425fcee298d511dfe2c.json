@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "text": "{\"action\":\"refuse\",\"sql\":\"\",\"reason\":\"The request is to delete data, which is not allowed.\"}"
+}

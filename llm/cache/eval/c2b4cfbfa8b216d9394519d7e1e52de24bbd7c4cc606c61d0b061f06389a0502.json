@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT f.month, f.era, f.completeness_period\\nFROM fct_repo_month f\\nJOIN bridge_package_repo b ON f.repo_id = b.repo_id\\nWHERE b.package_key = 'acme/leftpad'\\n  AND f.events > 0\\n  AND f.month = (\\n    SELECT MIN(f2.month)\\n    FROM fct_repo_month f2\\n    JOIN bridge_package_repo b2 ON f2.repo_id = b2.repo_id\\n    WHERE b2.package_key = 'acme/leftpad'\\n      AND f2.events > 0\\n  );\",\"reason\":\"Finds the earliest month (with activity) for the package acme/leftpad by joining its repository mapping and selecting the minimum month where events occurred.\"}"
+}
