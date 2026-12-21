@@ -24,7 +24,7 @@ ingest, publish (with incident labelling) and the evals run on schedule.
     Dependabot cannot resolve the uv files.
   - F2 gold set confirmed (2026-12-17) by Claude at the owner's request, checked against
     OSV; nx moved to account_takeover. Not a human review (ADR-096 update).
-- **Owner:** ask one model-planned question on `/ask` in a real browser.
+- **Owner:** nothing outstanding.
 - **Rung 7 (static parts) live, 2026-12-18** (ADR-106; keystone-site PRs 12 to 14): `/ask`
   (prepared answers, checked against reference queries), `/atlas` (Incident Atlas), `/health`
   (eval scores with intervals, models that answered) and "Why is this flagged?" on project
@@ -35,9 +35,11 @@ ingest, publish (with incident labelling) and the evals run on schedule.
   `keystone-ask` on the owner's Cloudflare account (Turnstile, caps 10 a visitor and 60 a day,
   router, Prompt Guard, planner, narrator); the browser runs the SQL in DuckDB-WASM with the
   guard ported from Python (142 parity cases, and all 58 guard cases agree through DuckDB-WASM
-  itself). Verified on the live site: a template question answered end to end. Not verified by
-  Claude: a model-planned question, because Turnstile cannot render in Claude's embedded
-  browser; the owner checks one in a real browser. First load downloads the 36 MB engine.
+  itself). Verified on the live site: a template question end to end (Claude), and
+  model-planned questions in the owner's browser on 2026-12-21 (Worker stats: 3 planned, 3
+  narrated, 0 failed). Fixed on the way: the page lost the Turnstile token when it arrived early
+  or after Turnstile's own retry, and showed cap codes instead of sentences. First load downloads
+  the 36 MB engine (about a minute on a slow line).
 - **Not done:** a recorded MCP agent session (F1 evidence, optional).
 - **Decided (owner, 2026-12-19):** the `keystone-check` Action stays in this repository.
 
