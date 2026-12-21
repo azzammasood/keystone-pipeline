@@ -43,6 +43,11 @@ ingest, publish (with incident labelling) and the evals run on schedule.
 - **F1 evidence:** `docs/mcp-session.md`, a recorded stdio session with `keystone mcp serve` on
   the live pack (`python -m keystone.gate.record`; a scripted MCP client, not a model agent);
   CI records one on the fixture pack.
+- **Correction (ADR-106 follow-up):** prepared answers p04 and p05 fell back to the reference
+  query because the ask feature's daily budget was spent (40,173 of 40,000 tokens on
+  2026-12-20), not because of the per-run request cap as first guessed: that day ran publish
+  more than once (manual reruns), and one ask-prepare run spends about 20K tokens. One scheduled
+  publish a day stays within the budget.
 - **Decided (owner, 2026-12-19):** the `keystone-check` Action stays in this repository.
 
 **2026-12-14: AI features F1 to F7 merged (`docs/ai-plan.md` rungs 1 to 6, ADR-094 to

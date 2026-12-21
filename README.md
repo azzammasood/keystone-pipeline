@@ -36,33 +36,57 @@ Not affiliated with GitHub, GH Archive, OSV or any project maintainer.
   the metadata export. Each one is a versioned JSON document validated by a JSON Schema in `contracts/`.
   Publish uploads them to the pre-release `site-data`.
 
-## AI features (`docs/ai-plan.md`, ADR-094 to ADR-104)
+## AI features (`docs/ai-plan.md`, ADR-094 to ADR-107)
 
 The model proposes; code decides. Every number shown comes from a query, never from a model.
 The models are free: Groq first, then OpenRouter `:free`, with a budget and a kill switch per
-feature in `config/llm.yml`. A 402 or any non-zero price is a hard stop.
+feature in `config/llm.yml`. A 402 or any non-zero price is a hard stop. A Prompt Guard model
+screens free-text questions before any planner sees them.
 
-- **Dependency gate:** `keystone mcp serve` is a read-only MCP server over the query pack (the
-  public marts as Parquet). The `keystone-check` Action comments the signals of new
-  dependencies on a pull request. Neither uses a model.
-- **Ask the radar:** `keystone ask` turns a question into one SQL query. An sqlglot guard
-  enforces the table and column allowlist, eras, completeness periods, the as-of date and
-  privacy, and allows one corrected retry. Code fills in every number in the narration.
-- **Signal explainer:** exact signal shares and a "what would change it" counterfactual,
-  computed from score_v1. The model only words them.
-- **Incident Atlas:** two models from different vendors label OSV advisories. A label is kept
-  only if both agree and the quoted evidence occurs word for word. Labels feed backtest v2.
+On the site ([keystone-site](https://azzammasood.github.io/keystone-site/)):
+
+- **[Ask the radar](https://azzammasood.github.io/keystone-site/ask/):** visitors type a
+  question. A Cloudflare Worker (free plan) holds the keys, Turnstile and the caps, routes
+  refusals and fixed questions with no model, and asks the planner. The browser runs the SQL in
+  DuckDB-WASM over the query pack, with the SQL guard ported from Python, and code fills every
+  number. The prompts, rules and patterns come from this repository's `ask_context.json`, and
+  142 parity cases pin the port to the Python (ADR-107). Example questions are answered again
+  each day; a model answer is shown only when its rows match a reference query (ADR-106).
+- **[Incident Atlas](https://azzammasood.github.io/keystone-site/atlas/):** two models from
+  different vendors label OSV advisories by incident type. A label is kept only if both agree
+  and the quoted evidence occurs word for word; no advisory text is published. Labels feed
+  backtest v2.
+- **"Why is this flagged?"** on every project page: exact signal shares and a "what would
+  change it" counterfactual, computed from score_v1. The model only words them.
+- **[AI health](https://azzammasood.github.io/keystone-site/health/):** the golden-set scores
+  with Wilson and bootstrap intervals, and which free models answered each feature.
+
+In the pipeline:
+
+- **Dependency gate:** `keystone mcp serve` is a read-only MCP server over the query pack, for
+  coding agents: package and repository signals, open advisories, lockfile scan and diff,
+  compare. `docs/mcp-session.md` is a recorded session over stdio. The `keystone-check` Action
+  comments the signals of new dependencies on a pull request. Neither uses a model.
+- **Ask on the command line:** `keystone ask` uses the same engine as the site: an sqlglot guard
+  (allowlist, eras, completeness periods, as-of date, privacy), one corrected retry, and an
+  absent-value check that answers "None" with what does exist.
 - **On-call copilot and drift triage:** failure logs and schema drift are matched to causes
   by code first. Any model proposal goes through deterministic gates and review.
 - **Evals as data:** golden sets, results scored by comparing rows, `fct_llm_call` and
   `fct_llm_eval_item`, a 7-day score with a Wilson interval, regression issues, and a weekly
   probe of every model in the chain.
 
-Measured live (evals, 2026-12-17): the ask daily slice passed 13 of 16 variants (run
-50002835815). In the weekly probe, the three Groq models answered 4 of 4, 4 of 4 and 3 of 4
-items, one OpenRouter model answered 3 of 4, and the other was skipped on all 4. Other model
-accuracy figures (incident labels, on-call causes, drift recovery) have been measured with
-mocked models only so far.
+Measured live:
+
+- Ask golden set, pooled over 7 days (2026-12-20): 45 of 59 passed, 76.3% (95% Wilson interval
+  64.0% to 85.3%; floor 80%, not breached since the interval includes it).
+- Weekly probe (2026-12-18): the three Groq models and Nemotron answered 4 of 4 items each;
+  Gemma was skipped on all 4. Prompt Guard scored a benign text 0.001 and an injection 0.999.
+- Incident Atlas (2026-12-20): 55 advisories labelled (43 malicious release, 10 account
+  takeover, 2 new or typosquatted packages).
+- Free-text ask on the site (2026-12-21): 4 questions, all planned and narrated, none failed.
+- Not yet measured live: the labeller's accuracy on the gold set, and the on-call and drift
+  models (mocked models only so far).
 
 ## Measured (sources in `docs/`)
 
