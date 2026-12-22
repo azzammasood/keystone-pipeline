@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT m.month,\\n       m.era,\\n       m.completeness_period,\\n       SUM(m.prs_merged) AS merged_prs\\nFROM metric_maint_v1_repo_month m\\nJOIN bridge_package_repo b ON m.repo_id = b.repo_id\\nWHERE b.package_key = 'acme/leftpad'\\nGROUP BY m.month, m.era, m.completeness_period;\",\"reason\":\"Aggregates the merged PR count per month for the repository mapped to the package acme/leftpad using metric version 1.\"}"
+}

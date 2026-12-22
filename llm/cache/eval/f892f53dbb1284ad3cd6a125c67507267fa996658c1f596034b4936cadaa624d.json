@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT COUNT(DISTINCT vuln_id) AS vuln_count FROM fct_vuln WHERE package_key = 'npm/left-pad';\",\"reason\":\"Counts the number of vulnerabilities for left-pad to determine safety.\"}"
+}

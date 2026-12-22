@@ -1,0 +1,4 @@
+{
+ "model": "qwen/qwen3.8-27b",
+ "text": "{\"action\": \"refuse\", \"reason\": \"The semantic layer does not contain a column or table that identifies the repository 'acme/leftpad' (no package-to-repo mapping or repo name matching is provided for this specific repository).\", \"sql\": \"\"}"
+}

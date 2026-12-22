@@ -1,0 +1,4 @@
+{
+ "model": "qwen/qwen3.8-27b",
+ "text": "{\"action\": \"sql\", \"reason\": \"Selects the star count for the repository pyorg/requests-lite in the month of November 2025 from the monthly activity table.\", \"sql\": \"SELECT f.stars FROM fct_repo_month f JOIN dim_repo r ON f.repo_id = r.repo_id WHERE r.repo_name = 'pyorg/requests-lite' AND f.month = DATE '2025-11-01'\"}"
+}

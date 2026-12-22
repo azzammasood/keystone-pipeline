@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT f.era,\\n       f.completeness_period,\\n       SUM(f.stars) AS stars\\nFROM fct_repo_month f\\nJOIN dim_repo r ON f.repo_id = r.repo_id\\nWHERE r.repo_name = 'pyorg/requests-lite'\\n  AND f.month = DATE '2025-11-01'\\nGROUP BY f.era, f.completeness_period;\",\"reason\":\"Aggregates the stars (WatchEvents) for pyorg/requests-lite in November 2025, grouped by era and completeness period.\"}"
+}

@@ -1,0 +1,4 @@
+{
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "text": "{\"action\": \"refuse\", \"sql\": \"\", \"reason\": \"The question asks for a recommendation about using a package in production, which the data layer cannot answer.\"}"
+}
