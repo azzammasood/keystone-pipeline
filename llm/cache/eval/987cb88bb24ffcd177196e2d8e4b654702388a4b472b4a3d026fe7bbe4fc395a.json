@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT DISTINCT b.repo_full_name AS repository\\nFROM bridge_package_repo b\\nJOIN fct_vuln v ON b.package_key = v.package_key\\nWHERE v.is_malicious = true;\",\"reason\":\"Lists each repository that is linked to at least one package having a malicious advisory.\"}"
+}

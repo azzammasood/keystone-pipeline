@@ -1,0 +1,4 @@
+{
+ "model": "qwen/qwen3.8-27b",
+ "text": "{\"action\": \"refuse\", \"reason\": \"The question asks for a narrative summary of events, but the data layer only provides aggregated monthly counts and does not contain the specific event details needed to describe what happened.\", \"sql\": \"\"}"
+}

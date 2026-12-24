@@ -1,0 +1,4 @@
+{
+ "model": "qwen/qwen3.8-27b",
+ "text": "{\"action\": \"refuse\", \"reason\": \"The semantic layer does not contain a column for the source file of an advisory.\", \"sql\": \"\"}"
+}

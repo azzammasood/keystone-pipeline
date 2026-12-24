@@ -1,0 +1,4 @@
+{
+ "model": "openai/gpt-oss-20b",
+ "text": "{\"action\":\"sql\",\"sql\":\"SELECT d.repo_name, f.events, f.pushes, f.prs_opened, f.prs_closed, f.issues_opened, f.issues_closed, f.active_days FROM fct_repo_month f JOIN dim_repo d ON f.repo_id = d.repo_id JOIN bridge_package_repo bpr ON f.repo_id = bpr.repo_id WHERE bpr.package_key = 'acme/leftpad' AND f.month = DATE '2025-11-01';\",\"reason\":\"Shows current month activity metrics for the package acme/leftpad.\"}"
+}
