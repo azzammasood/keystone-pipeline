@@ -1,0 +1,4 @@
+{
+ "model": "qwen/qwen3.8-27b",
+ "text": "{\"action\": \"refuse\", \"reason\": \"The semantic layer does not contain an hourly rollup table (repo_hour); the finest activity grain available is monthly (fct_repo_month).\", \"sql\": \"\"}"
+}

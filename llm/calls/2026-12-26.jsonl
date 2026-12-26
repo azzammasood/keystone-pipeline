@@ -1,0 +1,1 @@
+{"at": "2026-12-26T13:05:01.788266+00:00", "completion_tokens": 47, "feature": "eval", "input_sha256": "967d3ca7e51ea8bc16cc4a673622e02a579a51ad1a618bf3ea61f19f5a698cbb", "latency_ms": 671, "model": "qwen/qwen3.8-27b", "outcome": "ok", "prompt_tokens": 4657, "provider": "groq", "status": 200}
