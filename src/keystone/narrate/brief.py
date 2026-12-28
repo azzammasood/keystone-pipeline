@@ -1,8 +1,8 @@
 """The weekly risk brief (Phase 10, ADR-061): prose by the shared free model chain (Groq, then
 OpenRouter `:free`; ADR-094) over facts read from the site exports, never numbers of its own.
 
-- Facts: the radar's status and top rows, backtest outcomes, freshness and the producing
-  profile, all read from the exported JSON (`keystone export site`).
+- Facts: the radar's status and top rows, backtest outcomes and a missed freshness target,
+  all read from the exported JSON (`keystone export site`).
 - Cache: the answer is stored under the SHA-256 of the facts, the model and the prompt
   version, so the same input never asks twice.
 - Checks: every number in the text must appear in the facts, the text must avoid predictive
@@ -28,7 +28,7 @@ from keystone.llm import prose
 from keystone.llm.chain import Chain, WouldCost
 from keystone.llm.prompt import data_block
 
-PROMPT_VERSION = "brief-5"  # brief-5: facts as a quoted data block (ADR-094)
+PROMPT_VERSION = "brief-6"  # brief-6: no engine profile, freshness only when missed
 MAX_REQUESTS = 2
 MAX_CHARS = 1500
 TOP = 5
@@ -45,7 +45,8 @@ SYSTEM = (
     "score components are 'signals' (say so once); describe data status in plain words. "
     "Never predict what will happen, never say a project will be abandoned or "
     "compromised, never use 'likely', never blame, name or mention people or maintainers. "
-    "If the data is partial or pending, say so plainly."
+    "If the data is partial, pending or late, say so plainly; otherwise do not mention data "
+    "status, freshness or how the radar was run."
 )
 
 
@@ -59,7 +60,7 @@ def facts(site: Path, now: datetime) -> dict[str, Any]:
     bt = json.loads((site / "backtests.json").read_text("utf-8"))
     pm = json.loads((site / "pipeline_metrics.json").read_text("utf-8"))
     status = radar.get("status") or {"state": "ok", "detail": ""}
-    return {
+    out: dict[str, Any] = {
         "week": iso_week(now),
         "radar": {
             "state": status["state"],
@@ -76,12 +77,13 @@ def facts(site: Path, now: datetime) -> dict[str, Any]:
             ],
         },
         "backtest": [{"incident": r["id"], "outcome": r["outcome"]} for r in bt["rows"]],
-        "data_freshness_target": {"ok": "met", "breach": "missed"}.get(
-            pm["freshness"]["status"], "unknown"
-        ),
-        "engine_profile": radar["produced_by"]["profile"],
-        "fell_back_from_full": radar["produced_by"]["fallback"],
     }
+    # A met target and the engine profile are not news; readers find both on Pipeline Live.
+    if pm["freshness"]["status"] != "ok":
+        out["data_freshness_target"] = {"breach": "missed"}.get(
+            pm["freshness"]["status"], "unknown"
+        )
+    return out
 
 
 def input_sha256(f: dict[str, Any], model: str) -> str:

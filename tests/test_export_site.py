@@ -236,6 +236,18 @@ def test_brief_rejects_then_accepts_caches_and_skips(
     assert json.loads((s / "brief.json").read_text("utf-8"))["status"]["state"] == "skipped"
 
 
+def test_brief_facts_mention_freshness_only_when_missed(tmp_path: Path) -> None:
+    s = _site(tmp_path)
+    now = brief.datetime.now(brief.UTC)
+    pm = json.loads((s / "pipeline_metrics.json").read_text("utf-8"))
+    for status, want in (("ok", None), ("breach", "missed")):
+        pm["freshness"]["status"] = status
+        (s / "pipeline_metrics.json").write_text(json.dumps(pm), "utf-8")
+        f = brief.facts(s, now)
+        assert f.get("data_freshness_target") == want
+        assert "engine_profile" not in f and "fell_back_from_full" not in f
+
+
 def test_brief_never_publishes_a_failing_text(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

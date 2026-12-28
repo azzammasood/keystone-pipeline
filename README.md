@@ -52,13 +52,13 @@ On the site ([keystone-site](https://azzammasood.github.io/keystone-site/)):
   number. The prompts, rules and patterns come from this repository's `ask_context.json`, and
   142 parity cases pin the port to the Python (ADR-107). Example questions are answered again
   each day; a model answer is shown only when its rows match a reference query (ADR-106).
-- **[Incident Atlas](https://azzammasood.github.io/keystone-site/atlas/):** two models from
+- **[Incident Atlas](https://azzammasood.github.io/keystone-site/incidents/#atlas):** two models from
   different vendors label OSV advisories by incident type. A label is kept only if both agree
   and the quoted evidence occurs word for word; no advisory text is published. Labels feed
   backtest v2.
 - **"Why is this flagged?"** on every project page: exact signal shares and a "what would
   change it" counterfactual, computed from score_v1. The model only words them.
-- **[AI health](https://azzammasood.github.io/keystone-site/health/):** the golden-set scores
+- **[AI health](https://azzammasood.github.io/keystone-site/ask/#health):** the golden-set scores
   with Wilson and bootstrap intervals, and which free models answered each feature.
 
 In the pipeline:
